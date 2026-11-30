@@ -8,9 +8,15 @@ import { labelFor } from "@/lib/validation/constants";
 import { PriceBlock } from "./PriceBlock";
 import { StatusBadge } from "./StatusBadge";
 
-type Props = { vehicle: VehicleCardData; dealer: DealerPublic };
+type Props = {
+  vehicle: VehicleCardData;
+  dealer: DealerPublic;
+  // h2 on a list page, h3 under a section heading
+  headingLevel?: 2 | 3;
+};
 
-export function VehicleCard({ vehicle, dealer }: Props) {
+export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const title = vehicleTitle(vehicle);
   const href = `/inventory/${vehicle.slug}`;
   const specs = [
@@ -30,7 +36,13 @@ export function VehicleCard({ vehicle, dealer }: Props) {
             <StatusBadge status={vehicle.status} />
           </span>
         )}
-        <Link href={href} className="block" tabIndex={-1} aria-hidden>
+        <Link
+          prefetch={false}
+          href={href}
+          className="block"
+          tabIndex={-1}
+          aria-hidden
+        >
           {vehicle.cover ? (
             <img
               src={vehicle.cover.thumbUrl}
@@ -49,11 +61,11 @@ export function VehicleCard({ vehicle, dealer }: Props) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="text-lg leading-snug font-semibold">
-          <Link href={href} className="hover:underline">
+        <Heading className="text-lg leading-snug font-semibold">
+          <Link prefetch={false} href={href} className="hover:underline">
             {title}
           </Link>
-        </h3>
+        </Heading>
         {specs.length > 0 && (
           <p className="text-sm text-muted-foreground">{specs.join(" · ")}</p>
         )}
@@ -61,6 +73,7 @@ export function VehicleCard({ vehicle, dealer }: Props) {
 
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           <Link
+            prefetch={false}
             href={href}
             className={cn(
               buttonVariants(),
@@ -71,6 +84,7 @@ export function VehicleCard({ vehicle, dealer }: Props) {
           </Link>
           {available && dealer.features.testDrive && (
             <Link
+              prefetch={false}
               href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
               className={cn(
                 buttonVariants({ variant: "outline" }),

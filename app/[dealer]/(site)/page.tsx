@@ -11,7 +11,28 @@ import {
 import { listReviews } from "@/lib/db/content";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { getFacets, listFeaturedVehicles } from "@/lib/db/vehicles";
+import { autoDealerLd } from "@/lib/seo/jsonld";
+import { inCity } from "@/lib/seo/meta";
+import { JsonLd } from "@/components/site/JsonLd";
+import { siteMetadata } from "./_shared/metadata";
 
+// rendered on the server and cached per dealer: complete HTML on every load
+export const ensureStatic = "navigation";
+
+export async function generateMetadata({ params }: PageProps<"/[dealer]">) {
+  const { dealer: slug } = await params;
+  return siteMetadata(slug, (dealer) => ({
+    title: [
+      dealer.name,
+      `Used Cars${inCity(dealer)}${dealer.province ? `, ${dealer.province}` : ""}`,
+    ].join(" | "),
+    description:
+      dealer.heroSubheadline ??
+      dealer.aboutBlurb ??
+      `Used cars for sale at ${dealer.name}${inCity(dealer)}.`,
+    path: "/",
+  }));
+}
 // the home page renders from home_sections: order and on/off (SPEC 12)
 export default async function HomePage({ params }: PageProps<"/[dealer]">) {
   const { dealer: slug } = await params;
@@ -29,6 +50,7 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
 
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd data={autoDealerLd(dealer)} />
       {!keys.includes("hero") && <h1 className="sr-only">{dealer.name}</h1>}
       {keys.map((key) => {
         switch (key) {

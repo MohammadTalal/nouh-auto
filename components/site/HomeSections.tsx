@@ -70,10 +70,14 @@ export function HeroSection({ dealer }: { dealer: DealerPublic }) {
           <p className="max-w-xl text-lg">{dealer.heroSubheadline}</p>
         )}
         <div className="flex flex-wrap gap-3">
-          <Link href="/inventory" className={brandButton}>
+          <Link prefetch={false} href="/inventory" className={brandButton}>
             Browse inventory
           </Link>
-          <Link href="/contact" className={cn(plainButton, "text-foreground")}>
+          <Link
+            prefetch={false}
+            href="/contact"
+            className={cn(plainButton, "text-foreground")}
+          >
             Contact us
           </Link>
         </div>
@@ -91,6 +95,7 @@ export function BodyStylesSection({ bodies }: { bodies: FacetOption[] }) {
         {bodies.map((body) => (
           <li key={body.value}>
             <Link
+              prefetch={false}
               href={`/inventory?body=${body.value}`}
               className={cn(plainButton, "gap-2")}
             >
@@ -119,6 +124,7 @@ export function FeaturedSection({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className={heading}>Featured cars</h2>
         <Link
+          prefetch={false}
           href="/inventory"
           className="flex min-h-11 items-center underline"
         >
@@ -145,6 +151,7 @@ export function AboutSection({ dealer }: { dealer: DealerPublic }) {
         {dealer.aboutBlurb}
       </p>
       <Link
+        prefetch={false}
         href="/about"
         className="flex min-h-11 items-center self-start underline"
       >
@@ -166,7 +173,11 @@ export function ReviewsSection({
     <section className={section}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className={heading}>What our customers say</h2>
-        <Link href="/reviews" className="flex min-h-11 items-center underline">
+        <Link
+          prefetch={false}
+          href="/reviews"
+          className="flex min-h-11 items-center underline"
+        >
           Read all reviews
         </Link>
       </div>
@@ -213,7 +224,7 @@ export function ContactSection({ dealer }: { dealer: DealerPublic }) {
               Call {dealer.phone}
             </a>
           )}
-          <Link href="/contact" className={plainButton}>
+          <Link prefetch={false} href="/contact" className={plainButton}>
             Send us a message
           </Link>
         </div>

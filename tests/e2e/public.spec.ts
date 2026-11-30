@@ -7,7 +7,9 @@ test("a shopper filters to SUVs under $15,000 and opens the car", async ({
   page,
 }) => {
   await page.goto("/inventory");
-  await expect(page.getByText("6 cars")).toBeVisible();
+  // the cached list is swapped for the live one; exactly one must remain
+  await expect(page.getByText("6 cars")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(1);
 
   await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByLabel(/^SUV/).check();

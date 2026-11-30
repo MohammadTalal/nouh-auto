@@ -8,6 +8,7 @@ export default function SiteNotFound() {
         The car may have been removed, or the link may be wrong.
       </p>
       <Link
+        prefetch={false}
         href="/inventory"
         className="flex min-h-11 items-center rounded-md bg-brand px-5 font-medium text-brand-foreground"
       >

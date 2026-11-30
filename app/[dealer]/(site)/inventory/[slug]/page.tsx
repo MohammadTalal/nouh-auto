@@ -9,9 +9,14 @@ import { StatusBadge } from "@/components/vehicle/StatusBadge";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { VehicleGallery } from "@/components/vehicle/VehicleGallery";
 import { VehicleSpecs } from "@/components/vehicle/VehicleSpecs";
-import { getDealerBySlug } from "@/lib/db/dealers";
+import { BUILD_PLACEHOLDER_SLUG, getDealerBySlug } from "@/lib/db/dealers";
 import { getVehicleBySlug, listSimilarVehicles } from "@/lib/db/vehicles";
-import { telHref } from "@/lib/inventory/format";
+import { formatKm, formatPrice, telHref } from "@/lib/inventory/format";
+import { carLd } from "@/lib/seo/jsonld";
+import { inCity } from "@/lib/seo/meta";
+import { JsonLd } from "@/components/site/JsonLd";
+import { ViewCounter } from "@/components/vehicle/ViewCounter";
+import { siteMetadata } from "../../_shared/metadata";
 import { financingHref, vehicleTitle } from "@/lib/inventory/links";
 import { cn } from "@/lib/utils";
 import { submitLeadAction } from "../../lead-action";
@@ -25,6 +30,37 @@ const plainButton = cn(
   "h-12 px-5 text-base",
 );
 
+// the whole page is rendered on the server and cached per car (complete HTML, real 404s)
+export const ensureStatic = "navigation";
+
+export function generateStaticParams() {
+  return [{ slug: BUILD_PLACEHOLDER_SLUG }];
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[dealer]/inventory/[slug]">) {
+  const { dealer: dealerSlug, slug } = await params;
+  return siteMetadata(dealerSlug, async (dealer) => {
+    const vehicle = await getVehicleBySlug(dealer.id, slug);
+    if (!vehicle) return null;
+    const title = vehicleTitle(vehicle);
+    const sold = vehicle.status === "sold";
+    const price = vehicle.specialPriceCents ?? vehicle.priceCents;
+    const facts = [
+      vehicle.odometerKm === null ? null : formatKm(vehicle.odometerKm),
+      sold || vehicle.callForPrice || price === null
+        ? null
+        : formatPrice(price),
+    ].filter(Boolean);
+    return {
+      title: `${sold ? "Sold: " : ""}${title} for sale${inCity(dealer)} | ${dealer.name}`,
+      description: `${title}${facts.length > 0 ? `, ${facts.join(", ")}` : ""}. ${sold ? "Sold by" : "For sale at"} ${dealer.name}${inCity(dealer)}.`,
+      path: `/inventory/${vehicle.slug}`,
+      image: vehicle.cover?.fullUrl,
+    };
+  });
+}
 export default async function VehiclePage({
   params,
 }: PageProps<"/[dealer]/inventory/[slug]">) {
@@ -51,7 +87,9 @@ export default async function VehiclePage({
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 pb-24 md:pb-6">
-      <Link href="/inventory" className="text-sm underline">
+      <JsonLd data={carLd(dealer, vehicle)} />
+      <ViewCounter vehicleId={vehicle.id} />
+      <Link prefetch={false} href="/inventory" className="text-sm underline">
         Back to inventory
       </Link>
 
@@ -72,11 +110,12 @@ export default async function VehiclePage({
           )}
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Link href={askHref} className={brandButton}>
+            <Link prefetch={false} href={askHref} className={brandButton}>
               {sold ? "Contact us" : "Ask a question"}
             </Link>
             {available && dealer.features.testDrive && (
               <Link
+                prefetch={false}
                 href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
                 className={plainButton}
               >
@@ -191,7 +230,11 @@ export default async function VehiclePage({
             Call
           </a>
         )}
-        <Link href={askHref} className={cn(brandButton, "flex-1")}>
+        <Link
+          prefetch={false}
+          href={askHref}
+          className={cn(brandButton, "flex-1")}
+        >
           <MessageCircle aria-hidden className="size-4" />
           Message
         </Link>

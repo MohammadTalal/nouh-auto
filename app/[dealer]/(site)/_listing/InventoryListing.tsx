@@ -6,7 +6,9 @@ import { SortSelect } from "@/components/inventory/SortSelect";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { getFacets, listVehicles } from "@/lib/db/vehicles";
+import { dealerOrigin } from "@/lib/seo/meta";
 import {
+  canonicalInventoryPath,
   countActiveFilters,
   inventoryHref,
   PAGE_SIZE,
@@ -15,9 +17,12 @@ import {
   type PublicStatus,
 } from "@/lib/inventory/filters";
 
+type Query = Record<string, string | string[] | undefined>;
+
 type Props = {
-  slug: string;
-  searchParams: Record<string, string | string[] | undefined>;
+  params: Promise<{ dealer: string }>;
+  // null renders the unfiltered first page, which can be prerendered and cached
+  query: Promise<Query> | null;
   status: PublicStatus;
   basePath: string;
   title: string;
@@ -34,15 +39,17 @@ const SORT_LABELS: Record<(typeof SORTS)[number], string> = {
 
 // shared by /inventory, /sold and /coming-soon: same parts, different status
 export async function InventoryListing({
-  slug,
-  searchParams,
+  params,
+  query,
   status,
   basePath,
   title,
   emptyText,
 }: Props) {
+  const { dealer: slug } = await params;
   const dealer = await getDealerBySlug(slug);
   if (!dealer) notFound();
+  const searchParams = query ? await query : {};
   if (status === "sold" && !dealer.features.sold) notFound();
   if (status === "coming_soon" && !dealer.features.comingSoon) notFound();
 
@@ -52,9 +59,17 @@ export async function InventoryListing({
     getFacets(dealer.id, status),
   ]);
   const filtered = countActiveFilters(filters) > 0;
+  const origin = dealerOrigin(dealer);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
+      {/* the canonical link depends on the URL's filters, so it is printed here (SPEC 16) */}
+      {query && origin && (
+        <link
+          rel="canonical"
+          href={origin + canonicalInventoryPath(basePath, filters)}
+        />
+      )}
       <h1 className="text-2xl font-semibold">{title}</h1>
 
       {facets.total === 0 ? (
@@ -91,6 +106,7 @@ export async function InventoryListing({
                     : "There are no cars on this page."}
                 </p>
                 <Link
+                  prefetch={false}
                   href={basePath}
                   className="mt-2 inline-flex min-h-11 items-center underline"
                 >
@@ -102,7 +118,11 @@ export async function InventoryListing({
                 {items.map((vehicle) => (
                   <li key={vehicle.id} className="flex">
                     <div className="flex w-full flex-col [&>article]:flex-1">
-                      <VehicleCard vehicle={vehicle} dealer={dealer} />
+                      <VehicleCard
+                        vehicle={vehicle}
+                        dealer={dealer}
+                        headingLevel={2}
+                      />
                     </div>
                   </li>
                 ))}

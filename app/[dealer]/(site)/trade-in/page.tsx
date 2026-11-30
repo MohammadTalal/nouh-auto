@@ -1,7 +1,21 @@
 import { LeadForm } from "@/components/forms/LeadForm";
 import { InfoPage } from "../_shared/InfoPage";
+import { siteMetadata } from "../_shared/metadata";
 import { submitLeadAction } from "../lead-action";
 
+// rendered on the server and cached per dealer: complete HTML on every load
+export const ensureStatic = "navigation";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[dealer]/trade-in">) {
+  const { dealer: slug } = await params;
+  return siteMetadata(slug, (dealer) => ({
+    title: `Value Your Trade-In | ${dealer.name}`,
+    description: `Tell ${dealer.name} about your car and get a trade-in value.`,
+    path: "/trade-in",
+  }));
+}
 export default async function TradeInPage({
   params,
 }: PageProps<"/[dealer]/trade-in">) {

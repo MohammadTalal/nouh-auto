@@ -22,6 +22,7 @@ export type AdminVehicleListItem = {
   daysInStock: number;
   thumbUrl: string | null;
   photoCount: number;
+  views30Days: number;
 };
 
 export type AdminPhoto = {
@@ -190,6 +191,18 @@ export async function adminListVehicles(
   const { data, error } = await query;
   if (error) throw new Error(`adminListVehicles failed: ${error.message}`);
 
+  // views for the last 30 days, summed per car
+  const since = new Date(Date.now() - 30 * DAY_MS).toISOString().slice(0, 10);
+  const { data: viewRows } = await supabase
+    .from("vehicle_views")
+    .select("vehicle_id, views")
+    .eq("dealer_id", dealerId)
+    .gte("day", since);
+  const views = new Map<string, number>();
+  for (const row of viewRows ?? []) {
+    views.set(row.vehicle_id, (views.get(row.vehicle_id) ?? 0) + row.views);
+  }
+
   return data.map((row) => {
     const photos = [...row.vehicle_photos].sort(
       (a, b) => a.sort_order - b.sort_order,
@@ -209,6 +222,7 @@ export async function adminListVehicles(
       ),
       thumbUrl: publicFileUrl("vehicle-photos", photos[0]?.path_thumb ?? null),
       photoCount: photos.length,
+      views30Days: views.get(row.id) ?? 0,
     };
   });
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
-import { getDealerBySlug } from "@/lib/db/dealers";
+import { BUILD_PLACEHOLDER_SLUG, getDealerBySlug } from "@/lib/db/dealers";
 import {
   contrastForeground,
   type Theme,
@@ -13,6 +13,11 @@ const RADIUS: Record<Theme["radius"], string> = {
   md: "0.625rem",
   lg: "1rem",
 };
+
+// one placeholder path at build time; real dealers are rendered on demand and cached
+export function generateStaticParams() {
+  return [{ dealer: BUILD_PLACEHOLDER_SLUG }];
+}
 
 // the browser tab shows the dealer's name and favicon
 export async function generateMetadata({

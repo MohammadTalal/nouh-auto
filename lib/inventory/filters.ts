@@ -69,48 +69,11 @@ export function parseFilters(params: RawParams): InventoryFilters {
   return filters.make.length === 1 ? filters : { ...filters, model: [] };
 }
 
-const LIST_KEYS = [
-  "make",
-  "model",
-  "body",
-  "transmission",
-  "fuel",
-  "color",
-] as const;
-const NUMBER_KEYS = [
-  "yearMin",
-  "yearMax",
-  "priceMin",
-  "priceMax",
-  "kmMax",
-] as const;
-
-// number of filters in use, for the "Filters (3)" button
-export function countActiveFilters(filters: InventoryFilters): number {
-  return (
-    LIST_KEYS.filter((key) => filters[key].length > 0).length +
-    NUMBER_KEYS.filter((key) => filters[key] !== undefined).length
-  );
-}
-
-// builds the link for a set of filters; defaults are left out of the URL
-export function inventoryHref(
-  basePath: string,
-  filters: InventoryFilters,
-): string {
-  const params = new URLSearchParams();
-  for (const key of LIST_KEYS) {
-    if (filters[key].length > 0) params.set(key, filters[key].join(","));
-  }
-  for (const key of NUMBER_KEYS) {
-    const value = filters[key];
-    if (value !== undefined) params.set(key, String(value));
-  }
-  if (filters.sort !== "newest") params.set("sort", filters.sort);
-  if (filters.page > 1) params.set("page", String(filters.page));
-  const query = params.toString();
-  return query ? `${basePath}?${query}` : basePath;
-}
+export {
+  canonicalInventoryPath,
+  countActiveFilters,
+  inventoryHref,
+} from "./filter-links";
 
 export type FilterColumn =
   | "make"

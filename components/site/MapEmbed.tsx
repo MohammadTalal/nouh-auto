@@ -1,16 +1,38 @@
-import type { DealerPublic } from "@/lib/db/models";
-import { isGoogleMapsUrl } from "@/lib/validation/forms";
+"use client";
 
-// the one allowed third-party embed; a link that is not Google Maps is skipped
+import { MapPin } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { DealerPublic } from "@/lib/db/models";
+import { isGoogleMapsUrl } from "@/lib/validation/urls";
+
+// The one allowed third-party embed. It loads only when asked for: the map
+// brings over a megabyte of scripts, which would slow every page that shows it.
 export function MapEmbed({ dealer }: { dealer: DealerPublic }) {
+  const [shown, setShown] = useState(false);
   const url = dealer.mapEmbedUrl;
   if (!url || !isGoogleMapsUrl(url)) return null;
+
+  if (!shown) {
+    return (
+      <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-lg bg-muted p-6 text-center">
+        <MapPin aria-hidden className="size-8 text-muted-foreground" />
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 bg-background px-5"
+          onClick={() => setShown(true)}
+        >
+          Show map
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <iframe
       src={url}
       title={`Map showing ${dealer.name}`}
-      loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"
       className="aspect-[4/3] w-full rounded-lg border-0"
     />

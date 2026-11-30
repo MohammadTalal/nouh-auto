@@ -10,8 +10,8 @@ import type { FacetOption, Facets } from "@/lib/db/models";
 import {
   countActiveFilters,
   inventoryHref,
-  type InventoryFilters,
-} from "@/lib/inventory/filters";
+} from "@/lib/inventory/filter-links";
+import type { InventoryFilters } from "@/lib/inventory/filters";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 
@@ -138,10 +138,11 @@ export function FilterPanel({ facets, value, basePath }: Props) {
         )}
       >
         <div className="flex items-center justify-between pb-2">
-          <h2 className="text-lg font-semibold">Filters</h2>
+          <p className="text-lg font-semibold">Filters</p>
           <div className="flex items-center gap-2">
             {active > 0 && (
               <Link
+                prefetch={false}
                 href={basePath}
                 scroll={false}
                 className="flex min-h-11 items-center text-sm underline"

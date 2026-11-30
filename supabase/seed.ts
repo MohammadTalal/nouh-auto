@@ -520,6 +520,10 @@ async function seedDealer(index: number) {
         is_featured: carIndex < 3,
         description: `Sample listing for a ${title}. Clean and ready to drive.`,
         features: ["Bluetooth", "Backup camera", "Heated seats"],
+        disclosures:
+          carIndex === 0
+            ? "Sample disclosure: previous daily rental. One accident claim of $1,200."
+            : null,
         published_at: status === "draft" ? null : new Date().toISOString(),
         sold_at: status === "sold" ? new Date().toISOString() : null,
         created_by: ownerId,

@@ -150,15 +150,15 @@ Goal: every shopper action becomes a lead the dealer can see and answer.
 
 Goal: cars are easy to find on Google, pages load fast on phones, and price ads follow Ontario rules.
 
-- [ ] **6.1 Titles** Titles, descriptions and canonical URLs from data (Â§16).
-- [ ] **6.2 Structured data** JSON-LD for the dealership and for each car (Â§16).
-- [ ] **6.3 Sitemap** `sitemap.xml` and `robots.txt` per dealer (Â§16).
-- [ ] **6.4 Share image** Open Graph tags; the car's cover photo is its share image.
-- [ ] **6.5 Speed** Cache public reads with the tags in Â§8. Lazy-load images with correct sizes. Lighthouse mobile 90 or higher on home, inventory and a car page.
-- [ ] **6.6 Access** Keyboard use, focus states, alt text, labels on every field, contrast check with both test brand colours.
-- [ ] **6.7 All-in price** Confirm there is one price field, the disclaimer shows under every price, and no fee fields exist (Â§17).
-- [ ] **6.8 Disclosures** The `disclosures` text shows near the price on the car page; `registration_note` shows in the footer (Â§17).
-- [ ] **6.9 Visits** `vehicle_views` migration, the view counter on car pages, and views in the admin table (Â§4.3, Â§16).
+- [x] **6.1 Titles** Titles, descriptions and canonical URLs from data (Â§16).
+- [x] **6.2 Structured data** JSON-LD for the dealership and for each car (Â§16).
+- [x] **6.3 Sitemap** `sitemap.xml` and `robots.txt` per dealer (Â§16).
+- [x] **6.4 Share image** Open Graph tags; the car's cover photo is its share image.
+- [ ] **6.5 Speed** Cache public reads with the tags in Â§8. Lazy-load images with correct sizes. Lighthouse mobile 90 or higher on home, inventory and a car page. Not ticked: locally it is 99, 76 and 78, because the local server does not compress files (see DECISIONS). Measure again on the Netlify address in 7.7.
+- [x] **6.6 Access** Keyboard use, focus states, alt text, labels on every field, contrast check with both test brand colours.
+- [x] **6.7 All-in price** Confirm there is one price field, the disclaimer shows under every price, and no fee fields exist (Â§17).
+- [x] **6.8 Disclosures** The `disclosures` text shows near the price on the car page; `registration_note` shows in the footer (Â§17).
+- [x] **6.9 Visits** `vehicle_views` migration, the view counter on car pages, and views in the admin table (Â§4.3, Â§16).
 
 **Done when:** Lighthouse mobile is 90 or higher on the three pages (on a local production build: `pnpm build`, then `pnpm start`), Google's Rich Results test passes on a car page (paste the page HTML into the test), and shown prices follow Â§17.
 

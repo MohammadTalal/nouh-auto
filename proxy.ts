@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { normalizeHost } from "@/lib/tenant/host";
+import { normalizeHost, shouldNoIndex } from "@/lib/tenant/host";
 import { lookupHost } from "@/lib/tenant/lookup";
 
 const DEALER_SLUG_HEADER = "x-dealer-slug";
@@ -39,10 +39,15 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/${slug}${pathname === "/" ? "" : pathname}`;
-  const rewrite = () =>
-    NextResponse.rewrite(url, {
+  // no indexing on the free test address, a preview, or any host that is not the primary (SPEC 23.1)
+  const noIndex = shouldNoIndex(found);
+  const rewrite = () => {
+    const response = NextResponse.rewrite(url, {
       request: { headers: requestHeaders(request, slug) },
     });
+    if (noIndex) response.headers.set("X-Robots-Tag", "noindex");
+    return response;
+  };
 
   if (!isUnder(pathname, "/admin")) return rewrite();
 

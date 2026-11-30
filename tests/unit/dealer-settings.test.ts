@@ -43,6 +43,6 @@ describe("parseDealerSettings", () => {
 describe("contrastForeground", () => {
   it("uses white on a dark colour and black on a light one", () => {
     expect(contrastForeground("#1d4ed8")).toBe("#ffffff");
-    expect(contrastForeground("#fde047")).toBe("#111111");
+    expect(contrastForeground("#fde047")).toBe("#000000");
   });
 });

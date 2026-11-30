@@ -122,6 +122,9 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
                 <th className="hidden p-3 font-medium lg:table-cell">
                   Days in stock
                 </th>
+                <th className="hidden p-3 font-medium lg:table-cell">
+                  Views (30 days)
+                </th>
                 <th className="p-3 font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -161,6 +164,9 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
                   </td>
                   <td className="hidden p-3 lg:table-cell">
                     {row.daysInStock}
+                  </td>
+                  <td className="hidden p-3 lg:table-cell">
+                    {row.views30Days}
                   </td>
                   <td className="p-3 text-right">
                     <QuickStatusButton

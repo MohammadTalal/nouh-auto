@@ -94,15 +94,17 @@ function luminance(hex: string): number {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
 
-// picks black or white text for the best contrast on the brand colour
-export function contrastForeground(hex: string): string {
-  return luminance(hex) > 0.179 ? "#111111" : "#ffffff";
-}
-
 // WCAG contrast ratio between two hex colours, from 1 to 21
 export function contrastRatio(first: string, second: string): number {
   const [light, dark] = [luminance(first), luminance(second)].sort(
     (a, b) => b - a,
   );
   return (light + 0.05) / (dark + 0.05);
+}
+
+// picks black or white text, whichever has the higher contrast on the brand colour
+export function contrastForeground(hex: string): string {
+  return contrastRatio(hex, "#000000") >= contrastRatio(hex, "#ffffff")
+    ? "#000000"
+    : "#ffffff";
 }

@@ -1,5 +1,6 @@
 // One parser per admin form, used in the browser and again on the server (rule 8).
 import { z } from "zod";
+import { isGoogleMapsUrl } from "./urls";
 import {
   HOME_SECTION_KEYS,
   homeSectionsSchema,
@@ -48,17 +49,6 @@ const httpsUrl = (label: string) =>
       message: `${label} must be a link that starts with https://`,
     })
     .optional();
-
-// only Google Maps may be embedded (SPEC 12)
-export function isGoogleMapsUrl(value: string): boolean {
-  if (!URL.canParse(value)) return false;
-  const url = new URL(value);
-  return (
-    url.protocol === "https:" &&
-    url.hostname === "www.google.com" &&
-    url.pathname.startsWith("/maps")
-  );
-}
 
 const failure = (error: z.ZodError): { ok: false; error: string } => ({
   ok: false,
@@ -324,4 +314,4 @@ export const FORM_PARSERS = {
 };
 
 export type FormKey = keyof typeof FORM_PARSERS;
-export { FEATURE_KEYS, SOCIAL_KEYS };
+export { FEATURE_KEYS, isGoogleMapsUrl, SOCIAL_KEYS };

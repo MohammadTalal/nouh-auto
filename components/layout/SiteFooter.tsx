@@ -34,6 +34,7 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
             { href: "/terms", label: "Terms" },
           ].map((item) => (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
               className="flex min-h-11 items-center underline"

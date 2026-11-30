@@ -1,16 +1,18 @@
 import { z } from "zod";
 
-export const LEAD_MODES = [
-  "contact",
-  "vehicle_inquiry",
-  "test_drive",
-  "trade_in",
-] as const;
-export type LeadMode = (typeof LEAD_MODES)[number];
+import {
+  CONDITIONS,
+  PREFERRED_TIMES,
+  TEST_DRIVE_DAYS_AHEAD,
+} from "./lead-options";
 
-export const PREFERRED_TIMES = ["morning", "afternoon", "evening"] as const;
-export const CONDITIONS = ["excellent", "good", "fair", "poor"] as const;
-export const TEST_DRIVE_DAYS_AHEAD = 60;
+export {
+  CONDITIONS,
+  LEAD_MODES,
+  PREFERRED_TIMES,
+  TEST_DRIVE_DAYS_AHEAD,
+  type LeadMode,
+} from "./lead-options";
 
 const blank = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;

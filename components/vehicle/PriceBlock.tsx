@@ -71,6 +71,7 @@ export function PriceBlock({ vehicle, dealer, size }: Props) {
       <p className="text-xs text-muted-foreground">{dealer.priceDisclaimer}</p>
       {estimate !== null && estimate > 0 && (
         <Link
+          prefetch={false}
           href={`/payment-calculator?price=${Math.round(price / 100)}`}
           className="text-sm underline"
         >

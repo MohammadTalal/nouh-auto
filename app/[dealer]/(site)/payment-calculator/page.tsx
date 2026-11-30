@@ -1,6 +1,17 @@
 import { PaymentCalculator } from "@/components/forms/PaymentCalculator";
 import { InfoPage } from "../_shared/InfoPage";
+import { siteMetadata } from "../_shared/metadata";
 
+export async function generateMetadata({
+  params,
+}: PageProps<"/[dealer]/payment-calculator">) {
+  const { dealer: slug } = await params;
+  return siteMetadata(slug, (dealer) => ({
+    title: `Payment Calculator | ${dealer.name}`,
+    description: `Estimate your car payments with ${dealer.name}. Estimate only.`,
+    path: "/payment-calculator",
+  }));
+}
 export default async function PaymentCalculatorPage({
   params,
   searchParams,

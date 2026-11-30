@@ -4,6 +4,10 @@ import { publicClient } from "@/lib/supabase/public";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
 import type { DealerPublic } from "./models";
 
+// A slug that can never be a real dealer. The build prerenders this one path, so
+// it needs no database; every real dealer is rendered on its first request.
+export const BUILD_PLACEHOLDER_SLUG = "_";
+
 // loads an active dealer by slug; cached and tagged with the dealer id
 export async function getDealerBySlug(
   slug: string,
@@ -11,6 +15,7 @@ export async function getDealerBySlug(
   "use cache";
   cacheLife("hours");
   cacheTag(`dealer-slug:${slug}`);
+  if (slug === BUILD_PLACEHOLDER_SLUG) return null;
 
   const { data: row, error } = await publicClient()
     .from("dealers")

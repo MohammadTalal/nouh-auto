@@ -1,9 +1,21 @@
+import { inCity } from "@/lib/seo/meta";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { getVehicleBySlug, listVehicleOptions } from "@/lib/db/vehicles";
 import { vehicleTitle } from "@/lib/inventory/links";
 import { InfoPage } from "../_shared/InfoPage";
+import { siteMetadata } from "../_shared/metadata";
 import { submitLeadAction } from "../lead-action";
 
+export async function generateMetadata({
+  params,
+}: PageProps<"/[dealer]/book-a-test-drive">) {
+  const { dealer: slug } = await params;
+  return siteMetadata(slug, (dealer) => ({
+    title: `Book a Test Drive | ${dealer.name}`,
+    description: `Book a test drive at ${dealer.name}${inCity(dealer)}.`,
+    path: "/book-a-test-drive",
+  }));
+}
 export default async function TestDrivePage({
   params,
   searchParams,

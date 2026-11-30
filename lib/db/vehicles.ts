@@ -241,6 +241,27 @@ export async function listSimilarVehicles(
   return (data ?? []).map(toCard);
 }
 
+// every public car's slug and last change, for the sitemap
+export async function listVehiclePaths(
+  dealerId: string,
+): Promise<Array<{ slug: string; updatedAt: string }>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(listTag(dealerId));
+
+  const { data } = await publicClient()
+    .from("vehicles")
+    .select("slug, updated_at")
+    .eq("dealer_id", dealerId)
+    .neq("status", "draft")
+    .order("updated_at", { ascending: false })
+    .limit(5000);
+  return (data ?? []).map((row) => ({
+    slug: row.slug,
+    updatedAt: row.updated_at,
+  }));
+}
+
 // available cars as short options, for the test-drive picker
 export async function listVehicleOptions(
   dealerId: string,

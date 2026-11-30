@@ -42,6 +42,9 @@ test("the home page and the info pages show the dealer's content", async ({
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
   await expect(page.getByRole("rowheader", { name: "Monday" })).toBeVisible();
+  // the map loads only when asked for
+  await expect(page.getByTitle("Map showing North Star Auto")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show map" }).click();
   await expect(page.getByTitle("Map showing North Star Auto")).toBeVisible();
 
   await page.goto("/team");

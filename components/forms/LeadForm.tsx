@@ -9,10 +9,9 @@ import type { ActionResult } from "@/lib/action-result";
 import { labelFor } from "@/lib/validation/constants";
 import {
   CONDITIONS,
-  leadSchema,
   PREFERRED_TIMES,
   type LeadMode,
-} from "@/lib/validation/lead";
+} from "@/lib/validation/lead-options";
 
 type CarOption = { id: string; title: string };
 
@@ -55,7 +54,7 @@ export function LeadForm({ mode, dealer, vehicle, vehicles, action }: Props) {
     );
   }
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const input = {
@@ -65,6 +64,8 @@ export function LeadForm({ mode, dealer, vehicle, vehicles, action }: Props) {
       ...(vehicle ? { vehicleId: vehicle.id } : {}),
     };
 
+    // the shared schema is downloaded now, not with the page
+    const { leadSchema } = await import("@/lib/validation/lead");
     const checked = leadSchema.safeParse(input);
     if (!checked.success) {
       const next: Record<string, string> = {};
@@ -226,7 +227,7 @@ export function LeadForm({ mode, dealer, vehicle, vehicles, action }: Props) {
           <input type="checkbox" name="consent" className="mt-0.5 size-5" />
           <span>
             I agree that {dealer.name} may contact me about this request.{" "}
-            <Link href="/privacy" className="underline">
+            <Link prefetch={false} href="/privacy" className="underline">
               Privacy policy
             </Link>
           </span>

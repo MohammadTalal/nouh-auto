@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: { unoptimized: true },
+  // titles and descriptions always go in the page head, never streamed in later
+  htmlLimitedBots: /.*/,
   turbopack: {
     rules: {
       "*.css": {

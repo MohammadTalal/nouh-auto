@@ -12,6 +12,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
     <header className="sticky top-0 z-30 border-b bg-background">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
         <Link
+          prefetch={false}
           href="/"
           className="flex min-h-11 items-center gap-2 font-semibold"
         >
@@ -31,6 +32,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
         <nav aria-label="Main" className="ml-auto hidden gap-1 xl:flex">
           {items.map((item) => (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
               className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted"
@@ -64,6 +66,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
           >
             {items.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 className="flex min-h-11 items-center rounded-md px-3 hover:bg-muted"

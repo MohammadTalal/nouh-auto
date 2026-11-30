@@ -3,7 +3,7 @@ import { LeadTable } from "@/components/admin/LeadTable";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { adminListLeads } from "@/lib/db/leads";
 import { sessionClient } from "@/lib/supabase/session";
-import { LEAD_MODES } from "@/lib/validation/lead";
+import { LEAD_MODES } from "@/lib/validation/lead-options";
 
 const filtersSchema = z.object({
   type: z.enum(LEAD_MODES).optional().catch(undefined),

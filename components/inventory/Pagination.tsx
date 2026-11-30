@@ -16,6 +16,7 @@ export function Pagination({ page, pageSize, total, hrefFor }: Props) {
   const link = (target: number, label: string, enabled: boolean) =>
     enabled ? (
       <Link
+        prefetch={false}
         href={hrefFor(target)}
         className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
       >

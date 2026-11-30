@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 6 search engines, speed and rules
+
+- Subtask 6.5 is not ticked. Local Lighthouse (mobile, default mode): home 99, inventory 76, car page 78. The target is 90 on all three. Accessibility, best practices and SEO are 100 on all of them.
+- Why the two pages score low locally: `next start` sends files to a browser uncompressed (checked with a real browser), so Lighthouse counts about 800 KB per page and estimates a 6 second paint. The measured paint is 0.25 seconds. Netlify's CDN compresses files, so measure again on the Netlify address in 7.7 and tick 6.5 only if it reaches 90.
+- The home, car and info pages export `ensureStatic = "navigation"`: each is rendered fully on the server and cached per URL, so the HTML arrives complete. The build prerenders one placeholder dealer (`_`) that needs no database.
+- The three list pages put the unfiltered first page in the first HTML, then swap in the list for the URL's filters. A direct link to a filtered list can show the unfiltered list for a moment.
+- `htmlLimitedBots: /.*/` puts titles and descriptions in the page head for everyone, never streamed in later.
+- The list pages print their own canonical link, because it depends on the URL's filters.
+- A missing car still answers with status 200 and a `noindex` tag, not 404. Reviewed as planned; the page shell is sent before the car is looked up.
+- No indexing on a test address or an unknown host is done with an `X-Robots-Tag: noindex` header from `proxy.ts`, so pages never read the request host and stay cacheable.
+- Link prefetching is off on the public site. It cost about 650 KB per page view and extra Netlify requests.
+- The view counter uses a plain `fetch`, and the lead form loads its schema when it is sent. Together these keep the Supabase and Zod libraries out of the public pages' first load.
+- The map loads only after "Show map" is pressed. It brought about 1.2 MB of scripts to every page that showed it.
+- Text on the brand colour is now pure black or white, whichever has more contrast. `#111111` on the first test dealer's orange was 4.39:1.
+- `sitemap.xml` and `robots.txt` are public route handlers with no guard. They only read public data.
+- Not done by Claude: Google's Rich Results test. It needs a person to paste a car page's HTML into Google's tool.
+
 ## 2026-11-30: Phase 5 forms, leads and calculator
 
 - `submitLeadAction` runs with no guard. It is the one public action: shoppers are anonymous. It gets the dealer from the hostname, validates, and uses the secret key only to count, insert and read the lead emails.

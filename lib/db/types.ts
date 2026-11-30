@@ -223,6 +223,32 @@ isOneToOne: false
       referencedColumns: ["id","dealer_id"]
     }
                   ]
+                },"vehicle_views": {
+                  Row: {
+                    "day": string,"dealer_id": string,"vehicle_id": string,"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day"?: string,"dealer_id": string,"vehicle_id": string,"views"?: number
+                  }
+                  Update: {
+                    "day"?: string,"dealer_id"?: string,"vehicle_id"?: string,"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_views_dealer_id_fkey"
+      columns: ["dealer_id"]
+isOneToOne: false
+      referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_views_vehicle_id_fkey"
+      columns: ["vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vehicles": {
                   Row: {
                     "body_type": string | null,"call_for_price": boolean,"created_at": string,"created_by": string | null,"cylinders": number | null,"dealer_id": string,"description": string | null,"disclosures": string | null,"doors": number | null,"drivetrain": string | null,"effective_price_cents": number | null,"engine": string | null,"exterior_color": string | null,"features": (string)[],"fuel_city_l100km": number | null,"fuel_hwy_l100km": number | null,"fuel_type": string | null,"history_report_url": string | null,"id": string,"interior_color": string | null,"is_featured": boolean,"make": string,"model": string,"odometer_km": number | null,"price_cents": number | null,"published_at": string | null,"seats": number | null,"slug": string,"sold_at": string | null,"special_price_cents": number | null,"status": Database["public"]['Enums']["vehicle_status"],"stock_number": string,"transmission": string | null,"trim": string | null,"updated_at": string,"vin": string | null,"year": number
@@ -249,7 +275,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "increment_vehicle_view":
+{ Args: { "p_vehicle_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             "dealer_role": "owner"|"staff","lead_status": "new"|"contacted"|"closed","lead_type": "contact"|"vehicle_inquiry"|"test_drive"|"trade_in","vehicle_status": "draft"|"coming_soon"|"available"|"sold"
