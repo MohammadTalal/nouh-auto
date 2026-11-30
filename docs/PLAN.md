@@ -168,9 +168,9 @@ Goal: cars are easy to find on Google, pages load fast on phones, and price ads 
 
 Goal: the first dealer is live on their own domain and can run the site without help.
 
-- [ ] **7.1 Unit tests** Fill gaps: calculator, filter parser and query builder, slug builder, VIN mapping, lead validation.
-- [ ] **7.2 Browser test** Playwright: log in, add a car with a photo, see it on `/inventory`, mark it sold, see it on `/sold` and gone from `/inventory`.
-- [ ] **7.3 Security test** Re-run the leak tests (Â§5.3). Add a check that every server action calls a guard. Add basic security headers in `next.config` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+- [x] **7.1 Unit tests** Fill gaps: calculator, filter parser and query builder, slug builder, VIN mapping, lead validation.
+- [x] **7.2 Browser test** Playwright: log in, add a car with a photo, see it on `/inventory`, mark it sold, see it on `/sold` and gone from `/inventory`.
+- [x] **7.3 Security test** Re-run the leak tests (Â§5.3). Add a check that every server action calls a guard. Add basic security headers in `next.config` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
 - [ ] **7.4 Free plans check** **[HUMAN]** Read the current limits against Â§23. No paid plan. Decide with Talal which sign in Â§23.2 would trigger an upgrade.
 - [ ] **7.5 Live database** **[HUMAN]** Create one Supabase Free project and approve `supabase db push`. In its dashboard, turn off public sign-ups and edit the reset email template (Â§7). Add the environment variables in Netlify. Never run the seed script on this project.
 - [ ] **7.6 Real inventory** Write `scripts/create-dealer.ts` (service client, run by hand) and use it to create dealer #1, its `dealer_private` row, its template pages and its first user, with a temporary password that Talal passes in. **[HUMAN]** or dealer staff enter the cars by VIN.

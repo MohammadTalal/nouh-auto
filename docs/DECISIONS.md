@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 7, the parts that need no account
+
+- Ticked: 7.1, 7.2 and 7.3. Everything else in Phase 7 waits for Talal's steps.
+- 7.3: `tests/unit/guards.test.ts` reads every server action and fails if one does not start with a guard. Five actions are public by design and are listed in that test: `login`, `logout`, `requestPasswordReset`, `completePasswordReset` and `submitLeadAction`.
+- 7.6: `scripts/create-dealer.ts` is written and was tested on the local database only. It creates no cars, reviews or people (rule 13).
+- New page `/admin/account` to change a password. The create-dealer script sets a temporary password, and without it the only way to change one was the emailed code.
+- 7.10: `docs/dealer-guide.md` is written. The walk-through with staff is Talal's.
+- 7.12 and 7.13: both workflow files are written and have never run. The three dump commands were tested against the local database, and the data file includes the login users.
+- The Supabase CLI now takes the database address as `--remote=URL`, not `--db-url`.
+- 7.9 Sentry is not started. It adds a library to every page and needs an account, so it waits for Talal's decision.
+- Privacy and Terms templates live in `lib/db/page-templates.ts`. Each starts with a notice that it is a template and not legal advice.
+
 ## 2026-11-30: Phase 6 search engines, speed and rules
 
 - Subtask 6.5 is not ticked. Local Lighthouse (mobile, default mode): home 99, inventory 76, car page 78. The target is 90 on all three. Accessibility, best practices and SEO are 100 on all of them.

@@ -6,13 +6,15 @@ import { getDealerBySlug } from "@/lib/db/dealers";
 import { adminGetDealerRole } from "@/lib/db/members";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
+import { requireDealerMember } from "@/lib/auth/guards";
 import {
+  changePasswordSchema,
   loginSchema,
   resetCompleteSchema,
   resetRequestSchema,
 } from "@/lib/validation/auth";
 
-// These four actions are the login flow itself, so they run without a guard.
+// login, logout and the two reset actions are the login flow itself, so they run without a guard.
 const WRONG_LOGIN: ActionResult = {
   ok: false,
   error: "Wrong email or password",
@@ -45,6 +47,27 @@ export async function logout(): Promise<void> {
   const supabase = await sessionClient();
   await supabase.auth.signOut();
   redirect("/admin/login");
+}
+
+// lets a logged-in member replace their password, for example a temporary one
+export async function changePassword(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireDealerMember(await currentDealerSlug());
+  const parsed = changePasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+
+  const supabase = await sessionClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+  if (error) {
+    return { ok: false, error: "Could not save the new password. Try again." };
+  }
+  return { ok: true };
 }
 
 // emails a 6-digit code; the answer is the same whether the email exists or not

@@ -5,6 +5,15 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+export const changePasswordSchema = z
+  .object({
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, {
+    message: "The two passwords do not match.",
+  });
+
 export const resetRequestSchema = z.object({ email: z.email() });
 
 export const resetCompleteSchema = z.object({

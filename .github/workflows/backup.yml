@@ -1,0 +1,40 @@
+name: Weekly backup
+
+# Supabase Free has no automatic backups (SPEC 23.1). This dumps the database
+# once a week and keeps the files as a workflow artifact for 30 days.
+# The dump holds leads and login users: the repo must stay private.
+on:
+  schedule:
+    - cron: "23 8 * * 0" # every Sunday at 08:23 UTC
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dump roles, schema and data
+        env:
+          # the Session pooler connection string: GitHub runners cannot reach the direct IPv6 address
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "Secret SUPABASE_DB_URL is missing"; exit 1; }
+          mkdir backup
+          pnpm supabase db dump "--remote=$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          pnpm supabase db dump "--remote=$SUPABASE_DB_URL" -f backup/schema.sql
+          pnpm supabase db dump "--remote=$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          grep -q 'COPY "public"."dealers"' backup/data.sql
+          ls -l backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error

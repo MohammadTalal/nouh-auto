@@ -1,0 +1,84 @@
+# Staff guide
+
+This guide shows how to run your website. It works on a phone and on a computer.
+
+## Log in
+
+1. Open your website address and add `/admin` at the end.
+2. Enter your email and password, then press **Sign in**.
+
+Forgot your password? Press **Forgot your password?**, enter your email, and type
+the 6-digit code we email you.
+
+Were you given a temporary password? Press **Account** and choose a new one.
+
+## Add a car
+
+1. Press **Inventory**, then **Add car**.
+2. Type the VIN and press **Decode**. The year, make, model and more fill in.
+   Check them: you can change any field.
+3. Enter the **stock number** and the **price**.
+4. Press **Save as draft**.
+
+The price must include every fee you charge. Only HST and licensing may be added
+on top.
+
+## Add photos
+
+1. On the car's page, press **Add photos** and choose up to 30 photos.
+2. Wait for each bar to finish. If one fails, press **Retry**.
+3. Drag a photo to change the order. The first photo is the cover.
+   You can also press **Make cover** on any photo.
+
+Use JPEG photos. Keep the original photos on your phone or computer.
+
+## Put the car on the website
+
+A new car is a **draft**. Shoppers cannot see a draft.
+
+- Press **Publish** to show it on the Inventory page.
+- Press **Coming soon** to show it on the Coming soon page.
+
+## Mark a car as sold
+
+- In the Inventory list, press **Mark as sold** next to the car. One tap.
+- Made a mistake? Press **Undo sold**.
+
+A sold car moves from the Inventory page to the Sold page.
+
+## Change or remove a car
+
+- Press the car in the Inventory list, change what you need, and press **Save changes**.
+- **Duplicate** makes a copy as a new draft, with no photos.
+- **Delete car** removes the car and its photos for good. If the car was sold,
+  use **Mark as sold** instead.
+
+## Read your leads
+
+A lead is a message from a shopper: a question, a test drive request or a trade-in.
+
+1. Press **Leads**. A number on the button shows how many are new.
+2. Press a lead to read it.
+3. Press **Call** or **Email** to answer.
+4. Press **Mark contacted** when you have answered, and **Close** when it is done.
+
+You also get an email for every new lead.
+
+## Change your website
+
+- **Settings → Profile:** phone, address, map and social links.
+- **Settings → Hours:** your opening hours.
+- **Settings → Branding:** your colour, logo and font.
+- **Settings → Home page:** the headline, the top photo, and which sections show.
+- **Settings → Features:** switch pages on or off, and set your financing link.
+- **Settings → Lead emails:** who receives new leads.
+- **Content:** your reviews, your team, and the About, Privacy and Terms pages.
+
+Changes show on the website right away.
+
+## Rules to remember
+
+- Only add real reviews from real customers.
+- Read the Privacy and Terms pages before you go live. They start as templates.
+- Write any required disclosures for a car in its **Disclosures** box. They show
+  next to the price.

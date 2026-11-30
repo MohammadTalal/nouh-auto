@@ -1,0 +1,27 @@
+name: Keep-alive
+
+# Supabase Free pauses a project after 7 days of low activity (SPEC 23.1).
+# This reads one row and opens the home page once a day. A failure emails the repo owner.
+on:
+  schedule:
+    - cron: "17 11 * * *" # every day at 11:17 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one row through the Supabase REST API
+        env:
+          # https://PROJECT.supabase.co/rest/v1/dealers?select=id&limit=1&apikey=PUBLISHABLE_KEY
+          SUPABASE_KEEPALIVE_URL: ${{ secrets.SUPABASE_KEEPALIVE_URL }}
+        run: |
+          test -n "$SUPABASE_KEEPALIVE_URL" || { echo "Secret SUPABASE_KEEPALIVE_URL is missing"; exit 1; }
+          curl --fail --silent --show-error --max-time 30 --retry 2 "$SUPABASE_KEEPALIVE_URL" | grep -q '"id"'
+      - name: Open the dealer's home page
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          test -n "$SITE_URL" || { echo "Secret SITE_URL is missing"; exit 1; }
+          curl --fail --silent --show-error --max-time 30 --retry 2 --output /dev/null "$SITE_URL"

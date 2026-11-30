@@ -267,3 +267,39 @@ test("profile, hours, lead emails and section order save and show", async ({
   await page.getByLabel("Phone").fill("416-555-0101");
   await save(page);
 });
+
+test("staff can change their password and sign in with the new one", async ({
+  page,
+}) => {
+  const original = process.env.SEED_PASSWORD ?? "";
+  const next = `${original}-changed`;
+  const signIn = async (password: string) => {
+    await page.goto("/admin/login");
+    await page.getByLabel("Email").fill("owner@dealer1.test");
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+  };
+  const change = async (password: string, confirm = password) => {
+    await page.goto("/admin/account");
+    await page.getByLabel("New password").fill(password);
+    await page.getByLabel("Type it again").fill(confirm);
+    await page.getByRole("button", { name: "Change password" }).click();
+  };
+
+  await login(page);
+  await change(next, "something-else");
+  await expect(page.getByText("The two passwords do not match.")).toBeVisible();
+  await change(next);
+  await expect(page.getByText("Your password was changed.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await signIn(original);
+  await expect(page.getByText("Wrong email or password")).toBeVisible();
+  await signIn(next);
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+
+  // put the seed password back for the other tests
+  await change(original);
+  await expect(page.getByText("Your password was changed.")).toBeVisible();
+});
