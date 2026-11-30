@@ -57,7 +57,7 @@ Goal: the app knows which dealer it is serving and who is logged in.
 - [x] **1.1 Dealer tables** Migration for the schema, enums, `dealers`, `dealer_private`, `dealer_domains`, `dealer_users`, `platform_admins` (Â§4.1).
 - [x] **1.2 Content tables** Migration for `vehicles`, `vehicle_photos`, `leads`, `reviews`, `team_members`, `pages` (Â§4.2).
 - [x] **1.3 Security rules** Migration for helpers, grants and every policy (Â§5.1). RLS is on for every table.
-- [ ] **1.4 Photo bucket** Migration for the two buckets and storage policies (Â§6).
+- [x] **1.4 Photo bucket** Migration for the two buckets and storage policies (Â§6).
 - [ ] **1.5 Find the dealer** `proxy.ts` and `lib/tenant`: hostname lookup, redirect to primary, rewrite to `app/[dealer]/`, platform host handling (Â§2.1). `app/[dealer]/layout.tsx` loads the dealer or returns 404.
 - [ ] **1.6 Local testing** `dealer1.localhost:3000`, `dealer2.localhost:3000` and `platform.localhost:3000` work (Â§2.2). The platform host shows a placeholder page until Phase 8. Note the hosts file lines in the README.
 - [ ] **1.7 Login** The four Supabase clients (Â§8). Login, logout and code-based password reset under `/admin` (Â§7). Locally, turn off public sign-ups and set the reset email template in `supabase/config.jsonc`. The cloud project gets the same two settings in 7.5.
