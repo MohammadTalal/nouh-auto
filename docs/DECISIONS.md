@@ -11,7 +11,7 @@ Newest first. Each entry: date, what, why.
 - 7.10: `docs/dealer-guide.md` is written. The walk-through with staff is Talal's.
 - 7.12 and 7.13: both workflow files are written and have never run. The three dump commands were tested against the local database, and the data file includes the login users.
 - The Supabase CLI now takes the database address as `--remote=URL`, not `--db-url`.
-- 7.9 Sentry is not started. It adds a library to every page and needs an account, so it waits for Talal's decision.
+- 7.9 Sentry is skipped for now, by Talal's decision on 30 November 2026. Errors are written with `console.error` and show in Netlify's function logs. `NEXT_PUBLIC_SENTRY_DSN` stays unused.
 - Privacy and Terms templates live in `lib/db/page-templates.ts`. Each starts with a notice that it is a template and not legal advice.
 
 ## 2026-11-30: Phase 6 search engines, speed and rules
