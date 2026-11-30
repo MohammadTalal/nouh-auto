@@ -38,7 +38,7 @@ Goal: an empty project that builds, deploys and has a database you can change fr
 
 - [ ] **0.1 Accounts** **[HUMAN]** Create a free Netlify account and link the repo. Turn off automatic publishing to production (§23.1). No cloud Supabase project yet: development uses local Supabase. Resend can wait until Phase 5.
 - [x] **0.2 New app** Create the Next.js app with TypeScript (strict), Tailwind CSS, ESLint and Prettier. Turn on Cache Components. Add the scripts from `CLAUDE.md`. Add a README, pin the Node version (`.nvmrc` and `engines`), and add `.gitattributes` with LF line endings.
-- [ ] **0.3 UI kit** Add shadcn/ui. Define the theme CSS variables `--brand`, `--brand-foreground`, `--radius` and map them in Tailwind (§12).
+- [x] **0.3 UI kit** Add shadcn/ui. Define the theme CSS variables `--brand`, `--brand-foreground`, `--radius` and map them in Tailwind (§12).
 - [ ] **0.4 Folders** Create the folder layout from `CLAUDE.md`. One Next.js project only, no packages.
 - [ ] **0.5 Secrets** Add `.env.example` (§18) and git-ignore `.env*`. **[HUMAN]** fills `.env.local`. Netlify environment variables come in Phase 7.
 - [ ] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
