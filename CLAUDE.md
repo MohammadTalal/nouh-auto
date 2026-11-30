@@ -121,7 +121,8 @@ docs/                    SPEC.md, PLAN.md, DECISIONS.md, design/
 3. **Never take `dealerId` from the browser.** Get the dealer from the route
    (set by `proxy.ts` from the hostname), then check the user is a member.
 4. **Every server action and route handler checks auth itself**, first line, with
-   a guard from `lib/auth`. `proxy.ts` does not protect them.
+   a guard from `lib/auth`. `proxy.ts` does not protect them. Every admin page
+   calls the guard too: a guard in a layout does not stop the page rendering.
 5. **Queries live in `lib/db` only.** Pages call `lib/db`; components get data as
    props and never fetch. One exception: the view counter (SPEC §16).
 6. **The secret key is used only in:** the lead-submit action, `/platform`

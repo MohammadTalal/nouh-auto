@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 1 auth and routing
+
+- Rule 4: every admin page calls the guard itself. Next.js renders a layout and its page side by side, so a layout guard alone let the page's content render for a non-member. Found by test.
+- The login, logout and password reset actions run without a guard. They are the login flow itself.
+- `proxy.ts` sets an `x-dealer-slug` request header from the hostname and removes any value the browser sent. Server actions read the dealer from it (`lib/tenant/current.ts`).
+- `proxy.ts` redirects a logged-out visitor on `/admin` pages to the login page early. The guard still decides access.
+- Layouts and pages read the dealer inside `<Suspense>`, as Cache Components requires for a route param.
+
 ## 2026-11-30: Branches
 
 - Work happens on a branch per phase (`phase-0`, `phase-1`, ...). Netlify builds a free branch deploy for each push.
