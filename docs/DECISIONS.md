@@ -23,7 +23,7 @@ Newest first. Each entry: date, what, why.
 
 ## 2026-11-30: Phase 7, cloud database and dealer #1
 
-- The cloud Supabase project is "Nouh Auto" (`sguguhixxtdracmrezka`), region Canada (Central), Free plan. Talal ran `supabase db push --remote` himself; all 6 migrations applied.
+- The cloud Supabase project is "Nouh Auto" (`sguguhixxtdracmrezka`), Free plan. Its region is US East (`us-east-1`), not Canada: the "Americas" choice at creation picked it. Leads are therefore stored in the United States. The region cannot be changed without a new project; Talal decides before the real domain goes live, and the Privacy page must say where data is stored. Talal ran `supabase db push --remote` himself; all 6 migrations applied.
 - Checked from outside with the public key: public reads work, private tables and all writes are refused, and sign-ups are off.
 - The reset email template cannot be edited yet. Supabase only allows it after custom SMTP is set up, so it moves to 7.8 with Resend. Until then the owner logs in with the temporary password.
 - Dealer #1 was created with `scripts/create-dealer.ts`: slug `nouh-auto`, primary hostname `nouhauto.netlify.app`.
