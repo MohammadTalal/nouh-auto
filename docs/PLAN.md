@@ -154,7 +154,7 @@ Goal: cars are easy to find on Google, pages load fast on phones, and price ads 
 - [x] **6.2 Structured data** JSON-LD for the dealership and for each car (Â§16).
 - [x] **6.3 Sitemap** `sitemap.xml` and `robots.txt` per dealer (Â§16).
 - [x] **6.4 Share image** Open Graph tags; the car's cover photo is its share image.
-- [ ] **6.5 Speed** Cache public reads with the tags in Â§8. Lazy-load images with correct sizes. Lighthouse mobile 90 or higher on home, inventory and a car page. Not ticked: locally it is 99, 76 and 78, because the local server does not compress files (see DECISIONS). Measure again on the Netlify address in 7.7.
+- [x] **6.5 Speed** Cache public reads with the tags in Â§8. Lazy-load images with correct sizes. Lighthouse mobile 90 or higher on home, inventory and a car page. Measured by Google PageSpeed on the Netlify address on 30 November 2026: home 97, inventory 96, car page 90.
 - [x] **6.6 Access** Keyboard use, focus states, alt text, labels on every field, contrast check with both test brand colours.
 - [x] **6.7 All-in price** Confirm there is one price field, the disclaimer shows under every price, and no fee fields exist (Â§17).
 - [x] **6.8 Disclosures** The `disclosures` text shows near the price on the car page; `registration_note` shows in the footer (Â§17).

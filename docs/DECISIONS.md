@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Speed target met on Netlify (6.5)
+
+- Google PageSpeed, mobile, on the Netlify branch address with two real cars: home 97, inventory 96, car page 90. Desktop is 100 on all three. Accessibility and best practices are 100.
+- The car page is exactly on the target. Its main photo is the full 1600 px file (about 300 KB), which sets its paint time at 3.3 seconds on a slow phone connection. A middle photo size would help if it slips.
+- SEO shows 66 to 69 there because the test address blocks indexing on purpose.
+- Lighthouse run on Talal's computer gave 75 to 81 for the same pages. It counted every file as uncompressed, on Netlify too. Do not use that computer's Lighthouse for speed scores.
+- Found on Netlify, not locally: the site font fell back to a serif font because a theme variable was left undefined in that build. Fixed, with a browser test.
+- Netlify renders each page on request rather than serving it from its cache (Cache-Control: private, no-store). Pages answer in about 0.4 seconds. Look at this again if Netlify credits climb.
+
 ## 2026-11-30: Phase 7, cloud database and dealer #1
 
 - The cloud Supabase project is "Nouh Auto" (`sguguhixxtdracmrezka`), region Canada (Central), Free plan. Talal ran `supabase db push --remote` himself; all 6 migrations applied.
