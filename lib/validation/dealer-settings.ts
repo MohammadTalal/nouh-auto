@@ -1,0 +1,98 @@
+import { z } from "zod";
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const httpsUrl = z.string().startsWith("https://");
+const time = z
+  .string()
+  .regex(/^\d{2}:\d{2}$/)
+  .nullable();
+
+export const themeSchema = z.object({
+  brand: hexColor.default("#1f2937"),
+  brandForeground: hexColor.optional(),
+  radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
+  font: z.enum(["sans", "serif", "rounded"]).default("sans"),
+});
+
+export const hoursSchema = z.array(
+  z.object({
+    day: z.number().int().min(0).max(6),
+    open: time,
+    close: time,
+  }),
+);
+
+export const socialsSchema = z
+  .object({
+    instagram: httpsUrl,
+    facebook: httpsUrl,
+    tiktok: httpsUrl,
+    youtube: httpsUrl,
+    x: httpsUrl,
+    googleBusiness: httpsUrl,
+  })
+  .partial();
+
+export const featuresSchema = z.object({
+  testDrive: z.boolean().default(true),
+  tradeIn: z.boolean().default(true),
+  calculator: z.boolean().default(true),
+  financing: z.boolean().default(true),
+  reviews: z.boolean().default(true),
+  team: z.boolean().default(true),
+  comingSoon: z.boolean().default(true),
+  sold: z.boolean().default(true),
+});
+
+export const HOME_SECTION_KEYS = [
+  "hero",
+  "bodyStyles",
+  "featured",
+  "about",
+  "reviews",
+  "location",
+  "contact",
+] as const;
+
+export const homeSectionsSchema = z.array(
+  z.object({ key: z.enum(HOME_SECTION_KEYS), enabled: z.boolean() }),
+);
+
+export type Theme = z.infer<typeof themeSchema>;
+export type Hours = z.infer<typeof hoursSchema>;
+export type Socials = z.infer<typeof socialsSchema>;
+export type Features = z.infer<typeof featuresSchema>;
+export type HomeSections = z.infer<typeof homeSectionsSchema>;
+
+// parses stored JSON and falls back to defaults when it is invalid
+export function parseDealerSettings(row: {
+  theme: unknown;
+  hours: unknown;
+  socials: unknown;
+  features: unknown;
+  home_sections: unknown;
+}) {
+  const sections = homeSectionsSchema.safeParse(row.home_sections);
+  return {
+    theme: themeSchema.safeParse(row.theme).data ?? themeSchema.parse({}),
+    hours: hoursSchema.safeParse(row.hours).data ?? [],
+    socials: socialsSchema.safeParse(row.socials).data ?? {},
+    features:
+      featuresSchema.safeParse(row.features).data ?? featuresSchema.parse({}),
+    homeSections:
+      sections.success && sections.data.length > 0
+        ? sections.data
+        : HOME_SECTION_KEYS.map((key) => ({ key, enabled: true })),
+  };
+}
+
+// picks black or white text for the best contrast on the brand colour
+export function contrastForeground(hex: string): string {
+  const channel = (start: number) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance =
+    0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return luminance > 0.179 ? "#111111" : "#ffffff";
+}

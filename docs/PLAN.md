@@ -62,7 +62,7 @@ Goal: the app knows which dealer it is serving and who is logged in.
 - [ ] **1.6 Local testing** `dealer1.localhost:3000`, `dealer2.localhost:3000` and `platform.localhost:3000` work (Â§2.2). The platform host shows a placeholder page until Phase 8. Note the hosts file lines in the README.
 - [ ] **1.7 Login** The four Supabase clients (Â§8). Login, logout and code-based password reset under `/admin` (Â§7). Locally, turn off public sign-ups and set the reset email template in `supabase/config.jsonc`. The cloud project gets the same two settings in 7.5.
 - [ ] **1.8 Guard the admin** `requireDealerMember` and `requirePlatformAdmin` in `lib/auth` (Â§7). `/admin/(protected)` layout uses the guard. Session refresh only on `/admin` and `/platform` paths.
-- [ ] **1.9 Typed data layer** `pnpm db:types` generates types. Create `lib/db` with the first public and admin functions (Â§8). No query outside `lib/db`.
+- [x] **1.9 Typed data layer** `pnpm db:types` generates types. Create `lib/db` with the first public and admin functions (Â§8). No query outside `lib/db`.
 - [ ] **1.10 Seed data** `supabase/seed.ts` as described in Â§19, with generated placeholder photos.
 - [ ] **1.11 Leak test** Automated RLS tests for every case in Â§5.3. They run in `pnpm test`.
 
