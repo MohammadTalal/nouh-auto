@@ -439,6 +439,7 @@ async function seedDealer(index: number) {
       city: spec.city,
       province: "ON",
       postal_code: "A1A 1A1",
+      map_embed_url: `https://www.google.com/maps?q=${spec.city},ON&output=embed`,
       hero_headline: `Welcome to ${spec.name}`,
       hero_subheadline: "Quality used cars, fair prices.",
       about_blurb: `${spec.name} is a sample dealership used to test the platform.`,

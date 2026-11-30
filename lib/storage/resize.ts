@@ -28,6 +28,30 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
   );
 }
 
+// one resized copy, for a hero image or a team photo
+export async function resizeTo(
+  file: File,
+  longestSide: number,
+): Promise<{ blob: Blob; ext: "webp" | "jpg" }> {
+  let image: ImageBitmap;
+  try {
+    image = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("unsupported");
+  }
+  const scale = Math.min(1, longestSide / Math.max(image.width, image.height));
+  const canvas = draw(
+    image,
+    Math.round(image.width * scale),
+    Math.round(image.height * scale),
+  );
+  image.close();
+
+  const webp = await toBlob(canvas, "image/webp", 0.8);
+  if (webp.type === "image/webp") return { blob: webp, ext: "webp" };
+  return { blob: await toBlob(canvas, "image/jpeg", 0.82), ext: "jpg" };
+}
+
 // throws "unsupported" when the browser cannot read the file (for example HEIC)
 export async function resizePhoto(file: File): Promise<ResizedPhoto> {
   let image: ImageBitmap;

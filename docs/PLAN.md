@@ -115,14 +115,14 @@ Goal: shoppers can browse, filter and open cars on any screen size.
 
 Goal: the whole site matches the reference, and each dealer gets their own look without code.
 
-- [ ] **4.1 Home sections** Hero (image or video, headline, buttons), search by body style, featured cars, about text, reviews, map with hours, contact strip.
-- [ ] **4.2 Section switches** The home page renders from `home_sections`: order and on/off (Â§12).
-- [ ] **4.3 Info pages** About, Our Team, Reviews, Contact, with `HoursTable`, `MapEmbed`, `ReviewList`, `TeamGrid`.
-- [ ] **4.4 Legal pages** Privacy and Terms from the `pages` table, rendered from Markdown safely. New dealers start from a marked template (Â§17).
-- [ ] **4.5 Branding** Brand colour, computed foreground, radius, font choice, logo and favicon all come from the dealer row (Â§12).
-- [ ] **4.6 Admin: settings** `/admin/settings` with tabs Profile, Hours, Branding, Home page, Features, Lead emails (Â§3). Contrast warning on Branding. Lead emails save to `dealer_private`.
-- [ ] **4.7 Admin: content** Add, edit, order and hide reviews and team members. Edit the three pages.
-- [ ] **4.8 Smart menu** The menu and footer links follow `features` (Â§12).
+- [x] **4.1 Home sections** Hero (image or video, headline, buttons), search by body style, featured cars, about text, reviews, map with hours, contact strip.
+- [x] **4.2 Section switches** The home page renders from `home_sections`: order and on/off (Â§12).
+- [x] **4.3 Info pages** About, Our Team, Reviews, Contact, with `HoursTable`, `MapEmbed`, `ReviewList`, `TeamGrid`.
+- [x] **4.4 Legal pages** Privacy and Terms from the `pages` table, rendered from Markdown safely. New dealers start from a marked template (Â§17).
+- [x] **4.5 Branding** Brand colour, computed foreground, radius, font choice, logo and favicon all come from the dealer row (Â§12).
+- [x] **4.6 Admin: settings** `/admin/settings` with tabs Profile, Hours, Branding, Home page, Features, Lead emails (Â§3). Contrast warning on Branding. Lead emails save to `dealer_private`.
+- [x] **4.7 Admin: content** Add, edit, order and hide reviews and team members. Edit the three pages.
+- [x] **4.8 Smart menu** The menu and footer links follow `features` (Â§12).
 
 **Done when:** changing the colour, logo and a feature switch in Settings changes the public site on the next load with no deploy, and the two test dealers look clearly different.
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { getDealerBySlug } from "@/lib/db/dealers";
@@ -12,6 +13,19 @@ const RADIUS: Record<Theme["radius"], string> = {
   md: "0.625rem",
   lg: "1rem",
 };
+
+// the browser tab shows the dealer's name and favicon
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[dealer]">): Promise<Metadata> {
+  const { dealer: slug } = await params;
+  const dealer = await getDealerBySlug(slug);
+  if (!dealer) return {};
+  return {
+    title: dealer.name,
+    icons: dealer.faviconUrl ? { icon: dealer.faviconUrl } : undefined,
+  };
+}
 
 export default function DealerLayout({
   children,

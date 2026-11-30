@@ -1,16 +1,331 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ActionForm } from "@/components/admin/ActionForm";
+import { AssetUploader } from "@/components/admin/AssetUploader";
+import { BrandingFields } from "@/components/admin/BrandingFields";
+import { AreaField, CheckField, TextField } from "@/components/admin/fields";
+import { SectionOrder } from "@/components/admin/SectionOrder";
 import { requireDealerMember } from "@/lib/auth/guards";
+import { adminGetSettings } from "@/lib/db/admin-settings";
+import { publicFileUrl } from "@/lib/storage/urls";
+import { sessionClient } from "@/lib/supabase/session";
+import { cn } from "@/lib/utils";
+import { parseDealerSettings } from "@/lib/validation/dealer-settings";
+import { FEATURE_KEYS, SOCIAL_KEYS } from "@/lib/validation/forms";
+import {
+  saveAssetAction,
+  saveSettingsAction,
+  type SettingsKind,
+} from "./actions";
 
-// placeholder; this page arrives in Phase 4
+const TABS: Array<[SettingsKind, string]> = [
+  ["profile", "Profile"],
+  ["hours", "Hours"],
+  ["branding", "Branding"],
+  ["home", "Home page"],
+  ["features", "Features"],
+  ["leadEmails", "Lead emails"],
+];
+
+const DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+const SOCIAL_LABELS: Record<(typeof SOCIAL_KEYS)[number], string> = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  x: "X",
+  googleBusiness: "Google Business Profile",
+};
+
+const FEATURE_LABELS: Record<(typeof FEATURE_KEYS)[number], string> = {
+  testDrive: "Book a test drive",
+  tradeIn: "Trade-in form",
+  calculator: "Payment calculator",
+  financing: "Apply for financing button",
+  reviews: "Reviews page",
+  team: "Our Team page",
+  comingSoon: "Coming soon page",
+  sold: "Sold cars page",
+};
+
+const grid = "grid gap-4 sm:grid-cols-2";
+
 export default async function AdminSettingsPage({
   params,
+  searchParams,
 }: PageProps<"/[dealer]/admin/settings">) {
-  const { dealer: slug } = await params;
-  await requireDealerMember(slug);
+  const [{ dealer: slug }, query] = await Promise.all([params, searchParams]);
+  const { dealer } = await requireDealerMember(slug);
+  const settings = await adminGetSettings(await sessionClient(), dealer.id);
+  if (!settings) notFound();
+
+  const row = settings.dealer;
+  const { theme, hours, socials, features, homeSections } =
+    parseDealerSettings(row);
+  const tab = TABS.find(([key]) => key === query.tab)?.[0] ?? "profile";
+  const save = saveSettingsAction.bind(null, tab);
+  const asset = (kind: "logo" | "favicon" | "hero") =>
+    saveAssetAction.bind(null, kind);
 
   return (
-    <main className="p-4">
+    <main className="flex max-w-3xl flex-col gap-6 p-4">
       <h1 className="text-xl font-semibold">Settings</h1>
-      <p className="text-muted-foreground">Coming in Phase 4.</p>
+      <nav aria-label="Settings" className="flex flex-wrap gap-1 border-b pb-2">
+        {TABS.map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/admin/settings?tab=${key}`}
+            aria-current={key === tab ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 items-center rounded-md px-3 text-sm",
+              key === tab
+                ? "bg-muted font-semibold"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "profile" && (
+        <ActionForm key={tab} formKey="profile" action={save}>
+          <div className={grid}>
+            <TextField
+              name="name"
+              label="Dealership name"
+              defaultValue={row.name}
+            />
+            <TextField
+              name="legalName"
+              label="Legal name"
+              defaultValue={row.legal_name}
+            />
+            <TextField
+              name="phone"
+              label="Phone"
+              type="tel"
+              defaultValue={row.phone}
+            />
+            <TextField
+              name="email"
+              label="Public email"
+              type="email"
+              defaultValue={row.email}
+            />
+            <TextField
+              name="addressLine"
+              label="Street address"
+              defaultValue={row.address_line}
+            />
+            <TextField name="city" label="City" defaultValue={row.city} />
+            <TextField
+              name="province"
+              label="Province"
+              defaultValue={row.province}
+            />
+            <TextField
+              name="postalCode"
+              label="Postal code"
+              defaultValue={row.postal_code}
+            />
+          </div>
+          <TextField
+            name="mapEmbedUrl"
+            label="Google Maps embed link"
+            defaultValue={row.map_embed_url}
+            hint="In Google Maps choose Share, then Embed a map, and copy the link inside src."
+          />
+          <AreaField
+            name="registrationNote"
+            label="Registration note (shown in the footer)"
+            defaultValue={row.registration_note}
+            rows={2}
+          />
+          <fieldset className={grid}>
+            <legend className="mb-2 font-medium">Social links</legend>
+            {SOCIAL_KEYS.map((key) => (
+              <TextField
+                key={key}
+                name={`social_${key}`}
+                label={SOCIAL_LABELS[key]}
+                defaultValue={socials[key]}
+                placeholder="https://"
+              />
+            ))}
+          </fieldset>
+        </ActionForm>
+      )}
+
+      {tab === "hours" && (
+        <ActionForm key={tab} formKey="hours" action={save}>
+          {DAYS.map((name, day) => {
+            const entry = hours.find((item) => item.day === day);
+            return (
+              <fieldset
+                key={name}
+                className="flex flex-wrap items-center gap-3 border-b pb-3"
+              >
+                <legend className="float-left w-28 font-medium">{name}</legend>
+                <label className="flex items-center gap-2 text-sm">
+                  Opens
+                  <input
+                    type="time"
+                    name={`open_${day}`}
+                    defaultValue={entry?.open ?? ""}
+                    className="h-11 rounded-lg border border-input px-2"
+                  />
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  Closes
+                  <input
+                    type="time"
+                    name={`close_${day}`}
+                    defaultValue={entry?.close ?? ""}
+                    className="h-11 rounded-lg border border-input px-2"
+                  />
+                </label>
+                <CheckField
+                  name={`closed_${day}`}
+                  label="Closed"
+                  defaultChecked={!entry?.open}
+                />
+              </fieldset>
+            );
+          })}
+        </ActionForm>
+      )}
+
+      {tab === "branding" && (
+        <>
+          <ActionForm key={tab} formKey="branding" action={save}>
+            <BrandingFields theme={theme} />
+          </ActionForm>
+          <AssetUploader
+            label="Logo"
+            hint="PNG or SVG with a clear background works best."
+            kind="logo"
+            dealerId={dealer.id}
+            currentUrl={publicFileUrl("dealer-assets", row.logo_path)}
+            save={asset("logo")}
+          />
+          <AssetUploader
+            label="Favicon"
+            hint="The small icon in the browser tab. A square PNG or SVG."
+            kind="favicon"
+            dealerId={dealer.id}
+            currentUrl={publicFileUrl("dealer-assets", row.favicon_path)}
+            save={asset("favicon")}
+          />
+        </>
+      )}
+
+      {tab === "home" && (
+        <>
+          <ActionForm key={tab} formKey="home" action={save}>
+            <TextField
+              name="heroHeadline"
+              label="Headline"
+              defaultValue={row.hero_headline}
+            />
+            <TextField
+              name="heroSubheadline"
+              label="Line under the headline"
+              defaultValue={row.hero_subheadline}
+            />
+            <TextField
+              name="heroVideoUrl"
+              label="Hero video link (optional)"
+              defaultValue={row.hero_video_url}
+              placeholder="https://"
+              hint="A link to a video file hosted elsewhere. The hero image shows while it loads."
+            />
+            <AreaField
+              name="aboutBlurb"
+              label="About text"
+              defaultValue={row.about_blurb}
+            />
+            <SectionOrder sections={homeSections} />
+          </ActionForm>
+          <AssetUploader
+            label="Hero image"
+            hint="A wide photo of your lot or showroom."
+            kind="hero"
+            dealerId={dealer.id}
+            currentUrl={publicFileUrl("dealer-assets", row.hero_image_path)}
+            save={asset("hero")}
+          />
+        </>
+      )}
+
+      {tab === "features" && (
+        <ActionForm key={tab} formKey="features" action={save}>
+          <fieldset className="grid sm:grid-cols-2">
+            <legend className="mb-2 font-medium">Show on the site</legend>
+            {FEATURE_KEYS.map((key) => (
+              <CheckField
+                key={key}
+                name={`feature_${key}`}
+                label={FEATURE_LABELS[key]}
+                defaultChecked={features[key]}
+              />
+            ))}
+          </fieldset>
+          <TextField
+            name="financingUrl"
+            label="Your financing application link"
+            defaultValue={row.financing_url}
+            placeholder="https://"
+            hint="Leave empty to send shoppers to your contact page."
+          />
+          <div className={grid}>
+            <TextField
+              name="taxRate"
+              label="Tax rate (%)"
+              inputMode="decimal"
+              defaultValue={row.tax_rate_bps / 100}
+            />
+            <TextField
+              name="interestRate"
+              label="Calculator interest rate (%)"
+              inputMode="decimal"
+              defaultValue={row.default_interest_rate_bps / 100}
+            />
+            <TextField
+              name="termMonths"
+              label="Calculator term (months)"
+              inputMode="numeric"
+              defaultValue={row.default_term_months}
+            />
+          </div>
+          <TextField
+            name="priceDisclaimer"
+            label="Text under every price"
+            defaultValue={row.price_disclaimer}
+            hint="Prices must include every fee. Only HST and licensing may be added."
+          />
+        </ActionForm>
+      )}
+
+      {tab === "leadEmails" && (
+        <ActionForm key={tab} formKey="leadEmails" action={save}>
+          <AreaField
+            name="leadEmails"
+            label="Emails that receive new leads"
+            defaultValue={settings.leadEmails.join("\n")}
+            hint="One per line. Shoppers never see these."
+          />
+        </ActionForm>
+      )}
     </main>
   );
 }

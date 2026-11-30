@@ -1,0 +1,327 @@
+// One parser per admin form, used in the browser and again on the server (rule 8).
+import { z } from "zod";
+import {
+  HOME_SECTION_KEYS,
+  homeSectionsSchema,
+  type Features,
+  type HomeSections,
+  type Hours,
+  type Socials,
+  type Theme,
+} from "./dealer-settings";
+
+export type Parsed<T> = { ok: true; data: T } | { ok: false; error: string };
+
+const hex = /^#[0-9a-fA-F]{6}$/;
+const SOCIAL_KEYS = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "youtube",
+  "x",
+  "googleBusiness",
+] as const;
+const FEATURE_KEYS = [
+  "testDrive",
+  "tradeIn",
+  "calculator",
+  "financing",
+  "reviews",
+  "team",
+  "comingSoon",
+  "sold",
+] as const;
+
+const read = (form: FormData, key: string) => {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+};
+const blank = (value: string) => (value === "" ? undefined : value);
+
+const text = (max: number) => z.string().max(max, "That text is too long.");
+const optional = (max: number) => text(max).optional();
+const httpsUrl = (label: string) =>
+  z
+    .string()
+    .max(500)
+    .refine((value) => value.startsWith("https://") && URL.canParse(value), {
+      message: `${label} must be a link that starts with https://`,
+    })
+    .optional();
+
+// only Google Maps may be embedded (SPEC 12)
+export function isGoogleMapsUrl(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (
+    url.protocol === "https:" &&
+    url.hostname === "www.google.com" &&
+    url.pathname.startsWith("/maps")
+  );
+}
+
+const failure = (error: z.ZodError): { ok: false; error: string } => ({
+  ok: false,
+  error: error.issues[0].message,
+});
+
+function finish<T>(result: z.ZodSafeParseResult<T>): Parsed<T> {
+  return result.success
+    ? { ok: true, data: result.data }
+    : { ok: false, error: result.error.issues[0].message };
+}
+
+const profileSchema = z.object({
+  name: text(100).min(1, "Enter the dealership name."),
+  legalName: optional(120),
+  phone: optional(30),
+  email: z.email("Enter a valid email.").optional(),
+  addressLine: optional(120),
+  city: optional(60),
+  province: optional(30),
+  postalCode: optional(12),
+  registrationNote: optional(300),
+  mapEmbedUrl: z
+    .string()
+    .max(1000)
+    .refine(isGoogleMapsUrl, "The map link must be a Google Maps embed link.")
+    .optional(),
+});
+export type ProfileValues = z.infer<typeof profileSchema> & {
+  socials: Socials;
+};
+
+function parseProfile(form: FormData): Parsed<ProfileValues> {
+  const base = profileSchema.safeParse(
+    Object.fromEntries(
+      Object.keys(profileSchema.shape).map((key) => [
+        key,
+        blank(read(form, key)),
+      ]),
+    ),
+  );
+  if (!base.success) return failure(base.error);
+
+  const socials: Socials = {};
+  for (const key of SOCIAL_KEYS) {
+    const link = httpsUrl("Each social link").safeParse(
+      blank(read(form, `social_${key}`)),
+    );
+    if (!link.success) return failure(link.error);
+    if (link.data) socials[key] = link.data;
+  }
+  return { ok: true, data: { ...base.data, socials } };
+}
+
+function parseHours(form: FormData): Parsed<Hours> {
+  const hours: Hours = [];
+  for (let day = 0; day <= 6; day++) {
+    const open = read(form, `open_${day}`);
+    const close = read(form, `close_${day}`);
+    if (form.get(`closed_${day}`) === "on" || (!open && !close)) {
+      hours.push({ day, open: null, close: null });
+      continue;
+    }
+    const valid = /^\d{2}:\d{2}$/;
+    if (!valid.test(open) || !valid.test(close) || open >= close) {
+      return {
+        ok: false,
+        error: "Each open day needs an opening time before its closing time.",
+      };
+    }
+    hours.push({ day, open, close });
+  }
+  return { ok: true, data: hours };
+}
+
+const brandingSchema = z.object({
+  brand: z.string().regex(hex, "Pick a brand colour."),
+  brandForeground: z
+    .string()
+    .regex(hex, "Pick a valid text colour.")
+    .optional(),
+  radius: z.enum(["none", "sm", "md", "lg"]),
+  font: z.enum(["sans", "serif", "rounded"]),
+});
+
+function parseBranding(form: FormData): Parsed<Theme> {
+  return finish(
+    brandingSchema.safeParse({
+      brand: read(form, "brand"),
+      brandForeground:
+        form.get("autoForeground") === "on"
+          ? undefined
+          : blank(read(form, "brandForeground")),
+      radius: read(form, "radius"),
+      font: read(form, "font"),
+    }),
+  );
+}
+
+const homeSchema = z.object({
+  heroHeadline: optional(120),
+  heroSubheadline: optional(200),
+  heroVideoUrl: httpsUrl("The video link"),
+  aboutBlurb: optional(2000),
+});
+export type HomeValues = z.infer<typeof homeSchema> & {
+  homeSections: HomeSections;
+};
+
+function parseHome(form: FormData): Parsed<HomeValues> {
+  const base = homeSchema.safeParse({
+    heroHeadline: blank(read(form, "heroHeadline")),
+    heroSubheadline: blank(read(form, "heroSubheadline")),
+    heroVideoUrl: blank(read(form, "heroVideoUrl")),
+    aboutBlurb: blank(read(form, "aboutBlurb")),
+  });
+  if (!base.success) return failure(base.error);
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(read(form, "homeSections"));
+  } catch {
+    return { ok: false, error: "The section list is not valid." };
+  }
+  const sections = homeSectionsSchema.safeParse(raw);
+  const complete =
+    sections.success &&
+    sections.data.length === HOME_SECTION_KEYS.length &&
+    HOME_SECTION_KEYS.every((key) =>
+      sections.data.some((section) => section.key === key),
+    );
+  if (!sections.success || !complete) {
+    return { ok: false, error: "The section list is not valid." };
+  }
+  return { ok: true, data: { ...base.data, homeSections: sections.data } };
+}
+
+const percent = (max: number, label: string) =>
+  z.preprocess(
+    (value) => Number(value),
+    z
+      .number({ error: `Enter ${label}.` })
+      .min(0, `Enter ${label}.`)
+      .max(max, `${label} is too high.`)
+      .transform((value) => Math.round(value * 100)),
+  );
+
+const featuresSchema = z.object({
+  financingUrl: httpsUrl("The financing link"),
+  taxRateBps: percent(30, "the tax rate"),
+  defaultInterestRateBps: percent(50, "the interest rate"),
+  defaultTermMonths: z.preprocess(
+    (value) => Number(value),
+    z
+      .number({ error: "Enter the term in months." })
+      .int("Enter the term in months.")
+      .min(6, "The term must be 6 to 120 months.")
+      .max(120, "The term must be 6 to 120 months."),
+  ),
+  priceDisclaimer: text(200).min(1, "Enter the price disclaimer."),
+});
+export type FeaturesValues = z.infer<typeof featuresSchema> & {
+  features: Features;
+};
+
+function parseFeatures(form: FormData): Parsed<FeaturesValues> {
+  const base = featuresSchema.safeParse({
+    financingUrl: blank(read(form, "financingUrl")),
+    taxRateBps: read(form, "taxRate"),
+    defaultInterestRateBps: read(form, "interestRate"),
+    defaultTermMonths: read(form, "termMonths"),
+    priceDisclaimer: read(form, "priceDisclaimer"),
+  });
+  if (!base.success) return failure(base.error);
+  const features = Object.fromEntries(
+    FEATURE_KEYS.map((key) => [key, form.get(`feature_${key}`) === "on"]),
+  ) as Features;
+  return { ok: true, data: { ...base.data, features } };
+}
+
+function parseLeadEmails(form: FormData): Parsed<string[]> {
+  const emails = read(form, "leadEmails")
+    .split(/[\s,;]+/)
+    .filter(Boolean);
+  return finish(
+    z
+      .array(z.email("One of the emails is not valid."))
+      .max(10, "Use up to 10 emails.")
+      .safeParse(emails),
+  );
+}
+
+const reviewSchema = z.object({
+  author: text(80).min(1, "Enter the reviewer's name."),
+  rating: z
+    .preprocess(
+      (value) => (value === undefined ? undefined : Number(value)),
+      z.number().int().min(1).max(5).optional(),
+    )
+    .catch(undefined),
+  body: text(2000).min(1, "Enter the review text."),
+  source: optional(60),
+  reviewDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date.")
+    .optional(),
+});
+export type ReviewValues = z.infer<typeof reviewSchema>;
+
+const parseReview = (form: FormData) =>
+  finish(
+    reviewSchema.safeParse({
+      author: read(form, "author"),
+      rating: blank(read(form, "rating")),
+      body: read(form, "body"),
+      source: blank(read(form, "source")),
+      reviewDate: blank(read(form, "reviewDate")),
+    }),
+  );
+
+const teamSchema = z.object({
+  name: text(80).min(1, "Enter the person's name."),
+  title: optional(80),
+  email: z.email("Enter a valid email.").optional(),
+  phone: optional(30),
+});
+export type TeamValues = z.infer<typeof teamSchema>;
+
+const parseTeam = (form: FormData) =>
+  finish(
+    teamSchema.safeParse({
+      name: read(form, "name"),
+      title: blank(read(form, "title")),
+      email: blank(read(form, "email")),
+      phone: blank(read(form, "phone")),
+    }),
+  );
+
+const pageSchema = z.object({
+  title: text(120).min(1, "Enter the page title."),
+  contentMd: text(50_000),
+});
+export type PageValues = z.infer<typeof pageSchema>;
+
+const parsePage = (form: FormData) =>
+  finish(
+    pageSchema.safeParse({
+      title: read(form, "title"),
+      contentMd: read(form, "contentMd"),
+    }),
+  );
+
+export const FORM_PARSERS = {
+  profile: parseProfile,
+  hours: parseHours,
+  branding: parseBranding,
+  home: parseHome,
+  features: parseFeatures,
+  leadEmails: parseLeadEmails,
+  review: parseReview,
+  team: parseTeam,
+  page: parsePage,
+};
+
+export type FormKey = keyof typeof FORM_PARSERS;
+export { FEATURE_KEYS, SOCIAL_KEYS };

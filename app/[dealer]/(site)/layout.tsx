@@ -2,8 +2,16 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDealerBySlug } from "@/lib/db/dealers";
+import { cn } from "@/lib/utils";
+import type { Theme } from "@/lib/validation/dealer-settings";
 
-// header and footer around every public page
+const FONTS: Record<Theme["font"], string> = {
+  sans: "font-sans",
+  serif: "font-serif",
+  rounded: "font-rounded",
+};
+
+// header and footer around every public page, in the dealer's chosen font
 export default async function SiteLayout({
   children,
   params,
@@ -13,10 +21,10 @@ export default async function SiteLayout({
   if (!dealer) notFound();
 
   return (
-    <>
+    <div className={cn("flex flex-1 flex-col", FONTS[dealer.theme.font])}>
       <SiteHeader dealer={dealer} />
       <div className="flex flex-1 flex-col">{children}</div>
       <SiteFooter dealer={dealer} />
-    </>
+    </div>
   );
 }

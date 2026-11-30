@@ -1,0 +1,266 @@
+// Needs local Supabase with seed data: pnpm db:reset
+import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+const DEALER_2 = "http://dealer2.localhost:3100";
+
+async function login(page: Page) {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+}
+
+const brandOf = (page: Page) =>
+  page.evaluate(() =>
+    getComputedStyle(
+      document.querySelector("header")!.parentElement!.parentElement!,
+    ).getPropertyValue("--brand"),
+  );
+
+async function save(page: Page) {
+  await page.getByRole("button", { name: /^Save/ }).first().click();
+  await expect(page.getByText("Saved.").first()).toBeVisible();
+}
+
+test("the home page and the info pages show the dealer's content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Welcome to North Star Auto" }),
+  ).toBeVisible();
+  for (const name of [
+    "Search by body style",
+    "Featured cars",
+    "About North Star Auto",
+    "What our customers say",
+    "Visit us",
+    "Have a question?",
+  ]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  }
+  await expect(page.getByRole("rowheader", { name: "Monday" })).toBeVisible();
+  await expect(page.getByTitle("Map showing North Star Auto")).toBeVisible();
+
+  await page.goto("/team");
+  await expect(page.getByText("Sample Person 1")).toBeVisible();
+  await page.goto("/reviews");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "stars" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Great service and a fair price.")).toBeVisible();
+  await page.goto("/contact");
+  await expect(page.getByRole("link", { name: /^Call / })).toBeVisible();
+  await page.goto("/privacy");
+  await expect(page.getByText(/TEMPLATE/)).toBeVisible();
+  await page.goto("/about");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "About North Star Auto" }),
+  ).toBeVisible();
+
+  // the second dealer switched its team page off and uses another font
+  await page.goto(`${DEALER_2}/team`);
+  await expect(page.getByText("We could not find that page")).toBeVisible();
+  await page.goto(`${DEALER_2}/`);
+  await expect(page.locator(".font-serif").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Our team" })).toHaveCount(0);
+});
+
+test("colour, logo and a feature switch change the site with no deploy", async ({
+  page,
+}) => {
+  await login(page);
+
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Brand colour", { exact: true }).fill("#0f766e");
+  await save(page);
+  await page.goto("/");
+  expect(await brandOf(page)).toBe("#0f766e");
+
+  await page.goto("/admin/settings?tab=branding");
+  const logo = await sharp({
+    create: { width: 320, height: 80, channels: 4, background: "#0f766e" },
+  })
+    .png()
+    .toBuffer();
+  await page
+    .getByLabel("Choose logo")
+    .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: logo });
+  await expect(page.getByAltText("Current logo")).toBeVisible();
+  await page.goto("/");
+  await expect(
+    page.getByRole("banner").getByAltText("North Star Auto"),
+  ).toBeVisible();
+
+  await page.goto("/admin/settings?tab=features");
+  await page.getByLabel("Reviews page").uncheck();
+  await save(page);
+  await page.goto("/reviews");
+  await expect(page.getByText("We could not find that page")).toBeVisible();
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Reviews", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "What our customers say" }),
+  ).toHaveCount(0);
+
+  // put everything back
+  await page.goto("/admin/settings?tab=features");
+  await page.getByLabel("Reviews page").check();
+  await save(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Brand colour", { exact: true }).fill("#D9480F");
+  await save(page);
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  await expect(page.getByAltText("Current logo")).toHaveCount(0);
+  await page.goto("/");
+  expect(await brandOf(page)).toBe("#D9480F");
+});
+
+test("the branding tab warns about a hard-to-read colour", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Choose it for me").uncheck();
+  await page.getByLabel("Brand colour", { exact: true }).fill("#ffff00");
+  await page.getByLabel("Text colour on the brand colour").fill("#ffffff");
+  await expect(page.getByText(/hard to read/)).toBeVisible();
+});
+
+test("home sections can be switched off and reordered", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("checkbox", { name: "Featured cars" }).uncheck();
+  await save(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Featured cars" }),
+  ).toHaveCount(0);
+
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("checkbox", { name: "Featured cars" }).check();
+  await save(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Featured cars" }),
+  ).toBeVisible();
+});
+
+test("staff add, hide and delete a review and edit a page safely", async ({
+  page,
+}) => {
+  await login(page);
+  const author = `Tester ${Date.now().toString().slice(-6)}`;
+
+  await page.goto("/admin/content/reviews");
+  const add = page.locator("section").filter({ hasText: "Add a review" });
+  await add.getByLabel("Reviewer's name").fill(author);
+  await add.getByLabel("Stars (1 to 5)").fill("5");
+  await add.getByLabel("Review text").fill("Smooth and honest.");
+  await add.getByRole("button", { name: "Add review" }).click();
+  await expect(
+    page.getByRole("button", { name: `Hide ${author}` }),
+  ).toBeVisible();
+
+  await page.goto("/reviews");
+  await expect(page.getByText(author)).toBeVisible();
+
+  await page.goto("/admin/content/reviews");
+  await page.getByRole("button", { name: `Hide ${author}` }).click();
+  await expect(
+    page.getByRole("button", { name: `Show ${author}` }),
+  ).toBeVisible();
+  await page.goto("/reviews");
+  await expect(page.getByText(author)).toHaveCount(0);
+
+  await page.goto("/admin/content/reviews");
+  await page.getByRole("button", { name: `Delete ${author}` }).click();
+  await expect(
+    page.getByRole("button", { name: `Show ${author}` }),
+  ).toHaveCount(0);
+
+  // Markdown renders; raw HTML does not
+  await page.goto("/admin/content/pages");
+  const about = page.locator("section").filter({ hasText: "About page" });
+  const original = await about.getByLabel("Text").inputValue();
+  await about
+    .getByLabel("Text")
+    .fill(
+      "## Our promise\n\nFair prices.\n\n<script>window.hacked = 1</script>",
+    );
+  await about.getByRole("button", { name: "Save About page" }).click();
+  await expect(about.getByText("Saved.")).toBeVisible();
+
+  await page.goto("/about");
+  await expect(
+    page.getByRole("heading", { name: "Our promise" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => "hacked" in window)).toBe(false);
+  expect(await page.locator("main script").count()).toBe(0);
+
+  await page.goto("/admin/content/pages");
+  await about.getByLabel("Text").fill(original);
+  await about.getByRole("button", { name: "Save About page" }).click();
+  await expect(about.getByText("Saved.")).toBeVisible();
+});
+
+test("profile, hours, lead emails and section order save and show", async ({
+  page,
+}) => {
+  await login(page);
+
+  await page.goto("/admin/settings?tab=profile");
+  await page.getByLabel("Phone").fill("416-555-0142");
+  await save(page);
+  await page.goto("/contact");
+  await expect(
+    page.getByRole("link", { name: "Call 416-555-0142" }),
+  ).toBeVisible();
+
+  await page.goto("/admin/settings?tab=hours");
+  const saturday = page.getByRole("group", { name: "Saturday" });
+  await saturday.getByLabel("Closes").fill("14:30");
+  await save(page);
+  await page.goto("/contact");
+  await expect(page.getByRole("row", { name: /Saturday/ })).toContainText(
+    "2:30 p.m.",
+  );
+  await expect(page.getByRole("row", { name: /Sunday/ })).toContainText(
+    "Closed",
+  );
+
+  await page.goto("/admin/settings?tab=leadEmails");
+  await page
+    .getByLabel("Emails that receive new leads")
+    .fill("sales@example.test\nmanager@example.test");
+  await save(page);
+  await page.reload();
+  await expect(page.getByLabel("Emails that receive new leads")).toHaveValue(
+    "sales@example.test\nmanager@example.test",
+  );
+  await page.getByLabel("Emails that receive new leads").fill("not-an-email");
+  await page.getByRole("button", { name: /^Save/ }).first().click();
+  await expect(page.getByText("One of the emails is not valid.")).toBeVisible();
+
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Move Contact strip up" }).click();
+  await save(page);
+  await page.goto("/");
+  const headings = await page
+    .getByRole("heading", { level: 2 })
+    .allTextContents();
+  expect(headings.indexOf("Have a question?")).toBeLessThan(
+    headings.indexOf("Visit us"),
+  );
+  expect(headings.indexOf("Have a question?")).toBeGreaterThan(-1);
+
+  // put the phone and the order back
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Move Contact strip down" }).click();
+  await save(page);
+  await page.goto("/admin/settings?tab=profile");
+  await page.getByLabel("Phone").fill("416-555-0101");
+  await save(page);
+});

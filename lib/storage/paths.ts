@@ -1,3 +1,34 @@
+export type AssetKind = "logo" | "favicon" | "hero" | "team";
+export const ASSET_EXTENSIONS = ["webp", "jpg", "png", "svg"] as const;
+
+// dealer asset path with a version, so a replaced file gets a new name (SPEC 6)
+export function dealerAssetPath(
+  dealerId: string,
+  kind: AssetKind,
+  ext: string,
+  memberId?: string,
+): string {
+  const name = kind === "team" ? `team/${memberId}` : kind;
+  return `${dealerId}/${name}-${Date.now()}.${ext}`;
+}
+
+// true when a path the browser sent really is this dealer's asset of this kind
+export function isDealerAssetPath(
+  path: string,
+  dealerId: string,
+  kind: AssetKind,
+  memberId?: string,
+): boolean {
+  const name = kind === "team" ? `team/${memberId}` : kind;
+  const prefix = `${dealerId}/${name}-`;
+  return (
+    path.startsWith(prefix) &&
+    new RegExp(`^\\d{10,16}\\.(${ASSET_EXTENSIONS.join("|")})$`).test(
+      path.slice(prefix.length),
+    )
+  );
+}
+
 // file paths for one vehicle photo (SPEC 6); names are unique and never reused
 export function vehiclePhotoPaths(
   dealerId: string,

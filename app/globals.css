@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* the "rounded" dealer font: system fonts only, nothing to download */
+@utility font-rounded {
+  font-family:
+    ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui,
+    sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

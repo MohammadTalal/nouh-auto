@@ -90,6 +90,7 @@ components/
   vehicle/               VehicleCard, VehicleGallery, VehicleSpecs, PriceBlock, StatusBadge
   inventory/             FilterPanel, SortSelect, Pagination
   forms/                 LeadForm, PaymentCalculator
+  site/                  HoursTable, MapEmbed, ReviewList, TeamGrid, Markdown, home sections
   layout/                SiteHeader, SiteFooter, AdminShell
   admin/                 VehicleForm, PhotoUploader, VehicleTable, LeadTable, SettingsForm
 lib/

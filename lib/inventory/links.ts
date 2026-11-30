@@ -9,6 +9,10 @@ export function siteNavItems(dealer: DealerPublic): NavItem[] {
     { href: "/inventory", label: "Inventory", show: true },
     { href: "/coming-soon", label: "Coming soon", show: features.comingSoon },
     { href: "/sold", label: "Sold", show: features.sold },
+    { href: "/about", label: "About", show: true },
+    { href: "/team", label: "Our team", show: features.team },
+    { href: "/reviews", label: "Reviews", show: features.reviews },
+    { href: "/contact", label: "Contact", show: true },
   ]
     .filter((item) => item.show)
     .map(({ href, label }) => ({ href, label }));

@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 4 home, info pages, branding and settings
+
+- New dependency: `react-markdown`, to render the dealer's About, Privacy and Terms text safely. Raw HTML and images in that text are dropped.
+- New folder `components/site/` for `HoursTable`, `MapEmbed`, `ReviewList`, `TeamGrid`, `Markdown` and the home page sections.
+- One parser per admin form in `lib/validation/forms.ts`, run in the browser and again in the server action (rule 8). One `ActionForm` component wraps every settings and content form.
+- Settings tabs are links (`/admin/settings?tab=...`), not client-side tabs.
+- The map link may be any `https://www.google.com/maps...` link, not only `/maps/embed`.
+- The "rounded" font uses system fonts. Nothing is downloaded.
+- The hours table does not mark "open now". That needs the current time on every page view, which would stop the page being cached.
+- The menu now includes About, Our team, Reviews and Contact. Test drive, Trade-in and Calculator join it in Phase 5.
+- The Contact page shows phone, email, address, hours and map. Its form arrives in Phase 5.
+- Not covered by a browser test: favicon, hero image and hero video, and team photo upload. They use the same upload component as the logo, which is tested.
+
 ## 2026-11-30: Phase 3 public inventory and car pages
 
 - The payment math in `lib/finance` was built now with its four SPEC tests, because the price block shows "Est. $X bi-weekly". Subtask 5.8 only needs the calculator screen.

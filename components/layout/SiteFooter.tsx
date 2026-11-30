@@ -27,8 +27,12 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
             </a>
           )}
         </div>
-        <nav aria-label="Footer" className="flex flex-col">
-          {siteNavItems(dealer).map((item) => (
+        <nav aria-label="Footer" className="grid grid-cols-2 content-start">
+          {[
+            ...siteNavItems(dealer),
+            { href: "/privacy", label: "Privacy" },
+            { href: "/terms", label: "Terms" },
+          ].map((item) => (
             <Link
               key={item.href}
               href={item.href}
