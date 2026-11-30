@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Production deploy on the test address (7.7, first half)
+
+- Talal asked for the production deploy. `main` was fast-forwarded to the Phase 7 work and he published it in Netlify.
+- Live at `https://nouhauto.netlify.app`. Checked from outside: every public page loads, `/admin` goes to the login page, `/platform` is not reachable, and indexing is blocked by the `noindex` header and `robots.txt`.
+- Two production deploys so far this month (the first empty one and this one): about 30 of the 300 Netlify credits.
+- 7.6 is ticked: dealer #1 exists and Talal entered two real cars by VIN through the admin.
+- Still open in 7.7: the dealer's approval, the real domain and DNS.
+- Known small thing: the plain 404 page (for a path that matches no page) has the title "Dealer platform".
+
 ## 2026-11-30: Speed target met on Netlify (6.5)
 
 - Google PageSpeed, mobile, on the Netlify branch address with two real cars: home 97, inventory 96, car page 90. Desktop is 100 on all three. Accessibility and best practices are 100.
