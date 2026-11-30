@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Branches
+
+- Work happens on a branch per phase (`phase-0`, `phase-1`, ...). Netlify builds a free branch deploy for each push.
+- `main` is the production branch. Merge into it only when Talal asks for a production deploy, because a production build may cost credits even while auto publishing is locked.
+
 ## 2026-11-30: Local Supabase set-up
 
 - The Supabase CLI now writes `supabase/config.jsonc`, not `config.toml`. The docs follow.

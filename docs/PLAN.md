@@ -44,7 +44,7 @@ Goal: an empty project that builds, deploys and has a database you can change fr
 - [x] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
 - [x] **0.7 First deploy** Push a branch to GitHub. **[HUMAN]** confirms the Netlify Deploy Preview or branch deploy link opens. No production deploy yet.
 - [x] **0.8 Host check** On the Netlify preview, prove the parts everything else depends on: `proxy.ts` rewrites by hostname, a `[dealer]` route renders, `'use cache'` with a tag works, and a server action refreshes that tag. Use hard-coded test data, no database. If one fails on Netlify, stop and tell Talal.
-- [ ] **0.9 CI** A GitHub Actions workflow runs `pnpm check` on every push. From Phase 1 it starts local Supabase first.
+- [x] **0.9 CI** A GitHub Actions workflow runs `pnpm check` on every push. From Phase 1 it starts local Supabase first.
 
 **Done when:** a test page is live on a Netlify preview link, the host check passes, the build passes with no database, and one test migration runs against the local database with `pnpm db:reset`.
 
