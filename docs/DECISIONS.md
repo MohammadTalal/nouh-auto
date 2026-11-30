@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 7, cloud database and dealer #1
+
+- The cloud Supabase project is "Nouh Auto" (`sguguhixxtdracmrezka`), region Canada (Central), Free plan. Talal ran `supabase db push --remote` himself; all 6 migrations applied.
+- Checked from outside with the public key: public reads work, private tables and all writes are refused, and sign-ups are off.
+- The reset email template cannot be edited yet. Supabase only allows it after custom SMTP is set up, so it moves to 7.8 with Resend. Until then the owner logs in with the temporary password.
+- Dealer #1 was created with `scripts/create-dealer.ts`: slug `nouh-auto`, primary hostname `nouhauto.netlify.app`.
+- `DEFAULT_DEALER_SLUG` in Netlify is `nouh-auto` for Deploy Previews and branch deploys, and empty for production.
+- A secret key was shown in a screenshot during set-up. Talal replaced it with a new one before it was used.
+
 ## 2026-11-30: Phase 7, the parts that need no account
 
 - Ticked: 7.1, 7.2 and 7.3. Everything else in Phase 7 waits for Talal's steps.
