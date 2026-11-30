@@ -1,0 +1,1307 @@
+# SPEC: Dealer Website Platform
+
+This file says exactly what to build. `docs/PLAN.md` says in what order.
+Reference site for features and page names: https://www.nouhauto.ca/
+
+If this file and a library's current official docs disagree about an API, follow
+the docs and log the change in `docs/DECISIONS.md`.
+
+## 1. Roles and scope
+
+| Role           | Who                                        | Can do                                         |
+| -------------- | ------------------------------------------ | ---------------------------------------------- |
+| Shopper        | Anyone, no login                           | Browse cars, send forms, use the calculator    |
+| Dealer staff   | Row in `dealer_users` (`owner` or `staff`) | Everything under `/admin` for their own dealer |
+| Platform admin | Row in `platform_admins` (Talal)           | Everything under `/platform`                   |
+
+In v1, `owner` and `staff` can do the same things. The role is stored for later.
+There is no public sign-up. Platform admin creates dealer users.
+
+## 2. Tenancy and routing
+
+One deployment serves every dealer. The hostname decides the dealer.
+
+### 2.1 What `proxy.ts` does, in order
+
+1. Read the `host` header. Lowercase it and strip the port.
+2. Skip `/_next/*`, static files and `/favicon.ico` style assets.
+3. If host equals `PLATFORM_HOST`: allow only `/platform/*`. Redirect `/` to
+   `/platform`. Everything else is a 404. Do not rewrite.
+4. Otherwise look the host up in `dealer_domains` (joined to an active dealer).
+   Cache the lookup in memory for 60 seconds. This is the only cache for
+   hostname lookups, so a domain change can take up to a minute to show.
+   - Not found, and `DEFAULT_DEALER_SLUG` is set: use that dealer. Set this variable
+     only for local work and preview deploys, never for the production deploy.
+   - Not found otherwise: respond 404.
+   - Found but `is_primary` is false: 308 redirect to the primary hostname, same path and query.
+5. Rewrite `/{path}` to `/{dealerSlug}/{path}`. The slug never shows in the browser.
+6. Only for paths under `/admin` and `/platform`: refresh the Supabase session
+   cookies as the Supabase SSR guide shows. Do not read or set auth cookies on
+   public pages, so public responses stay cacheable.
+
+Because step 5 always adds the prefix from the hostname, a visitor on Dealer A's
+domain can never reach Dealer B's pages by typing a path.
+
+### 2.2 Local development
+
+- `dealer1.localhost:3000` and `dealer2.localhost:3000` map to the two seed dealers.
+- `platform.localhost` is `PLATFORM_HOST` locally (open it at `platform.localhost:3000`).
+- If a browser does not resolve `*.localhost`, add the three names to the hosts
+  file (`C:\Windows\System32\drivers\etc\hosts` on Windows, `/etc/hosts` elsewhere).
+- To test on a real phone, open the computer's LAN address (for example
+  `http://192.168.1.20:3000`) with `DEFAULT_DEALER_SLUG` set, and point
+  `NEXT_PUBLIC_SUPABASE_URL` at the same LAN address so uploads work.
+
+### 2.3 App folder
+
+```
+app/
+  [dealer]/
+    layout.tsx                  load dealer by slug, set theme variables, 404 if missing
+    (site)/
+      layout.tsx                SiteHeader + SiteFooter
+      page.tsx                  home
+      inventory/page.tsx
+      inventory/[slug]/page.tsx
+      sold/page.tsx
+      coming-soon/page.tsx
+      book-a-test-drive/page.tsx
+      trade-in/page.tsx
+      payment-calculator/page.tsx
+      about/page.tsx
+      team/page.tsx
+      reviews/page.tsx
+      contact/page.tsx
+      privacy/page.tsx
+      terms/page.tsx
+    admin/
+      login/page.tsx
+      reset-password/page.tsx
+      (protected)/layout.tsx    requireDealerMember(), AdminShell
+      (protected)/...           see section 3
+    sitemap.xml/route.ts
+    robots.txt/route.ts
+  platform/                     see section 3
+```
+
+## 3. Routes
+
+Public URLs, as the shopper sees them on the dealer's domain:
+
+| URL                                        | Page                          | Shown when            |
+| ------------------------------------------ | ----------------------------- | --------------------- |
+| `/`                                        | Home                          | always                |
+| `/inventory`                               | Available cars, filters, sort | always                |
+| `/inventory/[slug]`                        | Car page                      | car is not a draft    |
+| `/sold`                                    | Sold cars                     | `features.sold`       |
+| `/coming-soon`                             | Coming soon cars              | `features.comingSoon` |
+| `/book-a-test-drive`                       | Test drive form               | `features.testDrive`  |
+| `/trade-in`                                | Trade-in form                 | `features.tradeIn`    |
+| `/payment-calculator`                      | Calculator                    | `features.calculator` |
+| `/about`, `/contact`, `/privacy`, `/terms` | Info pages                    | always                |
+| `/team`                                    | Our Team                      | `features.team`       |
+| `/reviews`                                 | Reviews                       | `features.reviews`    |
+| `/sitemap.xml`, `/robots.txt`              | For search engines            | always                |
+
+A page whose feature is off returns 404 and is left out of the menu and sitemap.
+
+Dealer admin, on the dealer's domain:
+
+| URL                                                                     | Page                                                             |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `/admin`                                                                | Redirect to `/admin/inventory`                                   |
+| `/admin/login`, `/admin/reset-password`                                 | Auth                                                             |
+| `/admin/inventory`                                                      | Table of all cars                                                |
+| `/admin/inventory/new`                                                  | Add car                                                          |
+| `/admin/inventory/[id]`                                                 | Edit car, photos, status                                         |
+| `/admin/leads`, `/admin/leads/[id]`                                     | Leads                                                            |
+| `/admin/settings`                                                       | Tabs: Profile, Hours, Branding, Home page, Features, Lead emails |
+| `/admin/content/reviews`, `/admin/content/team`, `/admin/content/pages` | Content                                                          |
+
+Settings tabs: Profile holds contact details, address, socials and the
+registration note. Features holds the switches, the financing link, the
+calculator defaults (tax, rate, term) and the price disclaimer.
+
+Platform admin, only on `PLATFORM_HOST`:
+
+| URL                      | Page                          |
+| ------------------------ | ----------------------------- |
+| `/platform/login`        | Auth                          |
+| `/platform/dealers`      | List dealers with usage       |
+| `/platform/dealers/new`  | New dealer wizard             |
+| `/platform/dealers/[id]` | Domains, users, active switch |
+
+There are no public API routes. All changes go through server actions.
+
+## 4. Data model
+
+Twelve tables. Conventions: `uuid` keys, `timestamptz`, money in integer cents,
+rates in basis points, distance in kilometres.
+
+Split into migrations in this order: (1) schema, enums, dealer tables;
+(2) content tables; (3) grants and RLS; (4) storage; (5) `vehicle_views` in Phase 6.
+
+### 4.1 Schema, enums, dealer tables
+
+```sql
+create schema if not exists private;
+
+create type public.vehicle_status as enum ('draft', 'coming_soon', 'available', 'sold');
+create type public.dealer_role as enum ('owner', 'staff');
+create type public.lead_type as enum ('contact', 'vehicle_inquiry', 'test_drive', 'trade_in');
+create type public.lead_status as enum ('new', 'contacted', 'closed');
+
+create or replace function private.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create table public.dealers (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  legal_name text,
+  registration_note text,
+  phone text,
+  email text,
+  address_line text,
+  city text,
+  province text,
+  postal_code text,
+  country text not null default 'CA',
+  map_embed_url text,
+  timezone text not null default 'America/Toronto',
+  logo_path text,
+  favicon_path text,
+  hero_image_path text,
+  hero_video_url text,
+  hero_headline text,
+  hero_subheadline text,
+  about_blurb text,
+  theme jsonb not null default '{}'::jsonb,
+  hours jsonb not null default '[]'::jsonb,
+  socials jsonb not null default '{}'::jsonb,
+  features jsonb not null default '{}'::jsonb,
+  home_sections jsonb not null default '[]'::jsonb,
+  financing_url text,
+  tax_rate_bps integer not null default 1300 check (tax_rate_bps between 0 and 3000),
+  default_interest_rate_bps integer not null default 799 check (default_interest_rate_bps between 0 and 5000),
+  default_term_months integer not null default 60 check (default_term_months between 6 and 120),
+  price_disclaimer text not null default 'Plus HST and licensing.',
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger dealers_set_updated_at
+before update on public.dealers
+for each row execute function private.set_updated_at();
+
+create or replace function private.protect_dealer_columns()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user in ('anon', 'authenticated')
+     and (new.slug is distinct from old.slug or new.is_active is distinct from old.is_active) then
+    raise exception 'slug and is_active can only be changed by the platform';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger dealers_protect_columns
+before update on public.dealers
+for each row execute function private.protect_dealer_columns();
+
+create table public.dealer_private (
+  dealer_id uuid primary key references public.dealers (id) on delete cascade,
+  lead_emails text[] not null default '{}',
+  internal_notes text,
+  updated_at timestamptz not null default now()
+);
+
+create trigger dealer_private_set_updated_at
+before update on public.dealer_private
+for each row execute function private.set_updated_at();
+
+create table public.dealer_domains (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  hostname text not null unique check (hostname = lower(hostname)),
+  is_primary boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create unique index dealer_domains_one_primary
+on public.dealer_domains (dealer_id) where is_primary;
+
+create table public.dealer_users (
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  role public.dealer_role not null default 'staff',
+  created_at timestamptz not null default now(),
+  primary key (dealer_id, user_id)
+);
+
+create index dealer_users_user_idx on public.dealer_users (user_id);
+
+create table public.platform_admins (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+```
+
+`dealer_private` holds settings shoppers must not read (the emails that receive
+leads). `dealers` is readable by anyone, so nothing private goes there.
+
+### 4.2 Content tables
+
+```sql
+create table public.vehicles (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  status public.vehicle_status not null default 'draft',
+  slug text not null,
+  stock_number text not null,
+  vin text check (vin is null or vin ~ '^[A-HJ-NPR-Z0-9]{17}$'),
+  year integer not null check (year between 1900 and 2100),
+  make text not null,
+  model text not null,
+  trim text,
+  body_type text,
+  odometer_km integer check (odometer_km >= 0),
+  exterior_color text,
+  interior_color text,
+  transmission text,
+  drivetrain text,
+  fuel_type text,
+  engine text,
+  cylinders integer,
+  doors integer,
+  seats integer,
+  fuel_city_l100km numeric(4, 1),
+  fuel_hwy_l100km numeric(4, 1),
+  price_cents integer check (price_cents >= 0),
+  special_price_cents integer check (special_price_cents >= 0),
+  effective_price_cents integer generated always as (coalesce(special_price_cents, price_cents)) stored,
+  call_for_price boolean not null default false,
+  is_featured boolean not null default false,
+  description text,
+  features text[] not null default '{}',
+  disclosures text,
+  history_report_url text,
+  published_at timestamptz,
+  sold_at timestamptz,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (id, dealer_id),
+  unique (dealer_id, stock_number),
+  unique (dealer_id, slug),
+  check (special_price_cents is null or price_cents is null or special_price_cents < price_cents),
+  check (status <> 'available' or call_for_price or price_cents is not null)
+);
+
+create index vehicles_dealer_status_idx on public.vehicles (dealer_id, status);
+create index vehicles_dealer_make_model_idx on public.vehicles (dealer_id, make, model);
+create index vehicles_dealer_price_idx on public.vehicles (dealer_id, effective_price_cents);
+
+create trigger vehicles_set_updated_at
+before update on public.vehicles
+for each row execute function private.set_updated_at();
+
+create table public.vehicle_photos (
+  id uuid primary key default gen_random_uuid(),
+  vehicle_id uuid not null,
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  path_full text not null,
+  path_thumb text not null,
+  width integer not null,
+  height integer not null,
+  bytes integer not null default 0,
+  sort_order integer not null default 0,
+  alt text,
+  created_at timestamptz not null default now(),
+  foreign key (vehicle_id, dealer_id) references public.vehicles (id, dealer_id) on delete cascade
+);
+
+create index vehicle_photos_vehicle_idx on public.vehicle_photos (vehicle_id, sort_order);
+
+create table public.leads (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  type public.lead_type not null,
+  status public.lead_status not null default 'new',
+  vehicle_id uuid references public.vehicles (id) on delete set null,
+  name text not null,
+  email text,
+  phone text,
+  message text,
+  details jsonb not null default '{}'::jsonb,
+  consent boolean not null default false,
+  source_url text,
+  ip_hash text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (email is not null or phone is not null)
+);
+
+create index leads_dealer_created_idx on public.leads (dealer_id, created_at desc);
+create index leads_dealer_status_idx on public.leads (dealer_id, status);
+create index leads_rate_limit_idx on public.leads (dealer_id, ip_hash, created_at);
+
+create trigger leads_set_updated_at
+before update on public.leads
+for each row execute function private.set_updated_at();
+
+create table public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  author text not null,
+  rating smallint check (rating between 1 and 5),
+  body text not null,
+  source text,
+  review_date date,
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index reviews_dealer_idx on public.reviews (dealer_id, sort_order);
+
+create table public.team_members (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  name text not null,
+  title text,
+  photo_path text,
+  email text,
+  phone text,
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index team_members_dealer_idx on public.team_members (dealer_id, sort_order);
+
+create table public.pages (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  key text not null check (key in ('about', 'privacy', 'terms')),
+  title text not null,
+  content_md text not null default '',
+  updated_at timestamptz not null default now(),
+  unique (dealer_id, key)
+);
+
+create trigger pages_set_updated_at
+before update on public.pages
+for each row execute function private.set_updated_at();
+```
+
+Allowed values for the text fields are checked in Zod, not in the database, so
+new values need no migration. Keep them in `lib/validation/constants.ts`:
+
+| Field          | Values                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `body_type`    | `sedan`, `coupe`, `hatchback`, `wagon`, `convertible`, `suv`, `minivan`, `van`, `truck`, `other` |
+| `transmission` | `automatic`, `manual`, `cvt`, `other`                                                            |
+| `drivetrain`   | `fwd`, `rwd`, `awd`, `4wd`                                                                       |
+| `fuel_type`    | `gasoline`, `diesel`, `hybrid`, `plug_in_hybrid`, `electric`, `other`                            |
+
+Store `make` and `model` in a clean display form (for example `Honda`, `CR-V`)
+so filters can match exactly. For the same reason, colours are picked from a
+fixed colour list and the `features` checklist from a fixed feature list, both
+in the same constants file.
+
+### 4.3 View counts (Phase 6)
+
+```sql
+create table public.vehicle_views (
+  vehicle_id uuid not null references public.vehicles (id) on delete cascade,
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  day date not null default current_date,
+  views integer not null default 0,
+  primary key (vehicle_id, day)
+);
+
+create index vehicle_views_dealer_day_idx on public.vehicle_views (dealer_id, day);
+
+create or replace function public.increment_vehicle_view(p_vehicle_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_dealer uuid;
+begin
+  select v.dealer_id into v_dealer
+  from public.vehicles v
+  where v.id = p_vehicle_id and v.status <> 'draft';
+
+  if v_dealer is null then
+    return;
+  end if;
+
+  insert into public.vehicle_views (vehicle_id, dealer_id, day, views)
+  values (p_vehicle_id, v_dealer, current_date, 1)
+  on conflict (vehicle_id, day)
+  do update set views = public.vehicle_views.views + 1;
+end;
+$$;
+
+revoke all on function public.increment_vehicle_view(uuid) from public;
+grant execute on function public.increment_vehicle_view(uuid) to anon, authenticated;
+
+alter table public.vehicle_views enable row level security;
+revoke all on public.vehicle_views from anon, authenticated;
+grant all on public.vehicle_views to service_role;
+grant select on public.vehicle_views to authenticated;
+
+create policy vehicle_views_member_read on public.vehicle_views
+for select to authenticated
+using (private.is_dealer_member(dealer_id));
+```
+
+## 5. Security rules
+
+### 5.1 Helpers, grants and policies
+
+```sql
+create or replace function private.is_dealer_member(target_dealer uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.dealer_users du
+    where du.dealer_id = target_dealer
+      and du.user_id = (select auth.uid())
+  );
+$$;
+
+create or replace function private.is_platform_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.platform_admins pa
+    where pa.user_id = (select auth.uid())
+  );
+$$;
+
+grant usage on schema private to anon, authenticated;
+grant execute on function private.is_dealer_member(uuid) to anon, authenticated;
+grant execute on function private.is_platform_admin() to anon, authenticated;
+
+alter table public.dealers enable row level security;
+alter table public.dealer_private enable row level security;
+alter table public.dealer_domains enable row level security;
+alter table public.dealer_users enable row level security;
+alter table public.platform_admins enable row level security;
+alter table public.vehicles enable row level security;
+alter table public.vehicle_photos enable row level security;
+alter table public.leads enable row level security;
+alter table public.reviews enable row level security;
+alter table public.team_members enable row level security;
+alter table public.pages enable row level security;
+
+-- start from nothing, then grant only what is listed
+revoke all on all tables in schema public from anon, authenticated;
+grant all on all tables in schema public to service_role;
+
+grant select on public.dealers, public.dealer_domains, public.vehicles,
+  public.vehicle_photos, public.reviews, public.team_members, public.pages
+  to anon, authenticated;
+grant select on public.dealer_private, public.dealer_users, public.platform_admins,
+  public.leads to authenticated;
+grant update on public.dealers, public.dealer_private to authenticated;
+grant insert, update, delete on public.vehicles, public.vehicle_photos,
+  public.reviews, public.team_members, public.pages to authenticated;
+grant update, delete on public.leads to authenticated;
+
+create policy dealers_public_read on public.dealers
+for select to anon, authenticated
+using (is_active);
+
+create policy dealers_member_read on public.dealers
+for select to authenticated
+using (private.is_dealer_member(id));
+
+create policy dealers_member_update on public.dealers
+for update to authenticated
+using (private.is_dealer_member(id))
+with check (private.is_dealer_member(id));
+
+create policy dealer_private_member_read on public.dealer_private
+for select to authenticated
+using (private.is_dealer_member(dealer_id));
+
+create policy dealer_private_member_update on public.dealer_private
+for update to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy dealer_domains_public_read on public.dealer_domains
+for select to anon, authenticated
+using (true);
+
+create policy dealer_users_read on public.dealer_users
+for select to authenticated
+using (user_id = (select auth.uid()) or private.is_dealer_member(dealer_id));
+
+create policy platform_admins_read_self on public.platform_admins
+for select to authenticated
+using (user_id = (select auth.uid()));
+
+create policy vehicles_public_read on public.vehicles
+for select to anon, authenticated
+using (status <> 'draft');
+
+create policy vehicles_member_all on public.vehicles
+for all to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy vehicle_photos_read on public.vehicle_photos
+for select to anon, authenticated
+using (
+  exists (
+    select 1 from public.vehicles v
+    where v.id = vehicle_photos.vehicle_id
+  )
+);
+
+create policy vehicle_photos_member_all on public.vehicle_photos
+for all to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy leads_member_read on public.leads
+for select to authenticated
+using (private.is_dealer_member(dealer_id));
+
+create policy leads_member_update on public.leads
+for update to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy leads_member_delete on public.leads
+for delete to authenticated
+using (private.is_dealer_member(dealer_id));
+
+create policy reviews_public_read on public.reviews
+for select to anon, authenticated
+using (is_published);
+
+create policy reviews_member_all on public.reviews
+for all to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy team_members_public_read on public.team_members
+for select to anon, authenticated
+using (is_published);
+
+create policy team_members_member_all on public.team_members
+for all to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+
+create policy pages_public_read on public.pages
+for select to anon, authenticated
+using (true);
+
+create policy pages_member_all on public.pages
+for all to authenticated
+using (private.is_dealer_member(dealer_id))
+with check (private.is_dealer_member(dealer_id));
+```
+
+### 5.2 What the rules mean
+
+- Shoppers can read active dealers, hostnames, non-draft cars and their photos,
+  published reviews and team, and pages. Nothing else.
+- Staff can read and change rows of their own dealer only.
+- Nobody inserts a lead through the public API. The lead-submit action inserts
+  with the secret key after validation and rate limiting (section 14).
+- `dealer_domains`, `dealer_users`, `platform_admins` and new `dealers` rows are
+  written only by `/platform` actions with the secret key.
+
+### 5.3 Leak test (automated, required)
+
+With two seed dealers A and B, signed in as a Dealer A user, each of these must
+return zero rows or an error: select B's drafts, B's leads, B's `dealer_private`;
+update or delete a B vehicle; insert a vehicle with B's `dealer_id`; insert a photo
+row for a B vehicle; upload or delete a file under B's storage folder.
+As an anonymous user: select any draft, any lead, any `dealer_private` row; insert
+a lead; write any table.
+
+## 6. Storage and photos
+
+```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('vehicle-photos', 'vehicle-photos', true, 5242880, array['image/webp', 'image/jpeg']),
+  ('dealer-assets', 'dealer-assets', true, 5242880, array['image/webp', 'image/jpeg', 'image/png', 'image/svg+xml'])
+on conflict (id) do nothing;
+
+create policy storage_dealer_members_read on storage.objects
+for select to authenticated
+using (
+  bucket_id in ('vehicle-photos', 'dealer-assets')
+  and private.is_dealer_member(((storage.foldername(name))[1])::uuid)
+);
+
+create policy storage_dealer_members_insert on storage.objects
+for insert to authenticated
+with check (
+  bucket_id in ('vehicle-photos', 'dealer-assets')
+  and private.is_dealer_member(((storage.foldername(name))[1])::uuid)
+);
+
+create policy storage_dealer_members_update on storage.objects
+for update to authenticated
+using (
+  bucket_id in ('vehicle-photos', 'dealer-assets')
+  and private.is_dealer_member(((storage.foldername(name))[1])::uuid)
+);
+
+create policy storage_dealer_members_delete on storage.objects
+for delete to authenticated
+using (
+  bucket_id in ('vehicle-photos', 'dealer-assets')
+  and private.is_dealer_member(((storage.foldername(name))[1])::uuid)
+);
+```
+
+Paths:
+
+- `vehicle-photos/{dealer_id}/{vehicle_id}/{photo_id}-full.{ext}`
+- `vehicle-photos/{dealer_id}/{vehicle_id}/{photo_id}-thumb.{ext}`
+- `dealer-assets/{dealer_id}/logo-{version}.{ext}`, `favicon-{version}.{ext}`,
+  `hero-{version}.{ext}`, `team/{id}-{version}.{ext}`. `{version}` is the upload
+  time, so a replaced file gets a new name. Delete the old file after the new
+  path is saved.
+
+Photo upload, in the browser:
+
+1. Accept JPEG, PNG, WebP and iPhone photos. Respect the photo's rotation.
+   HEIC works only where the browser can decode it; otherwise show "This photo
+   type is not supported. Please use JPEG." Add no library for it.
+2. Make two sizes: full (longest side 1600 px) and thumb (480 px wide).
+3. Encode as WebP at quality 0.8. Some browsers cannot make WebP from a canvas
+   and return another type. Check the result's type; if it is not WebP, encode
+   JPEG at 0.82 and use the `.jpg` extension.
+4. Upload both files straight to storage with the user's session
+   (`browserClient()`, section 8), three at a time, with a progress bar per
+   photo and a retry button on failure.
+5. After both files land, a server action inserts the `vehicle_photos` row with
+   `width`, `height`, `bytes` (both files) and the next `sort_order`, and
+   refreshes the cache tags.
+
+The cover photo is the row with the lowest `sort_order`. Up to 30 photos per car.
+Deleting a photo or a car deletes its files too.
+
+File names are unique and never reused, so upload every file with a one-year
+cache header. All uploads, deletes and URL building go through `lib/storage`.
+
+Showing photos: use the stored sizes directly with `srcset` (thumb and full).
+Do not use an on-the-fly image resizing service: set `images.unoptimized` in
+`next.config`. Always set `width` and `height`.
+Lists and cards load thumbnails only. The gallery loads the full-size file only
+for the photo on screen and its neighbours; the rest stay thumbnails until opened.
+Photo downloads count against a monthly limit on the free plan (section 23).
+
+Buckets are public, so a draft car's photo can be opened by someone who has the
+exact file URL. That is accepted for v1.
+
+## 7. Auth
+
+- Email and password with Supabase Auth, cookie sessions through `@supabase/ssr`.
+- Check the user on the server with `supabase.auth.getClaims()`. Never use
+  `getSession()` to decide access.
+- Login at `/admin/login`: after sign-in, check membership of this dealer. If the
+  user is not a member, sign out and show the same "Wrong email or password".
+- Password reset uses a 6-digit emailed code, not a link, so no per-domain
+  redirect set-up is needed: `resetPasswordForEmail(email)`, then
+  `verifyOtp({ email, token, type: 'recovery' })`, then `updateUser({ password })`.
+  Always show the same message whether the email exists or not.
+- Guards in `lib/auth`:
+  - `requireDealerMember(dealerSlug)` returns `{ userId, dealer, role }` or redirects to `/admin/login`.
+  - `requirePlatformAdmin()` returns `{ userId }` or redirects to `/platform/login`.
+- Every server action calls a guard on its first line.
+
+**[HUMAN]** in the Supabase dashboard: turn off public sign-ups, and change the
+"Reset password" email template to show the code (`{{ .Token }}`). Also set the
+Auth SMTP settings to Resend (PLAN 7.8): Supabase's built-in email only reaches
+project team members, so dealer staff would never get the code. Locally, emails
+land in the Supabase mail inbox and need no set-up.
+
+## 8. Data access and caching
+
+Four Supabase clients in `lib/supabase`:
+
+| Client            | Key                                        | Used for                                                                  |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
+| `publicClient()`  | publishable, no cookies                    | Cached public reads                                                       |
+| `sessionClient()` | publishable + user cookies                 | Everything under `/admin`; RLS applies as the user                        |
+| `browserClient()` | publishable + user cookies, in the browser | Only photo and asset uploads (through `lib/storage`) and the view counter |
+| `serviceClient()` | secret, server only                        | Only the places listed in `CLAUDE.md` rule 6                              |
+
+Functions in `lib/db` (names can vary, the split cannot):
+
+- Public, cached: `getDealerBySlug`, `getDealerByHostname`, `listVehicles`,
+  `getFacets`, `getVehicleBySlug`, `listFeaturedVehicles`, `listSimilarVehicles`,
+  `listReviews`, `listTeam`, `getPage`.
+- Admin, never cached: `adminListVehicles`, `adminGetVehicle`, `createVehicle`,
+  `updateVehicle`, `setVehicleStatus`, `deleteVehicle`, photo functions,
+  `adminListLeads`, `setLeadStatus`, settings and content functions.
+- Service: `createLead`, `platformCreateDealer`, `platformAddDomain`, `platformCreateUser`.
+
+Caching uses Next.js Cache Components (`'use cache'`, `cacheTag`, `cacheLife`).
+Cached functions take `dealerId` as an argument and must not read cookies or headers.
+
+| Tag                               | Covers                           | Refresh after                 |
+| --------------------------------- | -------------------------------- | ----------------------------- |
+| `dealer:{id}`                     | Dealer row and settings          | Settings saved                |
+| `dealer:{id}:vehicles`            | Lists, facets, featured, similar | Any car or photo change       |
+| `dealer:{id}:vehicle:{vehicleId}` | One car page                     | That car or its photos change |
+| `dealer:{id}:content`             | Reviews, team, pages             | Content saved                 |
+
+`getDealerByHostname` is the exception: `proxy.ts` calls it and keeps the result
+in memory for 60 seconds (section 2.1). It has no cache tag.
+
+After an admin change, refresh the matching tags in the same server action so
+the public site is correct on the next request. Cache lifetime is one hour as a
+safety net.
+
+## 9. Vehicles: status, slug, price
+
+### 9.1 Status
+
+| Status        | Public | Shows on                              |
+| ------------- | ------ | ------------------------------------- |
+| `draft`       | no     | admin only                            |
+| `coming_soon` | yes    | `/coming-soon`, car page              |
+| `available`   | yes    | `/inventory`, home featured, car page |
+| `sold`        | yes    | `/sold`, car page                     |
+
+Any status can change to any other, with these rules in `setVehicleStatus`:
+
+- To `available`: needs a price or `call_for_price`. Set `published_at` if empty.
+  Warn (do not block) when there are no photos.
+- To `sold`: set `sold_at = now()`.
+- From `sold` to anything else: clear `sold_at`.
+
+"Mark as sold" and "Undo sold" are one click each, from the table and the edit page.
+Deleting needs a confirm dialog. If the car is `available`, the dialog also offers
+"Mark as sold instead".
+
+### 9.2 Slug
+
+`{year}-{make}-{model}-{trim}-{stock_number}`, lowercased, non-alphanumerics to
+single hyphens, empty parts dropped. Example: `2018-honda-civic-lx-a1234`.
+Rebuild it on save while the car is a draft. Once the car has been published,
+never change it.
+
+### 9.3 Price display (`PriceBlock`)
+
+- `sold`: show "Sold". No price.
+- `call_for_price` or no price: a "Call for price" button that dials the dealer.
+- Special price set: show the special price, the regular price struck through,
+  and "Save $X".
+- Format with `Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 })`.
+- Under the price: the dealer's `price_disclaimer`.
+- If `features.calculator` is on: "Est. $X bi-weekly" from section 15, using the
+  dealer's default rate and term and $0 down, linked to the calculator.
+- Odometer format: `123,456 km`.
+
+## 10. Inventory filters and sort
+
+Used by `/inventory`, `/sold` and `/coming-soon` (same components, different status).
+
+| Param                           | Meaning                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| `make`                          | One or more makes, comma-separated                                         |
+| `model`                         | One or more models, comma-separated (offered only when one make is picked) |
+| `body`                          | One or more body types                                                     |
+| `yearMin`, `yearMax`            | Year range                                                                 |
+| `priceMin`, `priceMax`          | Dollars, compared with `effective_price_cents`                             |
+| `kmMax`                         | Odometer ceiling                                                           |
+| `transmission`, `fuel`, `color` | One or more values each                                                    |
+| `sort`                          | `newest` (default), `price_asc`, `price_desc`, `year_desc`, `km_asc`       |
+| `page`                          | 1-based, 24 cars per page                                                  |
+
+Rules:
+
+- Parse with one Zod schema. Ignore unknown or invalid params instead of failing.
+- Filter choices and counts come from that dealer's cars with that page's status.
+- Cars with no price are left out when a price filter is set and sort last in
+  price sorts. A `call_for_price` car counts as having no price.
+- `newest` sorts by `published_at` desc; on `/sold` the default is `sold_at` desc.
+- Changing a filter resets `page` to 1. The result count is always shown.
+- No results: show a friendly message and a "Clear filters" link.
+- Dealers have tens to a few hundred cars. Keep the queries simple.
+
+## 11. VIN decode
+
+A server action for logged-in staff. It calls
+`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json`
+with an 8-second timeout. The service is free and needs no key.
+
+Map by case-insensitive substring. Leave a field empty when nothing matches;
+staff can always edit.
+
+| vPIC field                                                     | Our field        | Notes                                                                                                  |
+| -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `ModelYear`                                                    | `year`           |                                                                                                        |
+| `Make`                                                         | `make`           | Convert from upper case to display case                                                                |
+| `Model`                                                        | `model`          |                                                                                                        |
+| `Trim`, else `Series`                                          | `trim`           |                                                                                                        |
+| `BodyClass`                                                    | `body_type`      | sedan, coupe, hatchback, wagon, convertible, "sport utility" to `suv`, minivan, van, pickup to `truck` |
+| `DriveType`                                                    | `drivetrain`     | FWD, RWD, AWD, 4WD/4x4                                                                                 |
+| `FuelTypePrimary`, `FuelTypeSecondary`, `ElectrificationLevel` | `fuel_type`      | Detect hybrid and plug-in hybrid before gasoline                                                       |
+| `TransmissionStyle`                                            | `transmission`   | Often empty                                                                                            |
+| `EngineCylinders`                                              | `cylinders`      |                                                                                                        |
+| `DisplacementL`, `EngineConfiguration`                         | `engine`         | Example: `2.0L I4`                                                                                     |
+| `Doors`, `Seats`                                               | `doors`, `seats` |                                                                                                        |
+
+If the service fails or returns an error code, show "Could not read this VIN.
+Enter the details by hand." and keep the form usable. Record one real response
+as a test fixture; do not call the live service in tests.
+
+## 12. Dealer settings and theming
+
+JSON shapes stored on `dealers` (validate with Zod on read and write, with defaults):
+
+```ts
+type Theme = {
+  brand: string; // hex, for example "#D9480F"
+  brandForeground?: string; // text on brand; computed for contrast when missing
+  radius?: "none" | "sm" | "md" | "lg";
+  font?: "sans" | "serif" | "rounded";
+};
+
+type Hours = Array<{
+  day: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday
+  open: string | null; // "10:00", null = closed
+  close: string | null; // "18:00"
+}>;
+
+type Socials = Partial<
+  Record<
+    "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "googleBusiness",
+    string
+  >
+>;
+
+type Features = {
+  testDrive: boolean;
+  tradeIn: boolean;
+  calculator: boolean;
+  financing: boolean;
+  reviews: boolean;
+  team: boolean;
+  comingSoon: boolean;
+  sold: boolean;
+}; // all default to true
+
+type HomeSections = Array<{
+  key:
+    | "hero"
+    | "bodyStyles"
+    | "featured"
+    | "about"
+    | "reviews"
+    | "location"
+    | "contact";
+  enabled: boolean;
+}>; // order in the array is the order on the page
+```
+
+Theming: `app/[dealer]/layout.tsx` sets CSS variables (`--brand`,
+`--brand-foreground`, `--radius`) on a wrapper element from the dealer's theme.
+Tailwind maps them to `bg-brand`, `text-brand-foreground` and so on. The admin
+Branding tab warns when brand and foreground contrast is under 4.5:1.
+
+Links: `financing_url`, `map_embed_url`, `hero_video_url`, `history_report_url`
+and every `socials` value must be `https` URLs. Check them on save and again
+before rendering, and skip a bad one. `map_embed_url` must be a Google Maps embed
+URL. `hero_video_url` is a link to a video file hosted elsewhere, played muted
+with the hero image as its poster. There is no video upload.
+
+The menu is built from `features`: no link for a feature that is off. "Apply for
+financing" goes to `financing_url` when set and `features.financing` is on,
+otherwise to `/contact`.
+
+## 13. Components
+
+All take data as props. None fetch. None contain dealer-specific text.
+
+```ts
+type DealerPublic = {
+  id: string;
+  slug: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  addressLine: string | null;
+  city: string | null;
+  province: string | null;
+  postalCode: string | null;
+  mapEmbedUrl: string | null;
+  timezone: string;
+  logoUrl: string | null;
+  faviconUrl: string | null;
+  heroImageUrl: string | null;
+  heroVideoUrl: string | null;
+  heroHeadline: string | null;
+  heroSubheadline: string | null;
+  aboutBlurb: string | null;
+  registrationNote: string | null;
+  theme: Theme;
+  hours: Hours;
+  socials: Socials;
+  features: Features;
+  homeSections: HomeSections;
+  financingUrl: string | null;
+  taxRateBps: number;
+  defaultInterestRateBps: number;
+  defaultTermMonths: number;
+  priceDisclaimer: string;
+  primaryHostname: string;
+};
+
+type Photo = {
+  id: string;
+  fullUrl: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+type VehicleCardData = {
+  id: string;
+  slug: string;
+  status: "coming_soon" | "available" | "sold";
+  year: number;
+  make: string;
+  model: string;
+  trim: string | null;
+  odometerKm: number | null;
+  transmission: string | null;
+  drivetrain: string | null;
+  fuelType: string | null;
+  priceCents: number | null;
+  specialPriceCents: number | null;
+  callForPrice: boolean;
+  cover: Photo | null;
+  photoCount: number;
+};
+
+type VehicleDetail = VehicleCardData & {
+  stockNumber: string;
+  vin: string | null;
+  bodyType: string | null;
+  exteriorColor: string | null;
+  interiorColor: string | null;
+  engine: string | null;
+  cylinders: number | null;
+  doors: number | null;
+  seats: number | null;
+  fuelCityL100km: number | null;
+  fuelHwyL100km: number | null;
+  description: string | null;
+  features: string[];
+  disclosures: string | null;
+  historyReportUrl: string | null;
+  photos: Photo[];
+  soldAt: string | null;
+};
+```
+
+| Component                   | Props                                                                        | Used on                                         |
+| --------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
+| `VehicleCard`               | `vehicle: VehicleCardData`, `dealer: DealerPublic`                           | Inventory, Sold, Coming soon, featured, similar |
+| `VehicleGallery`            | `photos: Photo[]`, `title: string`                                           | Car page                                        |
+| `VehicleSpecs`              | `vehicle: VehicleDetail`                                                     | Car page                                        |
+| `PriceBlock`                | `vehicle: VehicleCardData`, `dealer: DealerPublic`, `size: 'card' \| 'page'` | Card, car page                                  |
+| `StatusBadge`               | `status`                                                                     | Card, car page, admin table                     |
+| `FilterPanel`               | `facets`, `value`, `basePath`                                                | Inventory pages                                 |
+| `SortSelect`                | `value`, `options`                                                           | Inventory pages                                 |
+| `Pagination`                | `page`, `pageSize`, `total`                                                  | Inventory pages                                 |
+| `PaymentCalculator`         | `defaults` (price, tax, rate, term)                                          | Calculator page, car page                       |
+| `LeadForm`                  | `mode`, `dealer`, `vehicle?`, `vehicles?` (for the test-drive picker)        | Contact, test drive, trade-in, car page         |
+| `HoursTable`, `MapEmbed`    | `dealer`                                                                     | Home, Contact, footer                           |
+| `ReviewList`                | `reviews`                                                                    | Home, Reviews                                   |
+| `TeamGrid`                  | `members`                                                                    | Our Team                                        |
+| `SiteHeader`, `SiteFooter`  | `dealer`                                                                     | Every public page                               |
+| `VehicleForm`               | `vehicle?` (empty for new), `action`                                         | Admin add and edit                              |
+| `PhotoUploader`             | `vehicleId`, `dealerId`, `photos`                                            | Admin edit                                      |
+| `VehicleTable`, `LeadTable` | rows, filters                                                                | Admin lists                                     |
+
+Car card: cover photo, status badge, title (`year make model trim`), three or four
+key specs (km, transmission, drivetrain, fuel), `PriceBlock`, and buttons
+View details, Book a test drive, Apply for financing (each only if its feature is on).
+
+Car page for a sold car: SOLD badge, no price, no car-specific forms; show
+similar available cars and a general contact button instead.
+
+## 14. Leads and forms
+
+One `LeadForm` component, four modes. One server action `submitLead`.
+
+Fields for every mode: `name` (2 to 100 chars), `email`, `phone` (at least one of
+the two), `message` (up to 2000 chars), `consent` (must be true), and a hidden
+honeypot field `company` (must be empty).
+
+| Mode         | Lead type         | Extra fields                                                                                                                              | Saved in `details`               |
+| ------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Contact      | `contact`         | `message` is required                                                                                                                     | nothing                          |
+| Car question | `vehicle_inquiry` | `vehicleId` required                                                                                                                      | nothing                          |
+| Test drive   | `test_drive`      | `vehicleId` optional (picker of available cars), `preferredDate` (today to +60 days), `preferredTime` (`morning`, `afternoon`, `evening`) | `preferredDate`, `preferredTime` |
+| Trade-in     | `trade_in`        | `year`, `make`, `model`, `trim?`, `odometerKm`, `condition` (`excellent`, `good`, `fair`, `poor`), `vin?`, `notes?`                       | all of them                      |
+
+What `submitLead` does:
+
+1. Get the dealer from the route. Validate with the Zod schema for the mode.
+2. If the honeypot is filled, return success and save nothing.
+3. Rate limit: at most 5 leads per `ip_hash` per dealer in 10 minutes
+   (`ip_hash` = SHA-256 of IP + `IP_HASH_SALT`; the IP is the first entry of the
+   `x-forwarded-for` header). Over the limit: "Please try again later."
+4. If `vehicleId` is given, check the car belongs to this dealer and is not a draft.
+5. Insert the lead with `serviceClient()`.
+6. Email the dealer through Resend: to `dealer_private.lead_emails` (fall back
+   to `dealers.email`), from `RESEND_FROM_EMAIL` with the name
+   "{dealer name} website", reply-to the shopper's email, subject
+   "New {type} lead: {name}", body with every field and a link to the lead in admin.
+7. If the shopper gave an email, send a short confirmation with reply-to the dealer.
+8. If sending fails, the lead is still saved. Log to Sentry and store the error
+   in `details.emailError`.
+
+Consent line under every form, with a link to `/privacy`:
+"I agree that {dealer name} may contact me about this request."
+
+Trade-in photo upload is not in v1.
+
+Admin leads: list newest first, filter by type and status, a badge with the count
+of `new` leads in the sidebar. A lead page shows all fields, the car (if any),
+tap-to-call and tap-to-email, and buttons Mark contacted, Close, Delete.
+
+## 15. Payment calculator
+
+One pure function in `lib/finance`. All money in cents, rates in basis points.
+
+Inputs: `priceCents`, `tradeInCents`, `loanOwedCents`, `downPaymentCents`,
+`termMonths`, `taxRateBps`, `annualRateBps`.
+
+```
+taxable   = max(0, price - tradeIn)
+financed  = max(0, round(taxable * (1 + taxRate)) + loanOwed - downPayment)
+
+for each frequency f: monthly = 12, biweekly = 26, weekly = 52
+  n = round(termMonths * f / 12)
+  r = annualRate / f
+  payment = 0                          if financed = 0
+          = financed / n               if r = 0
+          = financed * r / (1 - (1 + r)^(-n))   otherwise
+  round each payment to the nearest cent
+```
+
+Required test cases (tax 13% in all):
+
+| Price   | Trade-in | Loan owed | Down   | Term | Rate  | Financed   | Monthly | Bi-weekly | Weekly |
+| ------- | -------- | --------- | ------ | ---- | ----- | ---------- | ------- | --------- | ------ |
+| $20,000 | $5,000   | $2,000    | $1,000 | 60   | 7.99% | $17,950.00 | $363.88 | $167.70   | $83.80 |
+| $15,000 | $0       | $0        | $0     | 48   | 0%    | $16,950.00 | $353.13 | $162.98   | $81.49 |
+| $10,000 | $12,000  | $0        | $0     | 60   | 7.99% | $0.00      | $0.00   | $0.00     | $0.00  |
+| $9,995  | $0       | $0        | $1,500 | 36   | 9.49% | $9,794.35  | $313.70 | $144.52   | $72.20 |
+
+The component starts from the dealer's `tax_rate_bps`, `default_interest_rate_bps`
+and `default_term_months`, and from the car's price on a car page. It always shows:
+"Estimate only. Not an offer of credit. Ask us for exact terms."
+
+## 16. SEO
+
+- Titles (via `generateMetadata`):
+  - Home: `{dealer name} | Used Cars in {city}, {province}`
+  - Inventory: `Used Cars for Sale in {city} | {dealer name}`
+  - Car: `{year} {make} {model} {trim} for sale in {city} | {dealer name}` (prefix `Sold: ` when sold)
+- Canonical URLs always use the dealer's primary hostname. A filtered inventory
+  URL is its own canonical only when its params are just `make` and/or `body`;
+  otherwise the canonical is the unfiltered page.
+- JSON-LD: `AutoDealer` on home and contact (name, address, phone, hours);
+  `Car` with an `Offer` on each car page (price in CAD, availability from status).
+- Open Graph image for a car is its cover photo.
+- `sitemap.xml` per dealer: public pages that are on, plus every non-draft car.
+  `robots.txt` allows all, disallows `/admin`, and points to the sitemap.
+- `/admin` and `/platform` pages are `noindex`.
+- Target: Lighthouse mobile performance 90 or higher on home, inventory and a car page.
+
+View counts: a small client component on the car page calls
+`increment_vehicle_view` once per page view after 3 seconds, skipping obvious
+bots by user agent. It calls the function straight from the browser through a
+helper in `lib/db`, not a server action, to save hosting credits. This is the
+only component that talks to the database. The admin inventory table shows views
+for the last 30 days.
+
+## 17. Ontario price ads and privacy
+
+- Ontario's regulator (OMVIC) requires an advertised price to include every fee
+  the dealer will charge; only HST and licensing may be added. So: one price
+  field, no fee fields, and the dealer's `price_disclaimer` under every price.
+- `disclosures` on each car is free text shown near the price on the car page.
+- `registration_note` is shown in the footer.
+- Every form has the consent line and stores `consent`.
+- Privacy and Terms pages start from a clearly marked template that the dealer
+  must review. Do not present the template as legal advice.
+- Sample reviews exist only in seed data. A live dealer's reviews are entered by
+  the dealer and must be real.
+
+## 18. Environment variables
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=                 # server only
+RESEND_API_KEY=                      # server only
+RESEND_FROM_EMAIL=                   # for example leads@mail.example.ca
+PLATFORM_HOST=                       # hostname without port: app.example.ca, or platform.localhost locally
+DEFAULT_DEALER_SLUG=                 # local and preview deploys only, never production
+IP_HASH_SALT=                        # server only, any long random string
+NEXT_PUBLIC_SENTRY_DSN=
+SEED_PASSWORD=                       # local only, password for seed users
+```
+
+Keep a `.env.example` with the names and no values.
+
+## 19. Seed data
+
+`supabase/seed.ts` runs after the migrations in `pnpm db:reset`. It stops with an
+error unless the Supabase URL is local (`127.0.0.1` or `localhost`). It creates:
+
+- Two dealers with different brand colours: `north-star-auto` on
+  `dealer1.localhost` and `lakeside-motors` on `dealer2.localhost`. Both are invented.
+  Hostnames are stored without a port.
+- One owner user per dealer (`owner@dealer1.test`, `owner@dealer2.test`) and one
+  platform admin (`admin@platform.test`), all with `SEED_PASSWORD`.
+- About 10 cars per dealer: mostly `available`, plus two `coming_soon`, one
+  `sold` and one `draft`; a mix of makes, body types and prices; one with a
+  special price and one with call for price. Leave `vin` empty.
+- Three to five generated placeholder photos per car (plain colour with the car
+  title drawn on it). Do not download photos.
+- Three sample reviews, two team members, the three pages, and two leads per dealer.
+
+## 20. Design direction
+
+**[HUMAN]** Talal: put one or two screenshots of the look you want in
+`docs/design/` and write two lines here about the style. Until then, use this default:
+
+- Photo-first, plenty of white space, one brand colour used sparingly for
+  buttons and links.
+- Large clear type, big tap targets, sticky Call and Message buttons on car
+  pages on phones.
+- No stock photos, no carousels that move by themselves, no pop-ups.
+- The admin is plain and fast: tables, forms, clear buttons. It does not use the
+  dealer's brand colour.
+
+## 21. Out of scope for v1
+
+Do not build these. They are Phase 9.
+
+- CSV import and export, marketplace feeds
+- Price history and price-drop badges
+- More languages, right-to-left layout
+- Different permissions for owner and staff, activity log
+- SMS alerts, shopper accounts, saved searches
+- Billing for dealers
+- Window stickers and QR codes
+- Trade-in photo upload
+- Online credit applications (v1 links out to the dealer's own financing page)
+
+## 22. Changes from the PDF plan
+
+- Three more tables than the PDF listed: `platform_admins`, `dealer_private`
+  (keeps lead emails out of public reach) and `vehicle_views` (Phase 6).
+- Pages live under an internal `app/[dealer]/` folder. Public URLs are unchanged.
+- Password reset uses an emailed code instead of a link.
+- Photos fall back to JPEG in browsers that cannot make WebP.
+- Trade-in photo upload moved to Phase 9.
+- Hosting is Netlify on the free plan instead of Vercel, and Supabase stays on
+  its free plan, to run the first dealer at $0 a month (section 23).
+- Subtask 7.4 is now a free-plan check. Subtasks 0.8 (host check), 0.9 (CI),
+  7.12 (keep-alive) and 7.13 (weekly backup) are new.
+- Phase 8 waits until a second dealer signs.
+
+## 23. Running on free plans (for now)
+
+The first goal is to test with one dealer at $0 a month. Paid plans come later,
+when there are paying dealers. The limits below were checked on 30 November 2026.
+Check them again before go-live.
+
+| Service                            | Plan | Limits that matter                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Netlify (hosting)                  | Free | 300 credits a month, hard limit. Production deploy: 15 credits. Bandwidth: 20 credits per GB. Web requests: 2 credits per 10,000. Compute: 10 credits per GB-hour. Deploy Previews and branch deploys: free. When credits run out, the site is paused until the next month. |
+| Supabase (database, login, photos) | Free | 500 MB database, 1 GB of files, 5 GB egress plus 5 GB cached egress a month, 2 active projects, no automatic backups, paused after 7 days of low activity.                                                                                                                  |
+| Resend (email)                     | Free | 3,000 emails a month, 100 a day, one sending domain.                                                                                                                                                                                                                        |
+| NHTSA vPIC (VIN decode)            | Free | No key.                                                                                                                                                                                                                                                                     |
+
+### 23.1 What this means for the build
+
+- **Deploys.** Do not publish every commit to production. Use Deploy Previews and
+  branch deploys to check that the build passes. Make a production deploy only
+  when Talal asks.
+- **Builds need no database.** No page reads the database at build time. Data is
+  read at request time and cached (section 8).
+- **One cloud database.** Develop against local Supabase. In Phase 7, create a
+  single Supabase Free project for the test and, later, the live site. Preview
+  deploys use that same project, so run migrations on it deliberately and never
+  run the seed script against it.
+- **Test address first.** The test runs on the site's free Netlify address. Put
+  that hostname in `dealer_domains` as the primary. The dealer's real domain and
+  current site stay untouched until he approves. Then add the real hostnames,
+  make one primary, and change DNS.
+- **No indexing on the test address.** While the dealer's primary hostname ends
+  in `.netlify.app`, every page sends `noindex` and `robots.txt` disallows all,
+  so Google does not list a copy of the dealer's site. The same applies to any
+  request whose host is not the dealer's primary hostname, such as a preview deploy.
+- **Photos.** Keep them small and cacheable (section 6). 1 GB holds roughly 100
+  cars with 30 photos each. Photo downloads are the first limit a busy live site
+  will reach.
+- **Keep-alive.** A scheduled GitHub Actions workflow, once a day, reads one row
+  through the Supabase REST API and requests the dealer's home page. It fails if
+  either does not answer, which makes GitHub email Talal.
+- **Backups.** A scheduled GitHub Actions workflow, once a week, dumps the
+  database (schema and data) and keeps the file as a workflow artifact. The repo
+  must stay private, because the dump holds leads. Photos are not backed up;
+  staff keep the originals.
+- **No paid add-ons.** No image resizing service, no paid analytics, no paid
+  monitoring.
+
+### 23.2 When to move up
+
+| Sign                                            | Move                                                                                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Netlify credits above 70% before the month ends | Netlify Personal: $9 a month, 1,000 credits                                                                                                                                |
+| Photo files near 1 GB, or egress near its limit | Supabase Pro: $25 a month (100 GB of files, 250 GB egress, daily backups, no pausing). Or move photos to Cloudflare R2 (10 GB free, no download fees) behind `lib/storage` |
+| A second dealer signs                           | Start Phase 8 and review both plans                                                                                                                                        |
+
+Rough estimate, to check against real numbers in the first month: about 3,000
+visits a month uses around 140 Netlify credits, which leaves room for about ten
+production deploys.
