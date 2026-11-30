@@ -6,3 +6,5 @@ AGENTS.md
 lib/db/types.ts
 supabase/.temp
 supabase/.branches
+test-results
+playwright-report

@@ -1,0 +1,142 @@
+// Needs local Supabase with seed data: pnpm db:reset
+import { expect, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
+
+const anon = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+  { auth: { persistSession: false, autoRefreshToken: false } },
+);
+
+// what an anonymous shopper can see of this car
+async function publicStatus(stockNumber: string): Promise<string | null> {
+  const { data } = await anon
+    .from("vehicles")
+    .select("status")
+    .eq("stock_number", stockNumber)
+    .maybeSingle();
+  return data?.status ?? null;
+}
+
+test("staff add a car with a photo, publish it, sell it and delete it", async ({
+  page,
+}) => {
+  const stamp = Date.now().toString().slice(-7);
+  const stockNumber = `E2E${stamp}`;
+  const model = `Testcar${stamp}`;
+
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+
+  await page.getByRole("link", { name: "Add car" }).click();
+  await page.getByLabel("Stock number").fill(stockNumber);
+  await page.getByLabel("Year", { exact: true }).fill("2021");
+  await page.getByLabel("Make", { exact: true }).fill("Honda");
+  await page.getByLabel("Model", { exact: true }).fill(model);
+  await page.getByLabel("Price ($)", { exact: true }).fill("19995");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory\/[0-9a-f-]{36}$/);
+  expect(await publicStatus(stockNumber)).toBeNull(); // a draft is not public
+
+  const photo = await sharp({
+    create: { width: 2000, height: 1500, channels: 3, background: "#3366aa" },
+  })
+    .jpeg()
+    .toBuffer();
+  await page.getByLabel("Choose photos").setInputFiles({
+    name: "car.jpg",
+    mimeType: "image/jpeg",
+    buffer: photo,
+  });
+  await expect(page.getByText("1 of 30 photos")).toBeVisible();
+  await expect(page.getByText("Cover", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Status updated.")).toBeVisible();
+  expect(await publicStatus(stockNumber)).toBe("available");
+
+  await page.goto("/admin/inventory");
+  const row = page.getByRole("row").filter({ hasText: model });
+  await row.getByRole("button", { name: "Mark as sold" }).click(); // one tap
+  await expect(row.getByRole("button", { name: "Undo sold" })).toBeVisible();
+  await expect(row.getByText("SOLD", { exact: true })).toBeVisible();
+  expect(await publicStatus(stockNumber)).toBe("sold");
+
+  await row.getByRole("link", { name: new RegExp(model) }).click();
+  await page.getByRole("button", { name: "Delete car" }).click();
+  await page.getByRole("button", { name: "Delete for good" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+  // the page just left stays in the DOM, hidden, so only count what is visible
+  await expect(page.getByText(model).filter({ visible: true })).toHaveCount(0);
+  expect(await publicStatus(stockNumber)).toBeNull();
+});
+
+test("staff edit a car, change the cover photo and duplicate it", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+
+  await page.getByRole("link", { name: /2017 Mazda CX-5/ }).click(); // a seed car
+  await expect(page).toHaveURL(/\/admin\/inventory\/[0-9a-f-]{36}$/);
+
+  const note = `Edited ${Date.now()}`;
+  await page.getByLabel("Engine").fill(note);
+  await expect(page.getByText("Unsaved changes")).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Engine")).toHaveValue(note);
+
+  const tiles = page.getByRole("listitem").filter({ has: page.locator("img") });
+  const second = await tiles.nth(1).locator("img").getAttribute("alt");
+  await tiles.nth(1).getByRole("button", { name: "Make cover" }).click();
+  await expect(tiles.nth(0).locator("img")).toHaveAttribute("alt", second!);
+  await page.reload();
+  await expect(tiles.nth(0).locator("img")).toHaveAttribute("alt", second!);
+  await expect(tiles.nth(0).getByText("Cover", { exact: true })).toBeVisible();
+
+  const original = page.url();
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await expect(page).not.toHaveURL(original);
+  await expect(page).toHaveURL(/\/admin\/inventory\/[0-9a-f-]{36}$/);
+  await expect(page.getByLabel("Stock number")).toHaveValue(/-COPY/);
+  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+  await expect(page.getByText("0 of 30 photos")).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete car" }).click();
+  await page.getByRole("button", { name: "Delete for good" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+});
+
+test("a stock number that is already used gets a clear message", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+
+  await page.goto("/admin/inventory/new");
+  await page.getByLabel("Stock number").fill("N1001"); // a seed car
+  await page.getByLabel("Year", { exact: true }).fill("2020");
+  await page.getByLabel("Make", { exact: true }).fill("Honda");
+  await page.getByLabel("Model", { exact: true }).fill("Civic");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(
+    page.getByText("Another car already uses this stock number."),
+  ).toBeVisible();
+
+  await page.getByLabel("Make", { exact: true }).fill("");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByText("Enter the make.")).toBeVisible();
+});

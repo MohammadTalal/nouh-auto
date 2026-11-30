@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { AdminShell } from "@/components/layout/AdminShell";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { logout } from "../actions";
 
@@ -11,16 +11,8 @@ export default async function ProtectedLayout({
   const { dealer } = await requireDealerMember(slug);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between border-b px-4 py-3">
-        <span className="font-semibold">{dealer.name}</span>
-        <form action={logout}>
-          <Button type="submit" variant="outline" className="h-11">
-            Log out
-          </Button>
-        </form>
-      </header>
+    <AdminShell dealerName={dealer.name} logoutAction={logout}>
       {children}
-    </div>
+    </AdminShell>
   );
 }

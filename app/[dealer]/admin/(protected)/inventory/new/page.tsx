@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { VehicleForm } from "@/components/admin/VehicleForm";
+import { requireDealerMember } from "@/lib/auth/guards";
+import { decodeVinAction, saveVehicleAction } from "../actions";
+
+export default async function NewVehiclePage({
+  params,
+}: PageProps<"/[dealer]/admin/inventory/new">) {
+  const { dealer: slug } = await params;
+  await requireDealerMember(slug);
+
+  return (
+    <main className="flex flex-col gap-4 p-4">
+      <Link href="/admin/inventory" className="text-sm underline">
+        Back to inventory
+      </Link>
+      <h1 className="text-xl font-semibold">Add car</h1>
+      <p className="text-sm text-muted-foreground">
+        Enter the VIN and press Decode, then check the details. You add photos
+        after the first save.
+      </p>
+      <VehicleForm
+        actions={{ save: saveVehicleAction, decodeVin: decodeVinAction }}
+      />
+    </main>
+  );
+}

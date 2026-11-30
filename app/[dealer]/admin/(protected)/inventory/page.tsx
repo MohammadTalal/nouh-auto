@@ -1,16 +1,53 @@
+import Link from "next/link";
+import { z } from "zod";
+import { VehicleTable } from "@/components/admin/VehicleTable";
+import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
+import { adminListVehicles } from "@/lib/db/admin-vehicles";
+import { sessionClient } from "@/lib/supabase/session";
+import { cn } from "@/lib/utils";
+import { VEHICLE_STATUSES } from "@/lib/validation/constants";
+import { setVehicleStatusAction } from "./actions";
 
-// placeholder; the inventory table arrives in Phase 2
+// unknown or invalid params are ignored instead of failing
+const filtersSchema = z.object({
+  q: z.string().max(60).optional().catch(undefined),
+  status: z.enum(VEHICLE_STATUSES).optional().catch(undefined),
+  sort: z
+    .enum(["newest", "oldest", "price_asc", "price_desc", "year_desc"])
+    .optional()
+    .catch(undefined),
+});
+
 export default async function AdminInventoryPage({
   params,
+  searchParams,
 }: PageProps<"/[dealer]/admin/inventory">) {
   const { dealer: slug } = await params;
-  await requireDealerMember(slug);
+  const { dealer } = await requireDealerMember(slug);
+  const filters = filtersSchema.parse(await searchParams);
+  const rows = await adminListVehicles(
+    await sessionClient(),
+    dealer.id,
+    filters,
+  );
 
   return (
-    <main className="p-4">
-      <h1 className="text-xl font-semibold">Inventory</h1>
-      <p className="text-muted-foreground">Coming in Phase 2.</p>
+    <main className="flex flex-col gap-4 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">Inventory</h1>
+        <Link
+          href="/admin/inventory/new"
+          className={cn(buttonVariants(), "h-11 px-4")}
+        >
+          Add car
+        </Link>
+      </div>
+      <VehicleTable
+        rows={rows}
+        filters={filters}
+        setStatus={setVehicleStatusAction}
+      />
     </main>
   );
 }

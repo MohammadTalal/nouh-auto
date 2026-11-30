@@ -1,0 +1,32 @@
+import { Button } from "@/components/ui/button";
+import { AdminNav } from "./AdminNav";
+
+type Props = {
+  dealerName: string;
+  logoutAction: () => Promise<void>;
+  children: React.ReactNode;
+};
+
+// the frame around every admin page; plain colours, never the dealer's brand
+export function AdminShell({ dealerName, logoutAction, children }: Props) {
+  return (
+    <div className="flex min-h-dvh flex-1 flex-col md:flex-row">
+      <aside className="flex items-center justify-between border-b px-4 py-2 md:w-56 md:flex-col md:items-stretch md:justify-start md:border-r md:border-b-0 md:p-0">
+        <p className="truncate font-semibold md:border-b md:p-4">
+          {dealerName}
+        </p>
+        <div className="md:flex-1">
+          <AdminNav />
+        </div>
+        <form action={logoutAction} className="md:border-t md:p-3">
+          <Button type="submit" variant="outline" className="h-11 md:w-full">
+            Log out
+          </Button>
+        </form>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+        {children}
+      </div>
+    </div>
+  );
+}

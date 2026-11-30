@@ -28,4 +28,5 @@ jobs:
           } > .env.local
       - run: pnpm db:reset
       - run: pnpm check
-      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e # builds the app, then runs the browser tests

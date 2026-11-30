@@ -74,18 +74,18 @@ Goal: the app knows which dealer it is serving and who is logged in.
 
 Goal: dealer staff can add, edit, remove and mark cars as sold. This is the core of the product.
 
-- [ ] **2.1 Admin layout** `AdminShell`: sidebar (Inventory, Leads, Settings, Content), dealer name, logout. Works well on a phone.
-- [ ] **2.2 Inventory table** `/admin/inventory`: thumbnail, year / make / model, stock number, price, status, days in stock. Search box, status filter, sort.
-- [ ] **2.3 Add car: VIN step** VIN field and Decode button calling the server action in `lib/vin` (Â§11). Every filled field stays editable. Unit tests use the recorded fixture.
-- [ ] **2.4 Add car: details step** Price, special price, call-for-price switch, odometer, colours, transmission, description, feature checklist, disclosures, history report link, featured switch (Â§4.2).
-- [ ] **2.5 Checks** One Zod schema for the car form, used in the browser and in the server action. Stock number unique per dealer with a clear message. Slug rule from Â§9.2.
-- [ ] **2.6 Photo upload** `PhotoUploader`: many files at once, resize in the browser, WebP with JPEG fallback, direct upload, progress and retry (Â§6). Test with phone photos.
-- [ ] **2.7 Photo order** Drag to reorder, choose the cover, delete a photo and its files.
-- [ ] **2.8 Status buttons** Save as draft, Publish, Coming soon, **Mark as sold**, Undo sold, with the rules in Â§9.1. One click from the table and from the edit page.
-- [ ] **2.9 Remove car** Delete with a confirm dialog that offers "Mark as sold instead" for an available car. Removes the row, photo rows and files.
-- [ ] **2.10 Edit and copy** `/admin/inventory/[id]` uses the same `VehicleForm`. A Duplicate button creates a new draft without photos.
-- [ ] **2.11 Refresh the site** Every car or photo change refreshes the cache tags in Â§8.
-- [ ] **2.12 Polish** Empty states, loading states, plain error messages, unsaved-changes warning.
+- [x] **2.1 Admin layout** `AdminShell`: sidebar (Inventory, Leads, Settings, Content), dealer name, logout. Works well on a phone.
+- [x] **2.2 Inventory table** `/admin/inventory`: thumbnail, year / make / model, stock number, price, status, days in stock. Search box, status filter, sort.
+- [x] **2.3 Add car: VIN step** VIN field and Decode button calling the server action in `lib/vin` (Â§11). Every filled field stays editable. Unit tests use the recorded fixture.
+- [x] **2.4 Add car: details step** Price, special price, call-for-price switch, odometer, colours, transmission, description, feature checklist, disclosures, history report link, featured switch (Â§4.2).
+- [x] **2.5 Checks** One Zod schema for the car form, used in the browser and in the server action. Stock number unique per dealer with a clear message. Slug rule from Â§9.2.
+- [x] **2.6 Photo upload** `PhotoUploader`: many files at once, resize in the browser, WebP with JPEG fallback, direct upload, progress and retry (Â§6). Test with phone photos.
+- [x] **2.7 Photo order** Drag to reorder, choose the cover, delete a photo and its files.
+- [x] **2.8 Status buttons** Save as draft, Publish, Coming soon, **Mark as sold**, Undo sold, with the rules in Â§9.1. One click from the table and from the edit page.
+- [x] **2.9 Remove car** Delete with a confirm dialog that offers "Mark as sold instead" for an available car. Removes the row, photo rows and files.
+- [x] **2.10 Edit and copy** `/admin/inventory/[id]` uses the same `VehicleForm`. A Duplicate button creates a new draft without photos.
+- [x] **2.11 Refresh the site** Every car or photo change refreshes the cache tags in Â§8.
+- [x] **2.12 Polish** Empty states, loading states, plain error messages, unsaved-changes warning.
 
 **Done when:** on a phone, a staff user adds a car by VIN with 20 photos in under 5 minutes, marks it sold in one tap, and a query as an anonymous user shows the new status.
 

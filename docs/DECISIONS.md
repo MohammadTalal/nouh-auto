@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 2 admin for cars
+
+- Playwright was added now, not in Phase 7, so the admin could be proven in a real phone-sized browser. Subtask 7.2 only needs to extend it to the public pages.
+- New dependencies: `react-hook-form` and `@hookform/resolvers` (the car form), `@dnd-kit/*` (photo drag that works with touch), `@playwright/test`.
+- The car form uses plain HTML selects, checkboxes and a native `<dialog>`, styled with Tailwind. They work well on phones and add no library.
+- A new car is saved as a draft first. Photos and the status buttons are on the edit page that opens next.
+- `published_at` is set the first time a car becomes public, including Coming soon. From then the slug never changes.
+- The upload progress bar moves in steps (resize, full file, thumbnail, saved). The Supabase upload call reports no byte progress.
+- VIN test fixtures are two real VINs from Talal: a 2021 Honda Civic and a 2015 Mazda3.
+- `sessionClient()` calls `connection()` first. Without it, link prefetch ran the Supabase session code in a prerender and Next.js logged errors.
+- The delete button for a car is named "Delete car", so it is not confused with a photo's "Delete".
+
 ## 2026-11-30: Phase 1 auth and routing
 
 - Rule 4: every admin page calls the guard itself. Next.js renders a layout and its page side by side, so a layout guard alone let the page's content render for a non-member. Found by test.
