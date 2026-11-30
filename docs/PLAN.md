@@ -1,4 +1,4 @@
-﻿# PLAN: Dealer Website Platform
+# PLAN: Dealer Website Platform
 
 Nine phases, 88 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
 0.8, 0.9, 7.12 and 7.13 are new.
@@ -40,7 +40,7 @@ Goal: an empty project that builds, deploys and has a database you can change fr
 - [x] **0.2 New app** Create the Next.js app with TypeScript (strict), Tailwind CSS, ESLint and Prettier. Turn on Cache Components. Add the scripts from `CLAUDE.md`. Add a README, pin the Node version (`.nvmrc` and `engines`), and add `.gitattributes` with LF line endings.
 - [x] **0.3 UI kit** Add shadcn/ui. Define the theme CSS variables `--brand`, `--brand-foreground`, `--radius` and map them in Tailwind (Â§12).
 - [x] **0.4 Folders** Create the folder layout from `CLAUDE.md`. One Next.js project only, no packages.
-- [ ] **0.5 Secrets** Add `.env.example` (Â§18) and git-ignore `.env*`. **[HUMAN]** fills `.env.local`. Netlify environment variables come in Phase 7.
+- [x] **0.5 Secrets** Add `.env.example` (Â§18) and git-ignore `.env*`. **[HUMAN]** fills `.env.local`. Netlify environment variables come in Phase 7.
 - [ ] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
 - [ ] **0.7 First deploy** Push a branch to GitHub. **[HUMAN]** confirms the Netlify Deploy Preview or branch deploy link opens. No production deploy yet.
 - [ ] **0.8 Host check** On the Netlify preview, prove the parts everything else depends on: `proxy.ts` rewrites by hostname, a `[dealer]` route renders, `'use cache'` with a tag works, and a server action refreshes that tag. Use hard-coded test data, no database. If one fails on Netlify, stop and tell Talal.
