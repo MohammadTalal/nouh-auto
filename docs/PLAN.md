@@ -64,7 +64,7 @@ Goal: the app knows which dealer it is serving and who is logged in.
 - [x] **1.8 Guard the admin** `requireDealerMember` and `requirePlatformAdmin` in `lib/auth` (Â§7). `/admin/(protected)` layout uses the guard. Session refresh only on `/admin` and `/platform` paths.
 - [x] **1.9 Typed data layer** `pnpm db:types` generates types. Create `lib/db` with the first public and admin functions (Â§8). No query outside `lib/db`.
 - [x] **1.10 Seed data** `supabase/seed.ts` as described in Â§19, with generated placeholder photos.
-- [ ] **1.11 Leak test** Automated RLS tests for every case in Â§5.3. They run in `pnpm test`.
+- [x] **1.11 Leak test** Automated RLS tests for every case in Â§5.3. They run in `pnpm test`.
 
 **Done when:** the two test hostnames show two different dealer names, a Dealer A user can open `/admin` only on Dealer A's hostname, and every leak test passes.
 

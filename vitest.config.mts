@@ -4,6 +4,6 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/rls/**/*.test.ts"],
-    passWithNoTests: true,
+    setupFiles: ["tests/setup.ts"],
   },
 });

@@ -13,5 +13,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:start
+      - name: Write .env.local for the throwaway CI database
+        run: |
+          pnpm --silent supabase status -o env > status.env
+          source status.env
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+            echo "PLATFORM_HOST=platform.localhost"
+            echo "IP_HASH_SALT=ci-only-salt"
+            echo "SEED_PASSWORD=ci-only-password"
+          } > .env.local
+      - run: pnpm db:reset
       - run: pnpm check
       - run: pnpm build
