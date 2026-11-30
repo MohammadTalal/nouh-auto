@@ -124,3 +124,25 @@ test("edge cases: a draft, a missing car and no results", async ({ page }) => {
   await page.getByRole("link", { name: "Clear filters" }).first().click();
   await expect(page.getByText("6 cars")).toBeVisible();
 });
+
+test("pages use the site font, not the browser's default serif", async ({
+  page,
+}) => {
+  const fontOf = (selector: string) =>
+    page.evaluate(
+      (target) => getComputedStyle(document.querySelector(target)!).fontFamily,
+      selector,
+    );
+
+  await page.goto("/inventory");
+  expect(await fontOf("body")).toContain("Geist");
+  expect(await fontOf("h1")).toContain("Geist");
+
+  await page.goto("/admin/login");
+  expect(await fontOf("body")).toContain("Geist");
+
+  // the second dealer chose the serif font for its public site
+  await page.goto("http://dealer2.localhost:3100/inventory");
+  expect(await fontOf("h1")).toMatch(/serif/);
+  expect(await fontOf("h1")).not.toContain("Geist");
+});
