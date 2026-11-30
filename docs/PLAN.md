@@ -36,14 +36,14 @@ Free accounts for Netlify, Supabase and Resend are needed at the subtasks marked
 
 Goal: an empty project that builds, deploys and has a database you can change from code.
 
-- [ ] **0.1 Accounts** **[HUMAN]** Create a free Netlify account and link the repo. Turn off automatic publishing to production (Â§23.1). No cloud Supabase project yet: development uses local Supabase. Resend can wait until Phase 5.
+- [x] **0.1 Accounts** **[HUMAN]** Create a free Netlify account and link the repo. Turn off automatic publishing to production (Â§23.1). No cloud Supabase project yet: development uses local Supabase. Resend can wait until Phase 5.
 - [x] **0.2 New app** Create the Next.js app with TypeScript (strict), Tailwind CSS, ESLint and Prettier. Turn on Cache Components. Add the scripts from `CLAUDE.md`. Add a README, pin the Node version (`.nvmrc` and `engines`), and add `.gitattributes` with LF line endings.
 - [x] **0.3 UI kit** Add shadcn/ui. Define the theme CSS variables `--brand`, `--brand-foreground`, `--radius` and map them in Tailwind (Â§12).
 - [x] **0.4 Folders** Create the folder layout from `CLAUDE.md`. One Next.js project only, no packages.
 - [x] **0.5 Secrets** Add `.env.example` (Â§18) and git-ignore `.env*`. **[HUMAN]** fills `.env.local`. Netlify environment variables come in Phase 7.
 - [x] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
-- [ ] **0.7 First deploy** Push a branch to GitHub. **[HUMAN]** confirms the Netlify Deploy Preview or branch deploy link opens. No production deploy yet.
-- [ ] **0.8 Host check** On the Netlify preview, prove the parts everything else depends on: `proxy.ts` rewrites by hostname, a `[dealer]` route renders, `'use cache'` with a tag works, and a server action refreshes that tag. Use hard-coded test data, no database. If one fails on Netlify, stop and tell Talal.
+- [x] **0.7 First deploy** Push a branch to GitHub. **[HUMAN]** confirms the Netlify Deploy Preview or branch deploy link opens. No production deploy yet.
+- [x] **0.8 Host check** On the Netlify preview, prove the parts everything else depends on: `proxy.ts` rewrites by hostname, a `[dealer]` route renders, `'use cache'` with a tag works, and a server action refreshes that tag. Use hard-coded test data, no database. If one fails on Netlify, stop and tell Talal.
 - [ ] **0.9 CI** A GitHub Actions workflow runs `pnpm check` on every push. From Phase 1 it starts local Supabase first.
 
 **Done when:** a test page is live on a Netlify preview link, the host check passes, the build passes with no database, and one test migration runs against the local database with `pnpm db:reset`.
