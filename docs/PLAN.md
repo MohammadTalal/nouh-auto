@@ -41,7 +41,7 @@ Goal: an empty project that builds, deploys and has a database you can change fr
 - [x] **0.3 UI kit** Add shadcn/ui. Define the theme CSS variables `--brand`, `--brand-foreground`, `--radius` and map them in Tailwind (Â§12).
 - [x] **0.4 Folders** Create the folder layout from `CLAUDE.md`. One Next.js project only, no packages.
 - [x] **0.5 Secrets** Add `.env.example` (Â§18) and git-ignore `.env*`. **[HUMAN]** fills `.env.local`. Netlify environment variables come in Phase 7.
-- [ ] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
+- [x] **0.6 Database in git** Set up the Supabase CLI and `supabase/migrations/`. `pnpm db:start` and `pnpm db:reset` work locally.
 - [ ] **0.7 First deploy** Push a branch to GitHub. **[HUMAN]** confirms the Netlify Deploy Preview or branch deploy link opens. No production deploy yet.
 - [ ] **0.8 Host check** On the Netlify preview, prove the parts everything else depends on: `proxy.ts` rewrites by hostname, a `[dealer]` route renders, `'use cache'` with a tag works, and a server action refreshes that tag. Use hard-coded test data, no database. If one fails on Netlify, stop and tell Talal.
 - [ ] **0.9 CI** A GitHub Actions workflow runs `pnpm check` on every push. From Phase 1 it starts local Supabase first.
@@ -60,7 +60,7 @@ Goal: the app knows which dealer it is serving and who is logged in.
 - [ ] **1.4 Photo bucket** Migration for the two buckets and storage policies (Â§6).
 - [ ] **1.5 Find the dealer** `proxy.ts` and `lib/tenant`: hostname lookup, redirect to primary, rewrite to `app/[dealer]/`, platform host handling (Â§2.1). `app/[dealer]/layout.tsx` loads the dealer or returns 404.
 - [ ] **1.6 Local testing** `dealer1.localhost:3000`, `dealer2.localhost:3000` and `platform.localhost:3000` work (Â§2.2). The platform host shows a placeholder page until Phase 8. Note the hosts file lines in the README.
-- [ ] **1.7 Login** The four Supabase clients (Â§8). Login, logout and code-based password reset under `/admin` (Â§7). Locally, turn off public sign-ups and set the reset email template in `supabase/config.toml`. The cloud project gets the same two settings in 7.5.
+- [ ] **1.7 Login** The four Supabase clients (Â§8). Login, logout and code-based password reset under `/admin` (Â§7). Locally, turn off public sign-ups and set the reset email template in `supabase/config.jsonc`. The cloud project gets the same two settings in 7.5.
 - [ ] **1.8 Guard the admin** `requireDealerMember` and `requirePlatformAdmin` in `lib/auth` (Â§7). `/admin/(protected)` layout uses the guard. Session refresh only on `/admin` and `/platform` paths.
 - [ ] **1.9 Typed data layer** `pnpm db:types` generates types. Create `lib/db` with the first public and admin functions (Â§8). No query outside `lib/db`.
 - [ ] **1.10 Seed data** `supabase/seed.ts` as described in Â§19, with generated placeholder photos.

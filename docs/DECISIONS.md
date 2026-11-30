@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Local Supabase set-up
+
+- The Supabase CLI now writes `supabase/config.jsonc`, not `config.toml`. The docs follow.
+- Local Supabase uses ports 55320 to 55329, because another project on Talal's computer uses the defaults. The local API is `http://127.0.0.1:55321`.
+- Realtime, edge functions, analytics and S3 are turned off locally. The app does not use them.
+
 ## 2026-11-30: Sending domain
 
 - Emails are sent from the dealer's domain, `mail.nouhauto.ca` (DNS at GoDaddy). Talal's choice.
