@@ -54,7 +54,7 @@ Goal: an empty project that builds, deploys and has a database you can change fr
 
 Goal: the app knows which dealer it is serving and who is logged in.
 
-- [ ] **1.1 Dealer tables** Migration for the schema, enums, `dealers`, `dealer_private`, `dealer_domains`, `dealer_users`, `platform_admins` (Â§4.1).
+- [x] **1.1 Dealer tables** Migration for the schema, enums, `dealers`, `dealer_private`, `dealer_domains`, `dealer_users`, `platform_admins` (Â§4.1).
 - [ ] **1.2 Content tables** Migration for `vehicles`, `vehicle_photos`, `leads`, `reviews`, `team_members`, `pages` (Â§4.2).
 - [ ] **1.3 Security rules** Migration for helpers, grants and every policy (Â§5.1). RLS is on for every table.
 - [ ] **1.4 Photo bucket** Migration for the two buckets and storage policies (Â§6).
