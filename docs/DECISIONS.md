@@ -9,6 +9,7 @@ Newest first. Each entry: date, what, why.
 - Two production deploys so far this month (the first empty one and this one): about 30 of the 300 Netlify credits.
 - 7.6 is ticked: dealer #1 exists and Talal entered two real cars by VIN through the admin.
 - Still open in 7.7: the dealer's approval, the real domain and DNS.
+- 7.12: the keep-alive job ran green on `main` after Talal added its two secrets. It now runs daily.
 - Known small thing: the plain 404 page (for a path that matches no page) has the title "Dealer platform".
 
 ## 2026-11-30: Speed target met on Netlify (6.5)
