@@ -10,7 +10,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
+      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
         <Link
           href="/"
           className="flex min-h-11 items-center gap-2 font-semibold"
@@ -28,7 +28,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
           )}
         </Link>
 
-        <nav aria-label="Main" className="ml-auto hidden gap-1 md:flex">
+        <nav aria-label="Main" className="ml-auto hidden gap-1 xl:flex">
           {items.map((item) => (
             <Link
               key={item.href}
@@ -43,7 +43,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
         {dealer.phone && (
           <a
             href={telHref(dealer.phone)}
-            className="ml-auto flex min-h-11 items-center gap-2 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground md:ml-0"
+            className="ml-auto flex min-h-11 items-center gap-2 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground xl:ml-0"
           >
             <Phone aria-hidden className="size-4" />
             <span className="sr-only sm:not-sr-only">{dealer.phone}</span>
@@ -51,7 +51,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
           </a>
         )}
 
-        <details className="relative md:hidden">
+        <details className="relative xl:hidden">
           <summary
             aria-label="Menu"
             className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border [&::-webkit-details-marker]:hidden"

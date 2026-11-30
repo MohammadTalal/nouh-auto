@@ -132,15 +132,15 @@ Goal: the whole site matches the reference, and each dealer gets their own look 
 
 Goal: every shopper action becomes a lead the dealer can see and answer.
 
-- [ ] **5.1 One lead form** `LeadForm` with its four modes and pages `/contact`, `/book-a-test-drive`, `/trade-in`, plus the car-page question form (Â§14).
-- [ ] **5.2 Save the lead** `submitLead` server action: validate, check the car, insert with the service client (Â§14 steps 1 to 5).
+- [x] **5.1 One lead form** `LeadForm` with its four modes and pages `/contact`, `/book-a-test-drive`, `/trade-in`, plus the car-page question form (Â§14).
+- [x] **5.2 Save the lead** `submitLead` server action: validate, check the car, insert with the service client (Â§14 steps 1 to 5).
 - [ ] **5.3 Email the dealer** **[HUMAN]** creates the Resend account and API key. Dealer email and shopper confirmation (Â§14 steps 6 to 8). A failed email never loses the lead. The sending domain is the dealer's: `mail.nouhauto.ca`, a subdomain of `nouhauto.ca` (DNS at GoDaddy), so the dealer's own mailboxes are not affected. Until it is verified (7.8), Resend only delivers to Talal's own address, so test with that.
-- [ ] **5.4 Stop spam** Honeypot and the rate limit from Â§14. Tests for both.
-- [ ] **5.5 Consent** Consent checkbox and privacy link on every form. `consent` is stored (Â§14, Â§17).
-- [ ] **5.6 Admin: leads** `/admin/leads` list with filters and the new-leads badge; lead page with status buttons, tap to call and email (Â§14).
-- [ ] **5.7 Calculator** `PaymentCalculator` on `/payment-calculator` and on car pages, starting from the dealer's defaults (Â§15).
-- [ ] **5.8 Calculator math** Pure function in `lib/finance` with the four test cases from Â§15 passing to the cent. Estimate-only note shown.
-- [ ] **5.9 Financing button** "Apply for financing" follows the rule in Â§12.
+- [x] **5.4 Stop spam** Honeypot and the rate limit from Â§14. Tests for both.
+- [x] **5.5 Consent** Consent checkbox and privacy link on every form. `consent` is stored (Â§14, Â§17).
+- [x] **5.6 Admin: leads** `/admin/leads` list with filters and the new-leads badge; lead page with status buttons, tap to call and email (Â§14).
+- [x] **5.7 Calculator** `PaymentCalculator` on `/payment-calculator` and on car pages, starting from the dealer's defaults (Â§15).
+- [x] **5.8 Calculator math** Pure function in `lib/finance` with the four test cases from Â§15 passing to the cent. Estimate-only note shown.
+- [x] **5.9 Financing button** "Apply for financing" follows the rule in Â§12.
 
 **Done when:** each form creates a lead row, the dealer email arrives in under a minute, the lead shows in admin, and the calculator tests pass.
 

@@ -1,11 +1,12 @@
-import { buttonVariants } from "@/components/ui/button";
+import { LeadForm } from "@/components/forms/LeadForm";
 import { HoursTable } from "@/components/site/HoursTable";
 import { MapEmbed } from "@/components/site/MapEmbed";
+import { buttonVariants } from "@/components/ui/button";
 import { telHref } from "@/lib/inventory/format";
 import { cn } from "@/lib/utils";
 import { InfoPage } from "../_shared/InfoPage";
+import { submitLeadAction } from "../lead-action";
 
-// the contact form joins this page in Phase 5
 export default async function ContactPage({
   params,
 }: PageProps<"/[dealer]/contact">) {
@@ -20,15 +21,24 @@ export default async function ContactPage({
           dealer.postalCode,
         ].filter(Boolean);
         return (
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid gap-10 md:grid-cols-2">
+            <section className="flex flex-col gap-4">
+              <h2 className="text-xl font-semibold">Send us a message</h2>
+              <LeadForm
+                mode="contact"
+                dealer={{ name: dealer.name }}
+                action={submitLeadAction}
+              />
+            </section>
+
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap gap-3">
                 {dealer.phone && (
                   <a
                     href={telHref(dealer.phone)}
                     className={cn(
-                      buttonVariants(),
-                      "h-12 bg-brand px-6 text-base text-brand-foreground hover:bg-brand/90",
+                      buttonVariants({ variant: "outline" }),
+                      "h-12 px-6 text-base",
                     )}
                   >
                     Call {dealer.phone}
@@ -55,8 +65,8 @@ export default async function ContactPage({
                 </address>
               )}
               <HoursTable dealer={dealer} />
+              <MapEmbed dealer={dealer} />
             </div>
-            <MapEmbed dealer={dealer} />
           </div>
         );
       }}

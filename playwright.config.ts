@@ -23,6 +23,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
     port: PORT,
+    // no real emails from tests: leads are saved and the reason is stored on them
+    env: { RESEND_API_KEY: "" },
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
   },

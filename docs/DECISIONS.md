@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 5 forms, leads and calculator
+
+- `submitLeadAction` runs with no guard. It is the one public action: shoppers are anonymous. It gets the dealer from the hostname, validates, and uses the secret key only to count, insert and read the lead emails.
+- Emails go through Resend's HTTP API with `fetch`. No SDK was added.
+- With no `RESEND_API_KEY`, a lead is still saved and `details.emailError` says "Email is not set up". Browser tests always run with no key, so they never send email.
+- Email errors are logged with `console.error` for now. Sentry arrives in 7.9.
+- The lead form uses a plain form and the shared Zod schema, not React Hook Form. The schema is a union of four modes, which React Hook Form types handle badly.
+- The car question form is on the car page itself (`#ask`), not on `/contact?vehicle=`.
+- The test drive date is checked on the server in the dealer's time zone. The date field has no min and max, because reading today's date while the page renders stops it being cached.
+- The public menu moved to a drawer below 1280 px wide. It now has up to ten links.
+- Found by test: the new-leads badge made the phone tab bar taller and it covered table rows. The badge now sits on the icon.
+- Subtask 5.3 is not ticked: sending real email needs Talal's Resend key and has not been run.
+
 ## 2026-11-30: Phase 4 home, info pages, branding and settings
 
 - New dependency: `react-markdown`, to render the dealer's About, Privacy and Terms text safely. Raw HTML and images in that text are dropped.

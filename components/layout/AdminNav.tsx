@@ -13,7 +13,7 @@ const ITEMS = [
 ];
 
 // sidebar links on a computer, bottom tab bar on a phone
-export function AdminNav() {
+export function AdminNav({ newLeads }: { newLeads: number }) {
   const pathname = usePathname();
 
   return (
@@ -29,7 +29,7 @@ export function AdminNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs md:min-h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
+              "relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs md:h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
               active
                 ? "font-semibold text-foreground md:bg-muted"
                 : "text-muted-foreground hover:text-foreground",
@@ -37,6 +37,12 @@ export function AdminNav() {
           >
             <Icon className="size-5" aria-hidden />
             {label}
+            {href === "/admin/leads" && newLeads > 0 && (
+              <span className="absolute top-1 left-1/2 ml-2 rounded-full bg-foreground px-1.5 text-[11px] leading-4 font-semibold text-background md:static md:ml-auto md:px-2 md:py-0.5 md:text-xs">
+                <span className="sr-only">New leads: </span>
+                {newLeads}
+              </span>
+            )}
           </Link>
         );
       })}

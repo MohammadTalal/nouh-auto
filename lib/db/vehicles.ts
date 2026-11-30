@@ -241,6 +241,28 @@ export async function listSimilarVehicles(
   return (data ?? []).map(toCard);
 }
 
+// available cars as short options, for the test-drive picker
+export async function listVehicleOptions(
+  dealerId: string,
+): Promise<Array<{ id: string; title: string }>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(listTag(dealerId));
+
+  const { data } = await publicClient()
+    .from("vehicles")
+    .select("id, year, make, model, trim")
+    .eq("dealer_id", dealerId)
+    .eq("status", "available")
+    .order("make")
+    .order("model")
+    .limit(500);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    title: [row.year, row.make, row.model, row.trim].filter(Boolean).join(" "),
+  }));
+}
+
 // featured available cars for the home page
 export async function listFeaturedVehicles(
   dealerId: string,

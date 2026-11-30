@@ -1,6 +1,8 @@
 import { MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LeadForm } from "@/components/forms/LeadForm";
+import { PaymentCalculator } from "@/components/forms/PaymentCalculator";
 import { buttonVariants } from "@/components/ui/button";
 import { PriceBlock } from "@/components/vehicle/PriceBlock";
 import { StatusBadge } from "@/components/vehicle/StatusBadge";
@@ -12,6 +14,7 @@ import { getVehicleBySlug, listSimilarVehicles } from "@/lib/db/vehicles";
 import { telHref } from "@/lib/inventory/format";
 import { financingHref, vehicleTitle } from "@/lib/inventory/links";
 import { cn } from "@/lib/utils";
+import { submitLeadAction } from "../../lead-action";
 
 const brandButton = cn(
   buttonVariants(),
@@ -44,7 +47,7 @@ export default async function VehiclePage({
     price,
   );
   const financing = financingHref(dealer);
-  const askHref = sold ? "/contact" : `/contact?vehicle=${vehicle.slug}`;
+  const askHref = sold ? "/contact" : "#ask";
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 pb-24 md:pb-6">
@@ -137,6 +140,34 @@ export default async function VehiclePage({
         >
           View the vehicle history report
         </a>
+      )}
+
+      {!sold && (
+        <section id="ask" className="flex scroll-mt-24 flex-col gap-3">
+          <h2 className="text-xl font-semibold">Ask about this car</h2>
+          <div className="max-w-2xl">
+            <LeadForm
+              mode="vehicle_inquiry"
+              dealer={{ name: dealer.name }}
+              vehicle={{ id: vehicle.id, title }}
+              action={submitLeadAction}
+            />
+          </div>
+        </section>
+      )}
+
+      {!sold && price !== null && dealer.features.calculator && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">Payment calculator</h2>
+          <PaymentCalculator
+            defaults={{
+              priceCents: price,
+              taxRateBps: dealer.taxRateBps,
+              annualRateBps: dealer.defaultInterestRateBps,
+              termMonths: dealer.defaultTermMonths,
+            }}
+          />
+        </section>
       )}
 
       {similar.length > 0 && (

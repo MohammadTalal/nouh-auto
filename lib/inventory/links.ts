@@ -9,6 +9,17 @@ export function siteNavItems(dealer: DealerPublic): NavItem[] {
     { href: "/inventory", label: "Inventory", show: true },
     { href: "/coming-soon", label: "Coming soon", show: features.comingSoon },
     { href: "/sold", label: "Sold", show: features.sold },
+    {
+      href: "/book-a-test-drive",
+      label: "Book a test drive",
+      show: features.testDrive,
+    },
+    { href: "/trade-in", label: "Trade-in", show: features.tradeIn },
+    {
+      href: "/payment-calculator",
+      label: "Payment calculator",
+      show: features.calculator,
+    },
     { href: "/about", label: "About", show: true },
     { href: "/team", label: "Our team", show: features.team },
     { href: "/reviews", label: "Reviews", show: features.reviews },
