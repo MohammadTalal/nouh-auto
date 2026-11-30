@@ -43,6 +43,68 @@ export type DealerPublic = {
   primaryHostname: string;
 };
 
+export type Photo = {
+  id: string;
+  fullUrl: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+// a car as lists and cards see it (SPEC 13)
+export type VehicleCardData = {
+  id: string;
+  slug: string;
+  status: "coming_soon" | "available" | "sold";
+  year: number;
+  make: string;
+  model: string;
+  trim: string | null;
+  odometerKm: number | null;
+  transmission: string | null;
+  drivetrain: string | null;
+  fuelType: string | null;
+  priceCents: number | null;
+  specialPriceCents: number | null;
+  callForPrice: boolean;
+  cover: Photo | null;
+  photoCount: number;
+};
+
+export type VehicleDetail = VehicleCardData & {
+  stockNumber: string;
+  vin: string | null;
+  bodyType: string | null;
+  exteriorColor: string | null;
+  interiorColor: string | null;
+  engine: string | null;
+  cylinders: number | null;
+  doors: number | null;
+  seats: number | null;
+  fuelCityL100km: number | null;
+  fuelHwyL100km: number | null;
+  description: string | null;
+  features: string[];
+  disclosures: string | null;
+  historyReportUrl: string | null;
+  photos: Photo[];
+  soldAt: string | null;
+};
+
+export type FacetOption = { value: string; count: number };
+
+// filter choices and counts for one dealer and one status (SPEC 10)
+export type Facets = {
+  total: number;
+  makes: FacetOption[];
+  modelsByMake: Record<string, FacetOption[]>;
+  bodies: FacetOption[];
+  transmissions: FacetOption[];
+  fuels: FacetOption[];
+  colors: FacetOption[];
+};
+
 // what proxy.ts needs to route a hostname
 export type HostMatch = {
   slug: string;

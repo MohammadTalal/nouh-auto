@@ -307,7 +307,6 @@ function PhotoTile({ photo, isCover, onMakeCover, onRemove }: TileProps) {
         aria-label={`Move ${photo.alt}`}
         className="relative cursor-grab touch-none"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- stored sizes are used directly (SPEC 6) */}
         <img
           src={photo.thumbUrl}
           alt={photo.alt}

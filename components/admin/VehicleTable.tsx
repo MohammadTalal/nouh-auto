@@ -136,7 +136,6 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
                       className="flex min-h-11 items-center gap-3 font-medium hover:underline"
                     >
                       {row.thumbUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- stored sizes are used directly (SPEC 6)
                         <img
                           src={row.thumbUrl}
                           alt=""

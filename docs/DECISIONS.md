@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Phase 3 public inventory and car pages
+
+- The payment math in `lib/finance` was built now with its four SPEC tests, because the price block shows "Est. $X bi-weekly". Subtask 5.8 only needs the calculator screen.
+- The menu links only to pages that exist. Phases 4 and 5 add their links as the pages arrive (4.8).
+- Car page buttons already link to `/contact`, `/book-a-test-drive` and `/payment-calculator`. Those pages arrive in Phase 5 and show "not found" until then.
+- A missing or draft car shows the "not found" page with HTTP 200 and a `noindex` tag, not a 404 status. Pages stream inside `<Suspense>`, so the status is sent before the car is looked up. Google treats `noindex` the same way. Review in Phase 6.
+- Filter ticks and typed numbers are kept in the browser until the URL catches up. Found by test: a typed price was lost when a tick landed.
+- `next.config` sets `images.unoptimized`, and the lint rule against `<img>` is off. Photos use the stored sizes (SPEC 6).
+- Not covered by a browser test: page 2 of a list (the seed has 6 cars per dealer; the paging math has a unit test) and a switched-off Sold or Coming soon page.
+
 ## 2026-11-30: Phase 2 admin for cars
 
 - Playwright was added now, not in Phase 7, so the admin could be proven in a real phone-sized browser. Subtask 7.2 only needs to extend it to the public pages.

@@ -95,17 +95,17 @@ Goal: dealer staff can add, edit, remove and mark cars as sold. This is the core
 
 Goal: shoppers can browse, filter and open cars on any screen size.
 
-- [ ] **3.1 Site shell** `SiteHeader` and `SiteFooter` built only from dealer settings (Â§12, Â§13). Theme variables applied in `app/[dealer]/layout.tsx`.
-- [ ] **3.2 Car card** `VehicleCard`, `StatusBadge`, `PriceBlock` with the display rules in Â§9.3.
-- [ ] **3.3 Inventory page** `/inventory`: grid of available cars, result count, `SortSelect` (Â§10).
-- [ ] **3.4 Filters** `FilterPanel` with every filter in Â§10. Choices and counts come from the dealer's own cars. A drawer on phones.
-- [ ] **3.5 Filters in the link** Filter state lives in the URL, parsed by one Zod schema (Â§10). Unit tests for the parser and the query builder.
-- [ ] **3.6 Paging** `Pagination`, 24 per page.
-- [ ] **3.7 Sold and Coming soon** `/sold` and `/coming-soon` reuse the same components with a different status. 404 when the feature is off (Â§3).
-- [ ] **3.8 Car page** `/inventory/[slug]`: `VehicleGallery` (thumbnails, full screen, swipe), `VehicleSpecs`, description, features, disclosures, price block, history report link. Drafts return 404.
-- [ ] **3.9 Car page actions** Buttons for Ask a question, Book a test drive, Call, and the payment estimate. Add the buttons and links now; the forms and calculator arrive in Phase 5.
-- [ ] **3.10 Similar cars** Same body type or a close price. Sold cars show the SOLD badge and similar cars instead of the action buttons (Â§13).
-- [ ] **3.11 Edge cases** Car not found, no results with "Clear filters", dealer with zero cars.
+- [x] **3.1 Site shell** `SiteHeader` and `SiteFooter` built only from dealer settings (Â§12, Â§13). Theme variables applied in `app/[dealer]/layout.tsx`.
+- [x] **3.2 Car card** `VehicleCard`, `StatusBadge`, `PriceBlock` with the display rules in Â§9.3.
+- [x] **3.3 Inventory page** `/inventory`: grid of available cars, result count, `SortSelect` (Â§10).
+- [x] **3.4 Filters** `FilterPanel` with every filter in Â§10. Choices and counts come from the dealer's own cars. A drawer on phones.
+- [x] **3.5 Filters in the link** Filter state lives in the URL, parsed by one Zod schema (Â§10). Unit tests for the parser and the query builder.
+- [x] **3.6 Paging** `Pagination`, 24 per page.
+- [x] **3.7 Sold and Coming soon** `/sold` and `/coming-soon` reuse the same components with a different status. 404 when the feature is off (Â§3).
+- [x] **3.8 Car page** `/inventory/[slug]`: `VehicleGallery` (thumbnails, full screen, swipe), `VehicleSpecs`, description, features, disclosures, price block, history report link. Drafts return 404.
+- [x] **3.9 Car page actions** Buttons for Ask a question, Book a test drive, Call, and the payment estimate. Add the buttons and links now; the forms and calculator arrive in Phase 5.
+- [x] **3.10 Similar cars** Same body type or a close price. Sold cars show the SOLD badge and similar cars instead of the action buttons (Â§13).
+- [x] **3.11 Edge cases** Car not found, no results with "Clear filters", dealer with zero cars.
 
 **Done when:** a shopper filters to SUVs under $15,000, opens a car, sees every photo on a phone, and reaches a contact action in one tap. All of it also works on the second test dealer with its own colours and cars.
 

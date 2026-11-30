@@ -25,6 +25,7 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   const stamp = Date.now().toString().slice(-7);
   const stockNumber = `E2E${stamp}`;
   const model = `Testcar${stamp}`;
+  const title = `2021 Honda ${model}`;
 
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
@@ -60,6 +61,10 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   await expect(page.getByText("Status updated.")).toBeVisible();
   expect(await publicStatus(stockNumber)).toBe("available");
 
+  // the public site shows it on the next load, with no deploy
+  await page.goto("/inventory");
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+
   await page.goto("/admin/inventory");
   const row = page.getByRole("row").filter({ hasText: model });
   await row.getByRole("button", { name: "Mark as sold" }).click(); // one tap
@@ -67,6 +72,13 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   await expect(row.getByText("SOLD", { exact: true })).toBeVisible();
   expect(await publicStatus(stockNumber)).toBe("sold");
 
+  await page.goto("/inventory");
+  await expect(page.getByText("6 cars")).toBeVisible();
+  await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+  await page.goto("/sold");
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+
+  await page.goto("/admin/inventory");
   await row.getByRole("link", { name: new RegExp(model) }).click();
   await page.getByRole("button", { name: "Delete car" }).click();
   await page.getByRole("button", { name: "Delete for good" }).click();

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDealerBySlug } from "@/lib/db/dealers";
 
@@ -8,14 +9,17 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
   if (!dealer) notFound();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
       <h1 className="text-3xl font-semibold">{dealer.name}</h1>
       <p className="text-muted-foreground">
         {[dealer.city, dealer.province].filter(Boolean).join(", ")}
       </p>
-      <span className="rounded-md bg-brand px-4 py-2 text-brand-foreground">
-        Brand colour
-      </span>
+      <Link
+        href="/inventory"
+        className="flex min-h-11 items-center rounded-md bg-brand px-5 font-medium text-brand-foreground"
+      >
+        Browse our inventory
+      </Link>
     </main>
   );
 }

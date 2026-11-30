@@ -1,0 +1,170 @@
+import { MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { PriceBlock } from "@/components/vehicle/PriceBlock";
+import { StatusBadge } from "@/components/vehicle/StatusBadge";
+import { VehicleCard } from "@/components/vehicle/VehicleCard";
+import { VehicleGallery } from "@/components/vehicle/VehicleGallery";
+import { VehicleSpecs } from "@/components/vehicle/VehicleSpecs";
+import { getDealerBySlug } from "@/lib/db/dealers";
+import { getVehicleBySlug, listSimilarVehicles } from "@/lib/db/vehicles";
+import { telHref } from "@/lib/inventory/format";
+import { financingHref, vehicleTitle } from "@/lib/inventory/links";
+import { cn } from "@/lib/utils";
+
+const brandButton = cn(
+  buttonVariants(),
+  "h-12 bg-brand px-5 text-base text-brand-foreground hover:bg-brand/90",
+);
+const plainButton = cn(
+  buttonVariants({ variant: "outline" }),
+  "h-12 px-5 text-base",
+);
+
+export default async function VehiclePage({
+  params,
+}: PageProps<"/[dealer]/inventory/[slug]">) {
+  const { dealer: dealerSlug, slug } = await params;
+  const dealer = await getDealerBySlug(dealerSlug);
+  if (!dealer) notFound();
+  const vehicle = await getVehicleBySlug(dealer.id, slug);
+  if (!vehicle) notFound();
+
+  const title = vehicleTitle(vehicle);
+  const sold = vehicle.status === "sold";
+  const available = vehicle.status === "available";
+  const price = vehicle.callForPrice
+    ? null
+    : (vehicle.specialPriceCents ?? vehicle.priceCents);
+  const similar = await listSimilarVehicles(
+    dealer.id,
+    vehicle.id,
+    vehicle.bodyType,
+    price,
+  );
+  const financing = financingHref(dealer);
+  const askHref = sold ? "/contact" : `/contact?vehicle=${vehicle.slug}`;
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 pb-24 md:pb-6">
+      <Link href="/inventory" className="text-sm underline">
+        Back to inventory
+      </Link>
+
+      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <VehicleGallery photos={vehicle.photos} title={title} />
+
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
+            {!available && <StatusBadge status={vehicle.status} />}
+          </div>
+
+          <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
+          {!sold && vehicle.disclosures && (
+            <p className="rounded-md bg-muted p-3 text-sm whitespace-pre-line">
+              {vehicle.disclosures}
+            </p>
+          )}
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Link href={askHref} className={brandButton}>
+              {sold ? "Contact us" : "Ask a question"}
+            </Link>
+            {available && dealer.features.testDrive && (
+              <Link
+                href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
+                className={plainButton}
+              >
+                Book a test drive
+              </Link>
+            )}
+            {dealer.phone && (
+              <a href={telHref(dealer.phone)} className={plainButton}>
+                Call {dealer.phone}
+              </a>
+            )}
+            {!sold && dealer.features.financing && (
+              <a
+                href={financing}
+                className={plainButton}
+                {...(financing.startsWith("https://")
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+              >
+                Apply for financing
+              </a>
+            )}
+          </div>
+          {sold && (
+            <p className="text-sm text-muted-foreground">
+              This car has been sold. See similar cars below.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold">Details</h2>
+        <VehicleSpecs vehicle={vehicle} />
+      </section>
+
+      {vehicle.description && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">Description</h2>
+          <p className="max-w-3xl whitespace-pre-line">{vehicle.description}</p>
+        </section>
+      )}
+
+      {vehicle.features.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">Features</h2>
+          <ul className="grid list-inside list-disc gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+            {vehicle.features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
+        <a
+          href={vehicle.historyReportUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(plainButton, "self-start")}
+        >
+          View the vehicle history report
+        </a>
+      )}
+
+      {similar.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">Similar cars</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {similar.map((car) => (
+              <li key={car.id} className="flex [&>article]:flex-1">
+                <VehicleCard vehicle={car} dealer={dealer} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* sticky Call and Message buttons on phones (SPEC 20) */}
+      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-background p-2 md:hidden">
+        {dealer.phone && (
+          <a href={telHref(dealer.phone)} className={cn(plainButton, "flex-1")}>
+            <Phone aria-hidden className="size-4" />
+            Call
+          </a>
+        )}
+        <Link href={askHref} className={cn(brandButton, "flex-1")}>
+          <MessageCircle aria-hidden className="size-4" />
+          Message
+        </Link>
+      </div>
+    </main>
+  );
+}
