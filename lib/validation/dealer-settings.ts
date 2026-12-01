@@ -235,6 +235,8 @@ export const themeSchema = z.object({
     .catch(undefined),
   // seconds each photo stays; unset: the default
   heroSlideSeconds: z.number().int().min(3).max(20).optional().catch(undefined),
+  // the storage path of the dealer's vehicle history badge (saved from its own upload)
+  historyBadge: z.string().max(200).optional().catch(undefined),
   // the dealer's own highlights; unset: the automatic list (saved from the Home page tab)
   highlights: highlightsSchema.optional().catch(undefined),
 });

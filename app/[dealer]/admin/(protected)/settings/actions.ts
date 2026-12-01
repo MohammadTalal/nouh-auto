@@ -76,12 +76,13 @@ export async function saveSettingsAction(
   } else if (kind === "branding") {
     const parsed = FORM_PARSERS.branding(formData);
     if (!parsed.ok) return parsed;
-    // the highlights and the slideshow are saved from the Home page tab; keep them
+    // the highlights, the slideshow and the history badge are saved elsewhere; keep them
     const current = await currentTheme(supabase, dealer.id);
     saved = await adminUpdateDealer(supabase, dealer.id, {
       theme: {
         ...parsed.data,
         highlights: current.highlights,
+        historyBadge: current.historyBadge,
         heroSlides: current.heroSlides,
         heroSlideSeconds: current.heroSlideSeconds,
       },
@@ -210,6 +211,29 @@ export async function deleteHeroSlideAction(
         heroSlides: remaining.length > 0 ? remaining : undefined,
       },
     });
+  }
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// records the vehicle history badge the browser just uploaded, or clears it
+export async function saveHistoryBadgeAction(
+  path: string | null,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  if (path !== null && !isDealerAssetPath(path, dealer.id, "badge")) {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  const theme = await currentTheme(supabase, dealer.id);
+  const saved = await adminUpdateDealer(supabase, dealer.id, {
+    theme: { ...theme, historyBadge: path ?? undefined },
+  });
+  if (!saved) return { ok: false, error: TRY_AGAIN };
+  if (theme.historyBadge && theme.historyBadge !== path) {
+    await removeFiles(supabase, "dealer-assets", [theme.historyBadge]);
   }
 
   updateTag(`dealer:${dealer.id}`);

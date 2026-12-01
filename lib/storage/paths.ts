@@ -1,5 +1,7 @@
 // "slide" is one of several photos for the home page slideshow
-export type AssetKind = "logo" | "favicon" | "hero" | "team" | "slide";
+// "badge" is the logo of the dealer's vehicle history report provider
+export type AssetKind =
+  "logo" | "favicon" | "hero" | "team" | "slide" | "badge";
 export const ASSET_EXTENSIONS = ["webp", "jpg", "png", "svg"] as const;
 
 // dealer asset path with a version, so a replaced file gets a new name (SPEC 6)

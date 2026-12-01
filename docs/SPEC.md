@@ -933,6 +933,7 @@ type Theme = {
   // or video or one of the dealer's own uploads (never a link); unset: no slideshow
   heroSlides?: string[];
   heroSlideSeconds?: number; // seconds each photo stays; a video plays to its end
+  historyBadge?: string; // storage path of the dealer's vehicle history badge; shown instead of the report button
   // the dealer's own highlights row (1 to 4); unset: a list that follows `features`
   highlights?: Array<{
     icon: string; // one of a fixed list

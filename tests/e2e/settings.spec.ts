@@ -640,6 +640,69 @@ test("the preview points out what changed, and the car filters take a new look",
   await save(page);
 });
 
+test("the dealer's history badge replaces the report button on a car page", async ({
+  page,
+}) => {
+  await login(page);
+  // give one car a history report link
+  await page.getByRole("link", { name: /2019 Honda Civic/ }).click();
+  await expect(page).toHaveURL(new RegExp("/admin/inventory/[0-9a-f-]{36}$"));
+  await page
+    .getByLabel("History report link")
+    .fill("https://reports.example.test/abc");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+
+  // with no badge the page shows the plain button
+  const report = page.getByRole("link", {
+    name: "View the vehicle history report",
+  });
+  await page.goto("/inventory");
+  await page.getByRole("link", { name: "2019 Honda Civic LX" }).click();
+  await expect(report).toBeVisible();
+  await expect(report.locator("img")).toHaveCount(0);
+  const carPage = page.url();
+
+  // upload a badge: it takes the button's place and keeps the link
+  await page.goto("/admin/settings?tab=branding");
+  const badge = await sharp({
+    create: { width: 300, height: 90, channels: 4, background: "#1d4ed8" },
+  })
+    .png()
+    .toBuffer();
+  await page
+    .getByLabel("Choose vehicle history badge")
+    .setInputFiles({ name: "badge.png", mimeType: "image/png", buffer: badge });
+  await expect(
+    page.getByAltText("Current vehicle history badge"),
+  ).toBeVisible();
+  await page.goto(carPage);
+  await expect(report.locator("img")).toBeVisible();
+  await expect(report).toHaveAttribute(
+    "href",
+    "https://reports.example.test/abc",
+  );
+
+  // saving the Branding tab must not lose the badge
+  await page.goto("/admin/settings?tab=branding");
+  await save(page);
+  await page.goto(carPage);
+  await expect(report.locator("img")).toBeVisible();
+
+  // remove it: the button is back
+  await page.goto("/admin/settings?tab=branding");
+  await page
+    .getByAltText("Current vehicle history badge")
+    .locator("xpath=following-sibling::button[2]")
+    .click();
+  await expect(page.getByAltText("Current vehicle history badge")).toHaveCount(
+    0,
+  );
+  await page.goto(carPage);
+  await expect(report).toBeVisible();
+  await expect(report.locator("img")).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");
@@ -759,6 +822,10 @@ test("profile, hours, lead emails and section order save and show", async ({
   await page.getByRole("button", { name: "Move Contact strip up" }).click();
   await save(page);
   await page.goto("/");
+  // wait for the page to finish arriving before reading its headings
+  await expect(
+    page.getByRole("heading", { name: "Have a question?" }),
+  ).toBeVisible();
   const headings = await page
     .getByRole("heading", { level: 2 })
     .allTextContents();

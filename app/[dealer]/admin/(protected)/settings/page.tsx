@@ -13,6 +13,7 @@ import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetSettings } from "@/lib/db/admin-settings";
 import { defaultHighlights } from "@/lib/inventory/highlights";
 import { heroVideo } from "@/lib/storage/library";
+import { isDealerAssetPath } from "@/lib/storage/paths";
 import { listDealerSlides, listDealerVideos } from "@/lib/storage/server";
 import { DEFAULT_SLIDE_SECONDS } from "@/lib/storage/slides";
 import { publicFileUrl } from "@/lib/storage/urls";
@@ -24,6 +25,7 @@ import {
   deleteHeroSlideAction,
   deleteHeroVideoAction,
   saveAssetAction,
+  saveHistoryBadgeAction,
   saveSettingsAction,
   type SettingsKind,
 } from "./actions";
@@ -263,6 +265,19 @@ export default async function AdminSettingsPage({
             dealerId={dealer.id}
             currentUrl={publicFileUrl("dealer-assets", row.favicon_path)}
             save={asset("favicon")}
+          />
+          <AssetUploader
+            label="Vehicle history badge"
+            hint="The logo your history report provider gives its dealers (CARFAX, for example). On each car page it replaces the “View the vehicle history report” button. Use only artwork you are allowed to use."
+            kind="badge"
+            dealerId={dealer.id}
+            currentUrl={
+              theme.historyBadge &&
+              isDealerAssetPath(theme.historyBadge, dealer.id, "badge")
+                ? publicFileUrl("dealer-assets", theme.historyBadge)
+                : null
+            }
+            save={saveHistoryBadgeAction}
           />
         </>
       )}

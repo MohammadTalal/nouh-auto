@@ -1,3 +1,5 @@
+import { isDealerAssetPath } from "@/lib/storage/paths";
+import { publicFileUrl } from "@/lib/storage/urls";
 import { MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,6 +75,12 @@ export default async function VehiclePage({
 
   const title = vehicleTitle(vehicle);
   const sold = vehicle.status === "sold";
+  // the dealer's own badge for their history report provider, if they uploaded one
+  const badgePath = dealer.theme.historyBadge;
+  const historyBadge =
+    badgePath && isDealerAssetPath(badgePath, dealer.id, "badge")
+      ? publicFileUrl("dealer-assets", badgePath)
+      : null;
   const available = vehicle.status === "available";
   const price = vehicle.callForPrice
     ? null
@@ -176,9 +184,25 @@ export default async function VehiclePage({
           href={vehicle.historyReportUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(plainButton, "self-start")}
+          className={
+            historyBadge
+              ? "flex min-h-11 items-center self-start rounded-md"
+              : cn(plainButton, "self-start")
+          }
         >
-          View the vehicle history report
+          {historyBadge ? (
+            // the dealer's own badge for their history report provider
+            <img
+              src={historyBadge}
+              alt="View the vehicle history report"
+              width={200}
+              height={64}
+              loading="lazy"
+              className="h-14 w-auto max-w-56 object-contain"
+            />
+          ) : (
+            "View the vehicle history report"
+          )}
         </a>
       )}
 
