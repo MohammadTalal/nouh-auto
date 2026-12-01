@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { VehicleActions } from "@/components/admin/VehicleActions";
 import { VehicleForm } from "@/components/admin/VehicleForm";
-import { StatusBadge } from "@/components/vehicle/StatusBadge";
+import { AdminStatusBadge } from "@/components/admin/AdminParts";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetVehicle } from "@/lib/db/admin-vehicles";
 import { sessionClient } from "@/lib/supabase/session";
@@ -40,7 +40,7 @@ export default async function EditVehiclePage({
           <PageTitle icon={Car} section="inventory">
             {vehicle.title}
           </PageTitle>
-          <StatusBadge status={vehicle.status} />
+          <AdminStatusBadge status={vehicle.status} />
         </div>
         <VehicleActions
           vehicleId={vehicle.id}

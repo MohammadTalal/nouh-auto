@@ -121,7 +121,7 @@ Goal: an admin that is quick to scan, in light or dark, and an Analytics page bu
 - [x] **2C.1 Docs** §20.1 Admin look, §25 Analytics, this phase, and the decisions.
 - [x] **2C.2 Admin palette and dark mode** `lib/admin/colours.ts`, dark mode for the admin only, the switch in the header, kept in a cookie. The public site, the Branding preview and the contract stay as they are (§20.1).
 - [x] **2C.3 Icons and section colours** Coloured sidebar items, page titles with an icon, icons on main buttons and empty states (§20.1).
-- [ ] **2C.4 Status colours** One status badge with icon and label, used in the inventory table, its filter and the charts (§20.1).
+- [x] **2C.4 Status colours** One status badge with icon and label, used in the inventory table, its filter and the charts (§20.1).
 - [ ] **2C.5 Analytics data** `lib/analytics` (ranges, change, months, weeks, averages) with unit tests; `lib/db/analytics.ts` queries per dealer (§25.1).
 - [ ] **2C.6 Analytics page** Sidebar item, date range, number cards, the charts with shadcn/ui charts, "No data yet" (§25.2).
 - [ ] **2C.7 CSV download** One button per table, made in the browser (§25.2).

@@ -69,7 +69,7 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   const row = page.getByRole("row").filter({ hasText: model });
   await row.getByRole("button", { name: "Mark as sold" }).click(); // one tap
   await expect(row.getByRole("button", { name: "Undo sold" })).toBeVisible();
-  await expect(row.getByText("SOLD", { exact: true })).toBeVisible();
+  await expect(row.getByText("Sold", { exact: true })).toBeVisible();
   expect(await publicStatus(stockNumber)).toBe("sold");
 
   await page.goto("/inventory");

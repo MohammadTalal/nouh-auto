@@ -1,9 +1,8 @@
 import { Car, SearchX } from "lucide-react";
-import { EmptyState } from "@/components/admin/AdminParts";
+import { AdminStatusBadge, EmptyState } from "@/components/admin/AdminParts";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StatusBadge } from "@/components/vehicle/StatusBadge";
 import type { ActionResult } from "@/lib/action-result";
 import type {
   AdminVehicleFilters,
@@ -11,7 +10,7 @@ import type {
 } from "@/lib/db/admin-vehicles";
 import { formatPrice } from "@/lib/inventory/format";
 import { cn } from "@/lib/utils";
-import { labelFor, VEHICLE_STATUSES } from "@/lib/validation/constants";
+import { VEHICLE_STATUSES } from "@/lib/validation/constants";
 import { QuickStatusButton } from "./QuickStatusButton";
 
 type Props = {
@@ -56,22 +55,10 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
           defaultValue={filters.q ?? ""}
           className="h-11 min-w-0 flex-1 basis-60"
         />
-        <label className="sr-only" htmlFor="status">
-          Status
-        </label>
-        <select
-          id="status"
-          name="status"
-          defaultValue={filters.status ?? ""}
-          className={selectClass}
-        >
-          <option value="">All statuses</option>
-          {VEHICLE_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {labelFor(status)}
-            </option>
-          ))}
-        </select>
+        {/* the status chips below set this; Apply keeps it */}
+        {filters.status && (
+          <input type="hidden" name="status" value={filters.status} />
+        )}
         <label className="sr-only" htmlFor="sort">
           Sort
         </label>
@@ -94,6 +81,36 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
           Apply
         </button>
       </form>
+
+      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+        {[undefined, ...VEHICLE_STATUSES].map((status) => {
+          const active = filters.status === status;
+          const query = new URLSearchParams();
+          if (filters.q) query.set("q", filters.q);
+          if (status) query.set("status", status);
+          if (filters.sort) query.set("sort", filters.sort);
+          const href = `/admin/inventory${query.size ? `?${query}` : ""}`;
+          return (
+            <Link
+              key={status ?? "all"}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center rounded-full ring-offset-2 ring-offset-background",
+                active && "ring-2 ring-foreground",
+              )}
+            >
+              {status ? (
+                <AdminStatusBadge status={status} />
+              ) : (
+                <span className="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold">
+                  All statuses
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
 
       {rows.length === 0 ? (
         <EmptyState
@@ -160,7 +177,7 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
                   </td>
                   <td className="p-3 whitespace-nowrap">{priceText(row)}</td>
                   <td className="p-3">
-                    <StatusBadge status={row.status} />
+                    <AdminStatusBadge status={row.status} />
                   </td>
                   <td className="hidden p-3 lg:table-cell">
                     {row.daysInStock}
