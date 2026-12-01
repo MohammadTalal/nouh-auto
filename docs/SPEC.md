@@ -911,6 +911,10 @@ type Theme = {
   buttonStyle?: "filled" | "outline";
   sectionStyle?: "bands" | "plain" | "slanted";
   spacing?: "normal" | "compact" | "airy";
+  heroTint?: "dark" | "brand"; // the shade over the hero photo or video
+  headingStyle?: "bar" | "plain" | "centered"; // section headings
+  topBar?: "show" | "hide"; // the address and phone bar above the menu
+  footerStyle?: "columns" | "centered";
 };
 
 type Hours = Array<{

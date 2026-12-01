@@ -80,7 +80,13 @@ export default async function AdminSettingsPage({
     saveAssetAction.bind(null, kind);
 
   return (
-    <main className="flex max-w-3xl flex-col gap-6 p-4">
+    <main
+      className={cn(
+        "flex flex-col gap-6 p-4",
+        // the branding tab shows its preview beside the choices
+        tab === "branding" ? "max-w-7xl" : "max-w-3xl",
+      )}
+    >
       <h1 className="text-xl font-semibold">Settings</h1>
       <nav aria-label="Settings" className="flex flex-wrap gap-1 border-b pb-2">
         {TABS.map(([key, label]) => (

@@ -16,6 +16,10 @@ export type LookFields = Pick<
   | "buttonStyle"
   | "sectionStyle"
   | "spacing"
+  | "heroTint"
+  | "headingStyle"
+  | "topBar"
+  | "footerStyle"
 > & { headingFont: NonNullable<Theme["headingFont"]> };
 
 export type Look = LookFields & {
@@ -37,6 +41,10 @@ const BASE: LookFields = {
   buttonStyle: "filled",
   sectionStyle: "bands",
   spacing: "normal",
+  heroTint: "dark",
+  headingStyle: "bar",
+  topBar: "show",
+  footerStyle: "columns",
 };
 
 const look = (
@@ -61,6 +69,10 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     buttonStyle: theme.buttonStyle,
     sectionStyle: theme.sectionStyle,
     spacing: theme.spacing,
+    heroTint: theme.heroTint,
+    headingStyle: theme.headingStyle,
+    topBar: theme.topBar,
+    footerStyle: theme.footerStyle,
   };
 }
 
@@ -166,5 +178,104 @@ export const LOOKS: Look[] = [
     cardLayout: "overlay",
     columns: "2",
     sectionStyle: "plain",
+  }),
+  look("Neon", "Dark slate with a colour wash on top.", "Slate", {
+    headingFont: "display",
+    heroLayout: "full",
+    heroTint: "brand",
+    headerStyle: "overlay",
+    cardLayout: "overlay",
+    buttonShape: "pill",
+    buttonStyle: "outline",
+    headingStyle: "plain",
+    sectionStyle: "slanted",
+    topBar: "hide",
+  }),
+  look("Heritage", "Traditional, centred and serif.", "Cream", {
+    font: "serif",
+    radius: "sm",
+    heroLayout: "centered",
+    headerStyle: "centered",
+    headingStyle: "centered",
+    footerStyle: "centered",
+  }),
+  look("Metro", "Your colour fills the whole page.", "Colour block", {
+    radius: "none",
+    heroLayout: "compact",
+    cardStyle: "flat",
+    cardLayout: "compact",
+    columns: "4",
+    headingStyle: "plain",
+    sectionStyle: "plain",
+  }),
+  look("Boutique", "Small, calm and centred.", "Soft tint", {
+    headingFont: "serif",
+    radius: "lg",
+    heroLayout: "centered",
+    cardLayout: "overlay",
+    columns: "2",
+    buttonShape: "pill",
+    headingStyle: "centered",
+    footerStyle: "centered",
+    sectionStyle: "plain",
+    spacing: "airy",
+    topBar: "hide",
+  }),
+  look("Garage", "Dark and tough, cars in rows.", "Dark showroom", {
+    headingFont: "display",
+    radius: "none",
+    heroLayout: "search",
+    cardLayout: "list",
+    sectionStyle: "slanted",
+    spacing: "compact",
+  }),
+  look("Coastal", "Soft, round and bright.", "Soft tint", {
+    font: "rounded",
+    radius: "lg",
+    heroLayout: "full",
+    heroTint: "brand",
+    cardStyle: "shadow",
+    buttonShape: "pill",
+    headingStyle: "centered",
+    footerStyle: "centered",
+  }),
+  look("Executive", "Dark slate, sharp and businesslike.", "Slate", {
+    radius: "sm",
+    heroLayout: "halves",
+    cardStyle: "flat",
+    buttonStyle: "outline",
+    headingStyle: "plain",
+    sectionStyle: "plain",
+  }),
+  look("Express", "Fast to scan: search, then rows.", "Clean light", {
+    heroLayout: "search",
+    heroTint: "brand",
+    cardStyle: "shadow",
+    cardLayout: "list",
+    buttonShape: "pill",
+    headingStyle: "plain",
+    spacing: "compact",
+    topBar: "hide",
+  }),
+  look("Gallery", "A clean wall of car photos.", "Black and brand", {
+    radius: "none",
+    heroLayout: "compact",
+    headerStyle: "centered",
+    cardStyle: "flat",
+    cardLayout: "overlay",
+    headingStyle: "centered",
+    footerStyle: "centered",
+    sectionStyle: "plain",
+    spacing: "airy",
+  }),
+  look("Spotlight", "Bold colour with a big tinted top.", "Colour block", {
+    headingFont: "display",
+    radius: "lg",
+    heroLayout: "full",
+    heroTint: "brand",
+    headerStyle: "overlay",
+    cardStyle: "shadow",
+    buttonShape: "pill",
+    headingStyle: "centered",
   }),
 ];

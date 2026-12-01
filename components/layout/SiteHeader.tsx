@@ -14,7 +14,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
 
   return (
     <>
-      {(place || dealer.phone) && (
+      {dealer.theme.topBar === "show" && (place || dealer.phone) && (
         <div className="bg-brand text-sm text-brand-foreground dark:border-b dark:bg-site-secondary dark:text-site-secondary-foreground">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5">
             {place && (

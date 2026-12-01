@@ -32,6 +32,10 @@ export const LAYOUT_OPTIONS = {
   buttonStyle: ["filled", "outline"],
   sectionStyle: ["bands", "plain", "slanted"],
   spacing: ["normal", "compact", "airy"],
+  heroTint: ["dark", "brand"],
+  headingStyle: ["bar", "plain", "centered"],
+  topBar: ["show", "hide"],
+  footerStyle: ["columns", "centered"],
 } as const;
 export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
   keyof typeof LAYOUT_OPTIONS
@@ -76,6 +80,13 @@ export const themeSchema = z.object({
     .default("bands")
     .catch("bands"),
   spacing: z.enum(LAYOUT_OPTIONS.spacing).default("normal").catch("normal"),
+  heroTint: z.enum(LAYOUT_OPTIONS.heroTint).default("dark").catch("dark"),
+  headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle).default("bar").catch("bar"),
+  topBar: z.enum(LAYOUT_OPTIONS.topBar).default("show").catch("show"),
+  footerStyle: z
+    .enum(LAYOUT_OPTIONS.footerStyle)
+    .default("columns")
+    .catch("columns"),
 });
 
 export const hoursSchema = z.array(

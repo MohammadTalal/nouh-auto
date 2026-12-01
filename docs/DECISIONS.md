@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: 25 themes, and the preview beside the picker
+
+- At Talal's request: ten more themes (Neon, Heritage, Metro, Boutique, Garage, Coastal, Executive, Express, Gallery, Spotlight), 25 in total, and two more suggested palettes (Slate, Colour block).
+- Four more theme keys, each its own setting: `heroTint`, `headingStyle`, `topBar`, `footerStyle`. No migration.
+- On wide screens the Branding tab shows the choices on the left and the live preview on the right, where it stays in view while scrolling. On narrow screens the preview is under the choices as before.
+- Colour block darkens a bright logo colour (yellow, for example) until white text reads well on it.
+
 ## 2026-11-30: Ten more themes and layout controls
 
 - At Talal's request there are now 15 ready-made themes (10 new: Cinema, Magazine, Marketplace, Luxury, Sport, Minimal, Family, Local, Split, Showcase) and one more suggested palette (Cream).

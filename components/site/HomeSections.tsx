@@ -46,9 +46,10 @@ const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000];
 // a section heading with a short bar in the accent colour above it
 function Heading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-3xl font-semibold sm:text-4xl">
+    <h2 data-heading className="text-3xl font-semibold sm:text-4xl">
       <span
         aria-hidden
+        data-heading-bar
         className="mb-4 block h-1 w-14 rounded-full bg-site-accent"
       />
       {children}
@@ -164,9 +165,12 @@ export function HeroSection({
           aria-hidden
           className={cn(
             "absolute inset-0 -z-10",
-            centered
-              ? "bg-black/60"
-              : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
+            // a wash of the dealer's colour, darkened so white text stays readable
+            dealer.theme.heroTint === "brand"
+              ? "bg-[color-mix(in_oklab,var(--brand)_55%,black)] opacity-85"
+              : centered
+                ? "bg-black/60"
+                : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
           )}
         />
       ) : (

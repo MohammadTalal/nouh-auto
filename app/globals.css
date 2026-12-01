@@ -49,6 +49,16 @@
 .spacing-airy {
   --section-y: 6rem;
 }
+.headings-plain [data-heading-bar] {
+  display: none;
+}
+.headings-centered [data-heading] {
+  flex: 1;
+  text-align: center;
+}
+.headings-centered [data-heading-bar] {
+  margin-inline: auto;
+}
 .buttons-pill :is(.btn-primary, .btn-plain) {
   border-radius: 9999px;
 }

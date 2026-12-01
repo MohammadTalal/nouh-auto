@@ -12,9 +12,9 @@ const form = (values: Record<string, string>) => {
 };
 
 describe("ready-made themes", () => {
-  it("has fifteen themes with unique names", () => {
-    expect(LOOKS).toHaveLength(15);
-    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(15);
+  it("has twenty-five themes with unique names", () => {
+    expect(LOOKS).toHaveLength(25);
+    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(25);
   });
 
   it("uses a palette that exists and saves through the branding form", () => {

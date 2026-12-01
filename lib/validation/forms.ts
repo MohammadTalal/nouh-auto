@@ -158,6 +158,10 @@ const brandingSchema = z.object({
   buttonStyle: z.enum(LAYOUT_OPTIONS.buttonStyle),
   sectionStyle: z.enum(LAYOUT_OPTIONS.sectionStyle),
   spacing: z.enum(LAYOUT_OPTIONS.spacing),
+  heroTint: z.enum(LAYOUT_OPTIONS.heroTint),
+  headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle),
+  topBar: z.enum(LAYOUT_OPTIONS.topBar),
+  footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
 });
 
 function parseBranding(form: FormData): Parsed<Theme> {

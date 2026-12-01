@@ -193,7 +193,7 @@ test("a ready-made theme changes the layout of the site", async ({ page }) => {
   // every choice can still be changed one by one
   await page.goto("/admin/settings?tab=branding");
   await page.getByLabel("Button shape").selectOption("pill");
-  await page.getByLabel("Menu").selectOption("centered");
+  await page.getByLabel("Menu", { exact: true }).selectOption("centered");
   await save(page);
   await page.goto("/inventory");
   await expect(page.locator(".buttons-pill")).toHaveCount(1);

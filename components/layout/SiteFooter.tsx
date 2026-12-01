@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
 import { siteNavItems } from "@/lib/inventory/links";
+import { cn } from "@/lib/utils";
 
 const SOCIAL_LABELS: Record<string, string> = {
   instagram: "Instagram",
@@ -22,6 +23,7 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
     [dealer.city, dealer.province].filter(Boolean).join(", "),
     dealer.postalCode,
   ].filter(Boolean);
+  const centered = dealer.theme.footerStyle === "centered";
   const socials = Object.entries(dealer.socials).filter(
     (entry): entry is [string, string] =>
       typeof entry[1] === "string" && entry[1].startsWith("https://"),
@@ -29,8 +31,15 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
 
   return (
     <footer className="border-t-4 border-brand bg-site-secondary text-site-secondary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[2fr_3fr]">
-        <div className="flex flex-col gap-1">
+      <div
+        className={cn(
+          "mx-auto grid max-w-7xl gap-8 px-4 py-12",
+          centered
+            ? "justify-items-center text-center"
+            : "md:grid-cols-[2fr_3fr]",
+        )}
+      >
+        <div className={cn("flex flex-col gap-1", centered && "items-center")}>
           <p className="text-xl font-bold">{dealer.name}</p>
           {address.map((line) => (
             <p key={line} className="text-site-secondary-foreground/75">
@@ -46,7 +55,12 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
             </a>
           )}
           {socials.length > 0 && (
-            <ul className="flex flex-wrap gap-x-4">
+            <ul
+              className={cn(
+                "flex flex-wrap gap-x-4",
+                centered && "justify-center",
+              )}
+            >
               {socials.map(([key, url]) => (
                 <li key={key}>
                   <a
@@ -65,7 +79,11 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
 
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 content-start gap-x-6 sm:grid-cols-3"
+          className={
+            centered
+              ? "flex flex-wrap justify-center gap-x-6"
+              : "grid grid-cols-2 content-start gap-x-6 sm:grid-cols-3"
+          }
         >
           {[
             ...siteNavItems(dealer),

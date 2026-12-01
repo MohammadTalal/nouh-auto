@@ -146,306 +146,351 @@ export function BrandingFields({ theme, logoUrl }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="font-medium">Ready-made themes</legend>
-        <p className="text-sm text-muted-foreground">
-          One click sets the colours, fonts and layout. You can change any part
-          after.
-        </p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {LOOKS.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              onClick={() => applyLook(item)}
-              className={choiceClass}
-            >
-              <span className="font-semibold">{item.name}</span>
-              <span className="text-xs text-muted-foreground">{item.note}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:items-start">
+      <div className="flex min-w-0 flex-col gap-8">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="font-medium">Ready-made themes</legend>
+          <p className="text-sm text-muted-foreground">
+            One click sets the colours, fonts and layout. You can change any
+            part after.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {LOOKS.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                onClick={() => applyLook(item)}
+                className={choiceClass}
+              >
+                <span className="font-semibold">{item.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {item.note}
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="font-medium">Suggested colour palettes</legend>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>
-            {fromLogo
-              ? "Made from the colours in your logo:"
-              : logoUrl && seed === null
-                ? "Your logo has no strong colour, so these come from your primary colour:"
-                : "Made from your primary colour:"}
-          </span>
-          {source.map((colour) => (
-            <span
-              key={colour}
-              title={colour}
-              style={{ backgroundColor: colour }}
-              className="size-5 rounded-full border"
-            />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {suggestions.map((palette) => (
-            <button
-              key={palette.name}
-              type="button"
-              aria-pressed={isCurrent(palette)}
-              onClick={() => applyPalette(palette)}
-              className={choiceClass}
-            >
-              <PaletteThumb palette={palette} />
-              <span className="font-semibold">{palette.name}</span>
-              <span className="text-xs text-muted-foreground">
-                {palette.note}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSeed(valid.primary)}
-            className="min-h-11 rounded-lg border px-3 text-sm hover:bg-muted"
-          >
-            Suggest from my primary colour
-          </button>
-          {seed !== null && logoColours.length > 0 && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="font-medium">Suggested colour palettes</legend>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>
+              {fromLogo
+                ? "Made from the colours in your logo:"
+                : logoUrl && seed === null
+                  ? "Your logo has no strong colour, so these come from your primary colour:"
+                  : "Made from your primary colour:"}
+            </span>
+            {source.map((colour) => (
+              <span
+                key={colour}
+                title={colour}
+                style={{ backgroundColor: colour }}
+                className="size-5 rounded-full border"
+              />
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {suggestions.map((palette) => (
+              <button
+                key={palette.name}
+                type="button"
+                aria-pressed={isCurrent(palette)}
+                onClick={() => applyPalette(palette)}
+                className={choiceClass}
+              >
+                <PaletteThumb palette={palette} />
+                <span className="font-semibold">{palette.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {palette.note}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setSeed(null)}
+              onClick={() => setSeed(valid.primary)}
               className="min-h-11 rounded-lg border px-3 text-sm hover:bg-muted"
             >
-              Suggest from my logo
+              Suggest from my primary colour
             </button>
-          )}
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-4">
-        <legend className="font-medium">Your colours</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {ROLES.map(({ key, name, label, hint }) => (
-            <div key={key} className="flex flex-col gap-1.5">
-              <Label htmlFor={name}>{label}</Label>
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  aria-label={`Pick the ${label.toLowerCase()}`}
-                  value={valid[key]}
-                  onChange={(event) =>
-                    setColours({ ...colours, [key]: event.target.value })
-                  }
-                  className="h-11 w-14 rounded border"
-                />
-                <Input
-                  id={name}
-                  name={name}
-                  value={colours[key]}
-                  onChange={(event) =>
-                    setColours({ ...colours, [key]: event.target.value })
-                  }
-                  className="h-11"
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">{hint}</p>
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="brandForeground">
-              Text colour on the primary colour
-            </Label>
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                name="autoForeground"
-                className="size-5"
-                checked={auto}
-                onChange={(event) => setAuto(event.target.checked)}
-              />
-              Choose it for me
-            </label>
-            {!auto && (
-              <Input
-                id="brandForeground"
-                name="brandForeground"
-                value={custom}
-                onChange={(event) => setCustom(event.target.value)}
-                className="h-11"
-              />
+            {seed !== null && logoColours.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSeed(null)}
+                className="min-h-11 rounded-lg border px-3 text-sm hover:bg-muted"
+              >
+                Suggest from my logo
+              </button>
             )}
           </div>
-        </div>
+        </fieldset>
 
-        <p className="text-sm text-muted-foreground">
-          Button text contrast {ratio.toFixed(1)}:1
-        </p>
-        {ratio < 4.5 && (
-          <p role="alert" className="text-sm text-destructive">
-            This text is hard to read on this colour. Aim for 4.5:1 or more.
-          </p>
-        )}
-        {contrast(valid.neutral, valid.background) < 4.5 && (
-          <p role="alert" className="text-sm text-destructive">
-            The neutral colour is too close to the background. Page text will be
-            hard to see.
-          </p>
-        )}
-        {contrast(valid.primary, valid.background) < 3 && (
-          <p role="alert" className="text-sm text-destructive">
-            The primary colour is too close to the background. Buttons will be
-            hard to see.
-          </p>
-        )}
-      </fieldset>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="font-medium">Your colours</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {ROLES.map(({ key, name, label, hint }) => (
+              <div key={key} className="flex flex-col gap-1.5">
+                <Label htmlFor={name}>{label}</Label>
+                <div className="flex gap-2">
+                  <input
+                    type="color"
+                    aria-label={`Pick the ${label.toLowerCase()}`}
+                    value={valid[key]}
+                    onChange={(event) =>
+                      setColours({ ...colours, [key]: event.target.value })
+                    }
+                    className="h-11 w-14 rounded border"
+                  />
+                  <Input
+                    id={name}
+                    name={name}
+                    value={colours[key]}
+                    onChange={(event) =>
+                      setColours({ ...colours, [key]: event.target.value })
+                    }
+                    className="h-11"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">{hint}</p>
+              </div>
+            ))}
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="font-medium">Look</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Choice
-            name="font"
-            label="Text font"
-            value={look.font}
-            onChange={(font) => setLook({ ...look, font })}
-            options={[
-              ["sans", "Modern (sans)"],
-              ["serif", "Classic (serif)"],
-              ["rounded", "Friendly (rounded)"],
-            ]}
-          />
-          <Choice
-            name="headingFont"
-            label="Heading font"
-            value={look.headingFont}
-            onChange={(headingFont) => setLook({ ...look, headingFont })}
-            options={[
-              ["match", "Same as the text"],
-              ["sans", "Modern (sans)"],
-              ["serif", "Classic (serif)"],
-              ["rounded", "Friendly (rounded)"],
-              ["display", "Bold capitals"],
-            ]}
-          />
-          <Choice
-            name="radius"
-            label="Corners"
-            value={look.radius}
-            onChange={(radius) => setLook({ ...look, radius })}
-            options={[
-              ["none", "Square"],
-              ["sm", "Slightly round"],
-              ["md", "Round"],
-              ["lg", "Very round"],
-            ]}
-          />
-          <Choice
-            name="heroLayout"
-            label="Top section of the home page"
-            value={look.heroLayout}
-            onChange={(heroLayout) => setLook({ ...look, heroLayout })}
-            options={[
-              ["split", "Headline with a car photo beside it"],
-              ["centered", "Centred headline"],
-              ["compact", "Small and simple"],
-              ["full", "Full screen, centred"],
-              ["halves", "Two halves: text and photo"],
-              ["search", "Small, with a wide search"],
-            ]}
-          />
-          <Choice
-            name="cardStyle"
-            label="Car cards"
-            value={look.cardStyle}
-            onChange={(cardStyle) => setLook({ ...look, cardStyle })}
-            options={[
-              ["outline", "Thin border"],
-              ["shadow", "Soft shadow"],
-              ["flat", "Flat, no border"],
-            ]}
-          />
-          <Choice
-            name="cardLayout"
-            label="Car card layout"
-            value={look.cardLayout}
-            onChange={(cardLayout) => setLook({ ...look, cardLayout })}
-            options={[
-              ["standard", "Photo on top, all buttons"],
-              ["overlay", "Large photo with the name on it"],
-              ["compact", "Small, one button"],
-              ["list", "Wide rows, photo on the left"],
-            ]}
-          />
-          <Choice
-            name="columns"
-            label="Cars per row (wide screens)"
-            value={look.columns}
-            onChange={(columns) => setLook({ ...look, columns })}
-            options={[
-              ["2", "2"],
-              ["3", "3"],
-              ["4", "4"],
-            ]}
-          />
-          <Choice
-            name="headerStyle"
-            label="Menu"
-            value={look.headerStyle}
-            onChange={(headerStyle) => setLook({ ...look, headerStyle })}
-            options={[
-              ["standard", "Logo left, menu right"],
-              ["centered", "Logo in the middle"],
-              ["overlay", "See-through over the top photo"],
-            ]}
-          />
-          <Choice
-            name="buttonShape"
-            label="Button shape"
-            value={look.buttonShape}
-            onChange={(buttonShape) => setLook({ ...look, buttonShape })}
-            options={[
-              ["match", "Same as the corners"],
-              ["pill", "Fully round (pill)"],
-            ]}
-          />
-          <Choice
-            name="buttonStyle"
-            label="Main buttons"
-            value={look.buttonStyle}
-            onChange={(buttonStyle) => setLook({ ...look, buttonStyle })}
-            options={[
-              ["filled", "Filled with the primary colour"],
-              ["outline", "Outline only"],
-            ]}
-          />
-          <Choice
-            name="sectionStyle"
-            label="Sections"
-            value={look.sectionStyle}
-            onChange={(sectionStyle) => setLook({ ...look, sectionStyle })}
-            options={[
-              ["bands", "Some with a tinted band"],
-              ["plain", "All plain"],
-              ["slanted", "Slanted edges"],
-            ]}
-          />
-          <Choice
-            name="spacing"
-            label="Spacing"
-            value={look.spacing}
-            onChange={(spacing) => setLook({ ...look, spacing })}
-            options={[
-              ["normal", "Normal"],
-              ["compact", "Compact"],
-              ["airy", "Airy"],
-            ]}
-          />
-        </div>
-      </fieldset>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="brandForeground">
+                Text colour on the primary colour
+              </Label>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name="autoForeground"
+                  className="size-5"
+                  checked={auto}
+                  onChange={(event) => setAuto(event.target.checked)}
+                />
+                Choose it for me
+              </label>
+              {!auto && (
+                <Input
+                  id="brandForeground"
+                  name="brandForeground"
+                  value={custom}
+                  onChange={(event) => setCustom(event.target.value)}
+                  className="h-11"
+                />
+              )}
+            </div>
+          </div>
 
-      <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Button text contrast {ratio.toFixed(1)}:1
+          </p>
+          {ratio < 4.5 && (
+            <p role="alert" className="text-sm text-destructive">
+              This text is hard to read on this colour. Aim for 4.5:1 or more.
+            </p>
+          )}
+          {contrast(valid.neutral, valid.background) < 4.5 && (
+            <p role="alert" className="text-sm text-destructive">
+              The neutral colour is too close to the background. Page text will
+              be hard to see.
+            </p>
+          )}
+          {contrast(valid.primary, valid.background) < 3 && (
+            <p role="alert" className="text-sm text-destructive">
+              The primary colour is too close to the background. Buttons will be
+              hard to see.
+            </p>
+          )}
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-4">
+          <legend className="font-medium">Look</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Choice
+              name="font"
+              label="Text font"
+              value={look.font}
+              onChange={(font) => setLook({ ...look, font })}
+              options={[
+                ["sans", "Modern (sans)"],
+                ["serif", "Classic (serif)"],
+                ["rounded", "Friendly (rounded)"],
+              ]}
+            />
+            <Choice
+              name="headingFont"
+              label="Heading font"
+              value={look.headingFont}
+              onChange={(headingFont) => setLook({ ...look, headingFont })}
+              options={[
+                ["match", "Same as the text"],
+                ["sans", "Modern (sans)"],
+                ["serif", "Classic (serif)"],
+                ["rounded", "Friendly (rounded)"],
+                ["display", "Bold capitals"],
+              ]}
+            />
+            <Choice
+              name="radius"
+              label="Corners"
+              value={look.radius}
+              onChange={(radius) => setLook({ ...look, radius })}
+              options={[
+                ["none", "Square"],
+                ["sm", "Slightly round"],
+                ["md", "Round"],
+                ["lg", "Very round"],
+              ]}
+            />
+            <Choice
+              name="heroLayout"
+              label="Top section of the home page"
+              value={look.heroLayout}
+              onChange={(heroLayout) => setLook({ ...look, heroLayout })}
+              options={[
+                ["split", "Headline with a car photo beside it"],
+                ["centered", "Centred headline"],
+                ["compact", "Small and simple"],
+                ["full", "Full screen, centred"],
+                ["halves", "Two halves: text and photo"],
+                ["search", "Small, with a wide search"],
+              ]}
+            />
+            <Choice
+              name="cardStyle"
+              label="Car cards"
+              value={look.cardStyle}
+              onChange={(cardStyle) => setLook({ ...look, cardStyle })}
+              options={[
+                ["outline", "Thin border"],
+                ["shadow", "Soft shadow"],
+                ["flat", "Flat, no border"],
+              ]}
+            />
+            <Choice
+              name="cardLayout"
+              label="Car card layout"
+              value={look.cardLayout}
+              onChange={(cardLayout) => setLook({ ...look, cardLayout })}
+              options={[
+                ["standard", "Photo on top, all buttons"],
+                ["overlay", "Large photo with the name on it"],
+                ["compact", "Small, one button"],
+                ["list", "Wide rows, photo on the left"],
+              ]}
+            />
+            <Choice
+              name="columns"
+              label="Cars per row (wide screens)"
+              value={look.columns}
+              onChange={(columns) => setLook({ ...look, columns })}
+              options={[
+                ["2", "2"],
+                ["3", "3"],
+                ["4", "4"],
+              ]}
+            />
+            <Choice
+              name="headerStyle"
+              label="Menu"
+              value={look.headerStyle}
+              onChange={(headerStyle) => setLook({ ...look, headerStyle })}
+              options={[
+                ["standard", "Logo left, menu right"],
+                ["centered", "Logo in the middle"],
+                ["overlay", "See-through over the top photo"],
+              ]}
+            />
+            <Choice
+              name="buttonShape"
+              label="Button shape"
+              value={look.buttonShape}
+              onChange={(buttonShape) => setLook({ ...look, buttonShape })}
+              options={[
+                ["match", "Same as the corners"],
+                ["pill", "Fully round (pill)"],
+              ]}
+            />
+            <Choice
+              name="buttonStyle"
+              label="Main buttons"
+              value={look.buttonStyle}
+              onChange={(buttonStyle) => setLook({ ...look, buttonStyle })}
+              options={[
+                ["filled", "Filled with the primary colour"],
+                ["outline", "Outline only"],
+              ]}
+            />
+            <Choice
+              name="sectionStyle"
+              label="Sections"
+              value={look.sectionStyle}
+              onChange={(sectionStyle) => setLook({ ...look, sectionStyle })}
+              options={[
+                ["bands", "Some with a tinted band"],
+                ["plain", "All plain"],
+                ["slanted", "Slanted edges"],
+              ]}
+            />
+            <Choice
+              name="spacing"
+              label="Spacing"
+              value={look.spacing}
+              onChange={(spacing) => setLook({ ...look, spacing })}
+              options={[
+                ["normal", "Normal"],
+                ["compact", "Compact"],
+                ["airy", "Airy"],
+              ]}
+            />
+            <Choice
+              name="heroTint"
+              label="Colour over the top photo"
+              value={look.heroTint}
+              onChange={(heroTint) => setLook({ ...look, heroTint })}
+              options={[
+                ["dark", "Dark shade"],
+                ["brand", "Your primary colour"],
+              ]}
+            />
+            <Choice
+              name="headingStyle"
+              label="Section headings"
+              value={look.headingStyle}
+              onChange={(headingStyle) => setLook({ ...look, headingStyle })}
+              options={[
+                ["bar", "Left, with a colour bar"],
+                ["plain", "Left, no bar"],
+                ["centered", "Centred"],
+              ]}
+            />
+            <Choice
+              name="topBar"
+              label="Thin bar above the menu"
+              value={look.topBar}
+              onChange={(topBar) => setLook({ ...look, topBar })}
+              options={[
+                ["show", "Show the address and phone"],
+                ["hide", "Hide it"],
+              ]}
+            />
+            <Choice
+              name="footerStyle"
+              label="Footer"
+              value={look.footerStyle}
+              onChange={(footerStyle) => setLook({ ...look, footerStyle })}
+              options={[
+                ["columns", "Two columns"],
+                ["centered", "Centred"],
+              ]}
+            />
+          </div>
+        </fieldset>
+      </div>
+
+      <div className="flex flex-col gap-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
         <p className="font-medium">Preview</p>
         <ThemePreview
           theme={preview}

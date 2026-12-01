@@ -215,12 +215,19 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
         siteClasses({ ...theme, headerStyle: "standard" }, dark),
       )}
     >
+      {theme.topBar === "show" && (
+        <div className="bg-brand px-4 py-1 text-[0.65rem] text-brand-foreground dark:bg-site-secondary dark:text-site-secondary-foreground">
+          Address · Phone
+        </div>
+      )}
       {theme.headerStyle !== "overlay" && menu}
       <div
         className={cn(
           "flex",
           photoTop
-            ? "flex-col bg-neutral-800 text-white"
+            ? theme.heroTint === "brand"
+              ? "flex-col bg-[color-mix(in_oklab,var(--brand)_55%,black)] text-white"
+              : "flex-col bg-neutral-800 text-white"
             : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
         )}
       >
@@ -234,9 +241,10 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
       </div>
 
       <div className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}>
-        <h2 className="text-lg font-semibold">
+        <h2 data-heading className="text-lg font-semibold">
           <span
             aria-hidden
+            data-heading-bar
             className="mb-2 block h-1 w-10 rounded-full bg-site-accent"
           />
           Featured cars
@@ -269,7 +277,12 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
         </div>
       )}
 
-      <div className="border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground">
+      <div
+        className={cn(
+          "border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground",
+          theme.footerStyle === "centered" && "text-center",
+        )}
+      >
         <p className="font-semibold">Footer</p>
         <p className="opacity-75">Address · Phone · Hours</p>
       </div>

@@ -261,6 +261,20 @@ export function suggestPalettes(logoColours: string[]): SuggestedPalette[] {
         accent: hslToHex([secondHue, 0.75, 0.62]),
       },
     ),
+    finish("Slate", "Cool dark grey pages; your logo colour stands out.", {
+      background: hslToHex([215, 0.25, 0.14]),
+      neutral: hslToHex([215, 0.2, 0.94]),
+      primary: hslToHex([hue, rich, 0.6]),
+      secondary: hslToHex([215, 0.3, 0.09]),
+      accent: hslToHex([secondHue, 0.7, 0.66]),
+    }),
+    finish("Colour block", "Your logo colour fills the whole page.", {
+      background: ensureContrast(hslToHex([hue, rich, 0.27]), WHITE, 9),
+      neutral: hslToHex([hue, 0.3, 0.96]),
+      primary: hslToHex([hue, 0.25, 0.95]),
+      secondary: hslToHex([hue, rich, 0.16]),
+      accent: hslToHex([secondHue, 0.8, 0.72]),
+    }),
     finish("Midnight", "A deep dark tone taken from your second logo colour.", {
       background: hslToHex([secondHue, 0.3, 0.08]),
       neutral: hslToHex([secondHue, 0.15, 0.94]),

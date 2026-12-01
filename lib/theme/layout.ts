@@ -8,6 +8,7 @@ type Layout = Pick<
   | "buttonStyle"
   | "sectionStyle"
   | "spacing"
+  | "headingStyle"
   | "headingFont"
 >;
 
@@ -22,6 +23,7 @@ export function siteClasses(theme: Layout, dark: boolean): string {
     theme.buttonStyle === "outline" && "buttons-outline",
     theme.sectionStyle !== "bands" && `sections-${theme.sectionStyle}`,
     theme.spacing !== "normal" && `spacing-${theme.spacing}`,
+    theme.headingStyle !== "bar" && `headings-${theme.headingStyle}`,
   ]
     .filter(Boolean)
     .join(" ");
