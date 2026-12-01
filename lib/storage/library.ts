@@ -22,6 +22,7 @@ export const HERO_VIDEOS: LibraryItem[] = [
   { id: "dark-car", label: "Dark car, close up" },
   { id: "red-car-garage", label: "Red car in a garage" },
   { id: "sports-cars-hall", label: "Sports cars in a hall" },
+  { id: "white-sports-car", label: "White sports car, front view" },
 ];
 
 export const heroPhotoUrl = (id: string) => `/library/photos/${id}.webp`;
