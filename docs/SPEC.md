@@ -1770,19 +1770,19 @@ queries live in `lib/db/analytics.ts`, run as the signed-in user (so Row
 Level Security keeps each dealer apart) and are never cached. The sums and
 groupings are pure functions in `lib/analytics`, with unit tests.
 
-| Number or chart                      | Rule                                                                                                                                           |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cars in stock                        | Cars that are Available or Coming soon now. Compared with the count at the end of the previous period (published by then and not sold by then) |
-| Cars sold                            | Cars whose `sold_at` falls in the period                                                                                                       |
-| Revenue                              | The selling prices of final contracts whose sale date falls in the period. Taxes, fees and extra lines are not counted                         |
-| New leads                            | Leads created in the period                                                                                                                    |
-| Page views                           | The sum of `vehicle_views` in the period                                                                                                       |
-| Change                               | Each number against the period of the same length just before it, as a percentage. Shown as "New" when the previous value was 0                |
-| Cars sold and revenue per month      | Bar chart, the months of the period                                                                                                            |
-| Leads per week by type               | Stacked bar chart, weeks starting on Monday                                                                                                    |
-| Most viewed cars                     | Top 10 by views in the period, with a link to the car in the admin                                                                             |
-| Average days in stock before a sale  | For the cars sold in the period: `sold_at` minus `published_at` (or `created_at` when it was never published)                                  |
-| Inventory by status and by body type | Bar charts of the cars as they are now, in the status colours                                                                                  |
+| Number or chart                      | Rule                                                                                                                                                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cars in stock                        | Cars for sale at the end of the period: listed by then (published, or added when never published), not sold by then, and not a draft now. Compared with the same count at the end of the previous period |
+| Cars sold                            | Cars whose `sold_at` falls in the period                                                                                                                                                                 |
+| Revenue                              | The selling prices of final contracts whose sale date falls in the period. Taxes, fees and extra lines are not counted                                                                                   |
+| New leads                            | Leads created in the period                                                                                                                                                                              |
+| Page views                           | The sum of `vehicle_views` in the period                                                                                                                                                                 |
+| Change                               | Each number against the period of the same length just before it, as a percentage. Shown as "New" when the previous value was 0                                                                          |
+| Cars sold and revenue per month      | Bar chart, the months of the period                                                                                                                                                                      |
+| Leads per week by type               | Stacked bar chart, weeks starting on Monday                                                                                                                                                              |
+| Most viewed cars                     | Top 10 by views in the period, with a link to the car in the admin                                                                                                                                       |
+| Average days in stock before a sale  | For the cars sold in the period: `sold_at` minus `published_at` (or `created_at` when it was never published)                                                                                            |
+| Inventory by status and by body type | Bar charts of the cars as they are now, in the status colours                                                                                                                                            |
 
 ### 25.2 Page
 

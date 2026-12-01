@@ -352,6 +352,38 @@ describe("sales", () => {
     });
   });
 
+  it("gives Analytics the selling price of its own final sales only", async () => {
+    const made = await userA
+      .from("sales")
+      .insert(draft())
+      .select("id")
+      .single();
+    expect(made.error).toBeNull();
+    await userA
+      .from("sales")
+      .update({
+        status: "final",
+        snapshot: { details: { sellingPrice: "6,000.00" } },
+        finalized_at: new Date().toISOString(),
+      })
+      .eq("id", made.data!.id);
+    const read = (client: typeof userA) =>
+      client
+        .from("sales")
+        .select("id, selling_price:snapshot->details->>sellingPrice")
+        .eq("id", made.data!.id);
+    expect((await read(userA)).data).toEqual([
+      { id: made.data!.id, selling_price: "6,000.00" },
+    ]);
+    expect((await read(anon)).data ?? []).toEqual([]);
+    // and never another dealer's
+    const other = await userA
+      .from("sales")
+      .select("id, selling_price:snapshot->details->>sellingPrice")
+      .eq("id", saleB);
+    expect(other.data ?? []).toEqual([]);
+  });
+
   it("lets a member delete a draft, and needs a snapshot to finalize", async () => {
     const made = await userA
       .from("sales")
