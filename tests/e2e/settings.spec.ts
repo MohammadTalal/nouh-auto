@@ -262,6 +262,56 @@ test("the see-through menu stays on the home page only, and the colour strength 
   await expect(page.getByAltText("Current hero image")).toHaveCount(0);
 });
 
+test("staff write their own highlights and fade the headline text", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await page.getByLabel("Write my own highlights").check();
+  await page.getByLabel("Title 1").fill("Certified cars");
+  await page.getByLabel("Short text 1").fill("Every car is inspected.");
+  await page.getByLabel("Icon 1").selectOption("shield");
+  await page.getByLabel("Opens 1").selectOption("none");
+  await page.getByRole("button", { name: "Remove highlight 4" }).click();
+  await page.getByRole("button", { name: "Remove highlight 3" }).click();
+  await save(page);
+
+  // the Branding tab must not wipe them
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Fully solid text").uncheck();
+  await page.getByLabel(/^Headline text over the top photo/).fill("60");
+  await save(page);
+
+  await page.goto("/");
+  const row = page.locator("section[data-band]").first();
+  await expect(row.getByRole("listitem")).toHaveCount(2);
+  await expect(row.getByText("Certified cars")).toBeVisible();
+  await expect(row.getByText("Every car is inspected.")).toBeVisible();
+  await expect(row.getByRole("link", { name: /Certified cars/ })).toHaveCount(
+    0,
+  );
+  await expect(
+    row.getByRole("link", { name: /Financing available/ }),
+  ).toBeVisible();
+  expect(
+    await page
+      .getByRole("heading", { level: 1 })
+      .evaluate((node) => getComputedStyle(node).opacity),
+  ).toBe("0.6");
+
+  // put the automatic list and the solid text back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Fully solid text").check();
+  await save(page);
+  await page.goto("/admin/settings?tab=home");
+  await expect(page.getByLabel("Title 1")).toHaveValue("Certified cars");
+  await page.getByLabel("Write my own highlights").uncheck();
+  await save(page);
+  await page.goto("/");
+  await expect(row.getByRole("listitem")).toHaveCount(4);
+  await expect(row.getByText("Certified cars")).toHaveCount(0);
+});
+
 test("a ready-made video and photo can be chosen for the top of the home page", async ({
   page,
 }) => {

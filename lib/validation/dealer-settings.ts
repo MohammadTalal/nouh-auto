@@ -43,6 +43,55 @@ export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
 >;
 export const CARD_STYLES = ["outline", "shadow", "flat"] as const;
 
+// the row of short highlights on the home page
+export const HIGHLIGHT_ICONS = [
+  "tag",
+  "card",
+  "repeat",
+  "key",
+  "shield",
+  "star",
+  "clock",
+  "wrench",
+  "truck",
+  "thumb",
+  "badge",
+  "pin",
+  "phone",
+  "car",
+] as const;
+export const HIGHLIGHT_LINKS = [
+  "none",
+  "inventory",
+  "financing",
+  "tradeIn",
+  "testDrive",
+  "contact",
+  "about",
+  "reviews",
+] as const;
+export const MAX_HIGHLIGHTS = 4;
+export const highlightsSchema = z
+  .array(
+    z.object({
+      icon: z.enum(HIGHLIGHT_ICONS),
+      title: z
+        .string()
+        .trim()
+        .min(1, "Each highlight needs a title.")
+        .max(40, "A highlight title is too long."),
+      text: z
+        .string()
+        .trim()
+        .max(80, "A highlight text is too long.")
+        .optional(),
+      link: z.enum(HIGHLIGHT_LINKS),
+    }),
+  )
+  .min(1, "Keep at least one highlight.")
+  .max(MAX_HIGHLIGHTS, "Use up to four highlights.");
+export type Highlight = z.infer<typeof highlightsSchema>[number];
+
 export const themeSchema = z.object({
   brand: hexColor.default("#1f2937"),
   brandForeground: hexColor.optional(),
@@ -91,6 +140,16 @@ export const themeSchema = z.object({
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio).default("4:3").catch("4:3"),
   // how solid the shade over the hero photo is, 0 to 100; unset: the built-in shade
   heroTintOpacity: z.number().int().min(0).max(100).optional().catch(undefined),
+  // how solid the headline text over the hero is, 20 to 100; unset: fully solid
+  heroTextOpacity: z
+    .number()
+    .int()
+    .min(20)
+    .max(100)
+    .optional()
+    .catch(undefined),
+  // the dealer's own highlights; unset: the automatic list (saved from the Home page tab)
+  highlights: highlightsSchema.optional().catch(undefined),
 });
 
 export const hoursSchema = z.array(

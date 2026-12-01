@@ -150,6 +150,10 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
   const stacked = hero === "full" || theme.headerStyle === "overlay";
   const photoTop = stacked || (heroUrl !== null && hero !== "halves");
   const tint = theme.heroTintOpacity;
+  const textStyle =
+    theme.heroTextOpacity === undefined
+      ? undefined
+      : { opacity: theme.heroTextOpacity / 100 };
   const cards = theme.cardLayout === "list" ? 2 : Number(theme.columns);
 
   const menu = (
@@ -195,6 +199,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       )}
     >
       <h2
+        style={textStyle}
         className={cn(
           "leading-tight font-bold",
           small ? "text-xl" : hero === "full" ? "text-4xl" : "text-3xl",
@@ -202,7 +207,9 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       >
         Find your next car
       </h2>
-      <p className="opacity-90">Quality used cars at fair prices.</p>
+      <p style={textStyle} className="opacity-90">
+        Quality used cars at fair prices.
+      </p>
       {hero === "search" && (
         <span className="mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground">
           <span className="flex-1 rounded border px-2 py-1">Any make</span>

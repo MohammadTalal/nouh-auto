@@ -1,11 +1,21 @@
 import {
   ArrowRight,
+  BadgeCheck,
   CarFront,
+  Clock,
   CreditCard,
   KeyRound,
+  MapPin,
+  Phone,
   Repeat,
   Search,
+  ShieldCheck,
+  Star,
   Tag,
+  ThumbsUp,
+  Truck,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -18,12 +28,14 @@ import type {
   VehicleCardData,
 } from "@/lib/db/models";
 import { formatPrice, telHref } from "@/lib/inventory/format";
-import { financingHref, vehicleTitle } from "@/lib/inventory/links";
+import { defaultHighlights, highlightHref } from "@/lib/inventory/highlights";
+import { vehicleTitle } from "@/lib/inventory/links";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
 import { carGridClass } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
+import type { Highlight } from "@/lib/validation/dealer-settings";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
 import { ReviewList } from "./ReviewList";
@@ -116,6 +128,10 @@ export function HeroSection({
   const layout = dealer.theme.heroLayout;
   // the dealer's own strength for the shade over the photo, when set
   const tint = dealer.theme.heroTintOpacity;
+  // and for the headline text over it
+  const textOpacity = dealer.theme.heroTextOpacity;
+  const textStyle =
+    textOpacity === undefined ? undefined : { opacity: textOpacity / 100 };
   const centered = layout === "centered" || layout === "full";
   const small = layout === "compact" || layout === "search";
   const cover = showcase?.cover ?? null;
@@ -203,7 +219,10 @@ export function HeroSection({
           )}
         >
           {place && (
-            <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase">
+            <p
+              style={textStyle}
+              className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase"
+            >
               <span
                 aria-hidden
                 className="h-0.5 w-10 bg-current dark:bg-site-accent"
@@ -212,6 +231,7 @@ export function HeroSection({
             </p>
           )}
           <h1
+            style={textStyle}
             className={cn(
               "leading-[1.05] font-bold",
               small
@@ -226,7 +246,10 @@ export function HeroSection({
             {dealer.heroHeadline ?? dealer.name}
           </h1>
           {dealer.heroSubheadline && (
-            <p className="max-w-2xl text-lg opacity-90 sm:text-xl">
+            <p
+              style={textStyle}
+              className="max-w-2xl text-lg opacity-90 sm:text-xl"
+            >
               {dealer.heroSubheadline}
             </p>
           )}
@@ -322,53 +345,48 @@ export function HeroSection({
   );
 }
 
-// short reasons to buy here; each one follows a feature the dealer switched on
+const HIGHLIGHT_ICONS: Record<Highlight["icon"], LucideIcon> = {
+  tag: Tag,
+  card: CreditCard,
+  repeat: Repeat,
+  key: KeyRound,
+  shield: ShieldCheck,
+  star: Star,
+  clock: Clock,
+  wrench: Wrench,
+  truck: Truck,
+  thumb: ThumbsUp,
+  badge: BadgeCheck,
+  pin: MapPin,
+  phone: Phone,
+  car: CarFront,
+};
+const HIGHLIGHT_COLUMNS = [
+  "",
+  "",
+  "sm:grid-cols-2",
+  "sm:grid-cols-3",
+  "sm:grid-cols-2 lg:grid-cols-4",
+];
+
+// short reasons to buy here: the dealer's own list, or one that follows their features
 export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
-  const { features } = dealer;
-  const financing = financingHref(dealer);
-  const items = [
-    {
-      icon: Tag,
-      title: "Clear pricing",
-      text: dealer.priceDisclaimer,
-      href: "/inventory",
-      show: true,
-    },
-    {
-      icon: CreditCard,
-      title: "Financing available",
-      text: "Apply in a few minutes.",
-      href: financing,
-      show: features.financing,
-    },
-    {
-      icon: Repeat,
-      title: "Trade-ins welcome",
-      text: "Get a value for your car.",
-      href: "/trade-in",
-      show: features.tradeIn,
-    },
-    {
-      icon: KeyRound,
-      title: "Test drives",
-      text: "Book a time that suits you.",
-      href: "/book-a-test-drive",
-      show: features.testDrive,
-    },
-  ].filter((item) => item.show);
+  const items = dealer.theme.highlights ?? defaultHighlights(dealer);
+  if (items.length === 0) return null;
 
   return (
     <section data-band className="border-y bg-muted/50 dark:bg-card">
-      <ul className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(({ icon: Icon, title, text, href }) => (
-          <li key={title}>
-            <a
-              href={href}
-              className="group flex min-h-16 items-center gap-4 rounded-xl p-2"
-              {...(href.startsWith("https://")
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-            >
+      <ul
+        className={cn(
+          "mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-6",
+          HIGHLIGHT_COLUMNS[items.length],
+        )}
+      >
+        {items.map(({ icon, title, text, link }, index) => {
+          const Icon = HIGHLIGHT_ICONS[icon];
+          const href = highlightHref(link, dealer);
+          const content = (
+            <>
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-site-accent text-site-accent-foreground">
                 <Icon aria-hidden className="size-5" />
               </span>
@@ -376,11 +394,31 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
                 <span className="font-semibold group-hover:underline">
                   {title}
                 </span>
-                <span className="text-sm text-muted-foreground">{text}</span>
+                {text && (
+                  <span className="text-sm text-muted-foreground">{text}</span>
+                )}
               </span>
-            </a>
-          </li>
-        ))}
+            </>
+          );
+          const row = "flex min-h-16 items-center gap-4 rounded-xl p-2";
+          return (
+            <li key={index}>
+              {href ? (
+                <a
+                  href={href}
+                  className={cn("group", row)}
+                  {...(href.startsWith("https://")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                >
+                  {content}
+                </a>
+              ) : (
+                <div className={row}>{content}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -7,6 +7,8 @@ import {
   CARD_STYLES,
   HEADING_FONTS,
   HERO_LAYOUTS,
+  highlightsSchema,
+  type Highlight,
   LAYOUT_KEYS,
   LAYOUT_OPTIONS,
   HOME_SECTION_KEYS,
@@ -163,6 +165,12 @@ const brandingSchema = z.object({
   topBar: z.enum(LAYOUT_OPTIONS.topBar),
   footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio),
+  heroTextOpacity: z
+    .number("Enter a text strength from 20 to 100.")
+    .int("Enter a text strength from 20 to 100.")
+    .min(20, "Enter a text strength from 20 to 100.")
+    .max(100, "Enter a text strength from 20 to 100.")
+    .optional(),
   heroTintOpacity: z
     .number("Enter a strength from 0 to 100.")
     .int("Enter a strength from 0 to 100.")
@@ -197,6 +205,10 @@ function parseBranding(form: FormData): Parsed<Theme> {
       headingFont: blank(read(form, "headingFont")),
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
+      heroTextOpacity:
+        read(form, "heroTextOpacity") === ""
+          ? undefined
+          : Number(read(form, "heroTextOpacity")),
       heroTintOpacity:
         read(form, "heroTintOpacity") === ""
           ? undefined
@@ -230,6 +242,8 @@ const homeSchema = z.object({
 });
 export type HomeValues = z.infer<typeof homeSchema> & {
   homeSections: HomeSections;
+  // undefined: use the automatic highlights
+  highlights?: Highlight[];
 };
 
 function parseHome(form: FormData): Parsed<HomeValues> {
@@ -257,7 +271,23 @@ function parseHome(form: FormData): Parsed<HomeValues> {
   if (!sections.success || !complete) {
     return { ok: false, error: "The section list is not valid." };
   }
-  return { ok: true, data: { ...base.data, homeSections: sections.data } };
+  let highlights: Highlight[] | undefined;
+  const ownHighlights = read(form, "highlights");
+  if (ownHighlights) {
+    let list: unknown;
+    try {
+      list = JSON.parse(ownHighlights);
+    } catch {
+      return { ok: false, error: "The highlights are not valid." };
+    }
+    const parsed = highlightsSchema.safeParse(list);
+    if (!parsed.success) return failure(parsed.error);
+    highlights = parsed.data;
+  }
+  return {
+    ok: true,
+    data: { ...base.data, homeSections: sections.data, highlights },
+  };
 }
 
 const percent = (max: number, label: string) =>

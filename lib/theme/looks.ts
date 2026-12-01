@@ -25,6 +25,8 @@ export type LookFields = Pick<
   headingFont: NonNullable<Theme["headingFont"]>;
   // null: the built-in shade over the top photo
   heroTintOpacity: number | null;
+  // null: fully solid headline text
+  heroTextOpacity: number | null;
 };
 
 export type Look = LookFields & {
@@ -52,6 +54,7 @@ const BASE: LookFields = {
   footerStyle: "columns",
   cardRatio: "4:3",
   heroTintOpacity: null,
+  heroTextOpacity: null,
 };
 
 const look = (
@@ -82,6 +85,7 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     footerStyle: theme.footerStyle,
     cardRatio: theme.cardRatio,
     heroTintOpacity: theme.heroTintOpacity ?? null,
+    heroTextOpacity: theme.heroTextOpacity ?? null,
   };
 }
 

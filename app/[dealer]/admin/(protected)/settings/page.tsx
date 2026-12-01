@@ -4,11 +4,13 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
 import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
+import { HighlightsEditor } from "@/components/admin/HighlightsEditor";
 import { HeroVideoPicker } from "@/components/admin/HeroVideoPicker";
 import { AreaField, CheckField, TextField } from "@/components/admin/fields";
 import { SectionOrder } from "@/components/admin/SectionOrder";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetSettings } from "@/lib/db/admin-settings";
+import { defaultHighlights } from "@/lib/inventory/highlights";
 import { heroVideo } from "@/lib/storage/library";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { sessionClient } from "@/lib/supabase/session";
@@ -265,6 +267,13 @@ export default async function AdminSettingsPage({
               name="aboutBlurb"
               label="About text"
               defaultValue={row.about_blurb}
+            />
+            <HighlightsEditor
+              saved={theme.highlights ?? null}
+              defaults={defaultHighlights({
+                features,
+                priceDisclaimer: row.price_disclaimer,
+              })}
             />
             <SectionOrder sections={homeSections} />
           </ActionForm>

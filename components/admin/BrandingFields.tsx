@@ -142,6 +142,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     ...theme,
     ...look,
     heroTintOpacity: look.heroTintOpacity ?? undefined,
+    heroTextOpacity: look.heroTextOpacity ?? undefined,
     brand: valid.primary,
     brandForeground: foreground,
     secondary: valid.secondary,
@@ -505,6 +506,50 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   <p className="text-xs text-muted-foreground">
                     Lower shows more of the photo or video. Keep it high enough
                     to read the headline.
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="heroTextOpacity">
+                Headline text over the top photo
+                {look.heroTextOpacity !== null && ` (${look.heroTextOpacity}%)`}
+              </Label>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={look.heroTextOpacity === null}
+                  onChange={(event) =>
+                    setLook({
+                      ...look,
+                      heroTextOpacity: event.target.checked ? null : 80,
+                    })
+                  }
+                />
+                Fully solid text
+              </label>
+              {look.heroTextOpacity !== null && (
+                <>
+                  <input
+                    id="heroTextOpacity"
+                    name="heroTextOpacity"
+                    type="range"
+                    min={20}
+                    max={100}
+                    step={5}
+                    value={look.heroTextOpacity}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroTextOpacity: Number(event.target.value),
+                      })
+                    }
+                    className="h-11 w-full"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Lower makes the headline more see-through. Very low is hard
+                    to read. The search box stays solid.
                   </p>
                 </>
               )}

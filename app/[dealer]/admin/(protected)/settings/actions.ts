@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { requireDealerMember } from "@/lib/auth/guards";
 import {
+  adminGetSettings,
   adminSetAssetPath,
   adminUpdateDealer,
   adminUpdateLeadEmails,
@@ -11,8 +12,9 @@ import {
 } from "@/lib/db/admin-settings";
 import { isDealerAssetPath } from "@/lib/storage/paths";
 import { removeFiles } from "@/lib/storage/server";
-import { sessionClient } from "@/lib/supabase/session";
+import { sessionClient, type SessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
+import { themeSchema } from "@/lib/validation/dealer-settings";
 import { FORM_PARSERS } from "@/lib/validation/forms";
 
 export type SettingsKind =
@@ -24,6 +26,14 @@ const ASSET_COLUMNS: Record<"logo" | "favicon" | "hero", AssetColumn> = {
   favicon: "favicon_path",
   hero: "hero_image_path",
 };
+
+// the dealer's stored theme, with defaults for anything missing
+async function currentTheme(supabase: SessionClient, dealerId: string) {
+  const settings = await adminGetSettings(supabase, dealerId);
+  return (
+    themeSchema.safeParse(settings?.dealer.theme).data ?? themeSchema.parse({})
+  );
+}
 
 // saves one settings tab and refreshes the public site
 export async function saveSettingsAction(
@@ -60,8 +70,10 @@ export async function saveSettingsAction(
   } else if (kind === "branding") {
     const parsed = FORM_PARSERS.branding(formData);
     if (!parsed.ok) return parsed;
+    // the highlights are saved from the Home page tab; keep them
+    const current = await currentTheme(supabase, dealer.id);
     saved = await adminUpdateDealer(supabase, dealer.id, {
-      theme: parsed.data,
+      theme: { ...parsed.data, highlights: current.highlights },
     });
   } else if (kind === "home") {
     const parsed = FORM_PARSERS.home(formData);
@@ -73,6 +85,10 @@ export async function saveSettingsAction(
       hero_video_url: value.heroVideoUrl ?? null,
       about_blurb: value.aboutBlurb ?? null,
       home_sections: value.homeSections,
+      theme: {
+        ...(await currentTheme(supabase, dealer.id)),
+        highlights: value.highlights,
+      },
     });
   } else if (kind === "features") {
     const parsed = FORM_PARSERS.features(formData);

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Headline text strength and editable highlights
+
+- At Talal's request: `heroTextOpacity` (20 to 100), a slider for how see-through the headline text over the top photo or video is. The search box stays solid.
+- At Talal's request the dealer can write their own highlights row on the Home page tab: one to four items, each with an icon and a link from fixed lists, a title and a short text. Until they do, the list still follows their features.
+- The highlights are stored in `theme.highlights`, not in a new column, to avoid a migration while there is one cloud database. Because two tabs now write `theme`, the Branding save keeps the stored highlights and the Home page save keeps the rest of the theme.
+- Links come from a fixed list, never a typed address, and a link to a page that is switched off renders as plain text.
+- The row now spreads its items evenly for two, three or four.
+
 ## 2026-11-30: 35 themes, colour strength, and a menu bug
 
 - Bug: with the see-through menu, pages other than the home page slid under the menu after a click from the home page. Next keeps the page you left in the document with an inline `display: none`, and the CSS `:has()` rule still saw its hero photo. The rule now ignores a hidden page. A browser test covers it.
