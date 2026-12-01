@@ -179,6 +179,8 @@ const brandingSchema = z.object({
     .optional(),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio),
   heroPosition: z.enum(LAYOUT_OPTIONS.heroPosition),
+  heroTextPosition: z.enum(LAYOUT_OPTIONS.heroTextPosition),
+  heroSearchPosition: z.enum(LAYOUT_OPTIONS.heroSearchPosition),
   heroSearchOpacity: z
     .number("Enter a search box strength from 0 to 100.")
     .int("Enter a search box strength from 0 to 100.")

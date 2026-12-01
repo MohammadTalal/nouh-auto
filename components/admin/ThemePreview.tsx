@@ -1,5 +1,11 @@
 import type { CSSProperties } from "react";
-import { siteClasses } from "@/lib/theme/layout";
+import {
+  HERO_ALIGN,
+  HERO_SPOT_PREVIEW,
+  heroPlacement,
+  siteClasses,
+  type HeroSpot,
+} from "@/lib/theme/layout";
 import {
   paletteVars,
   RADIUS_REM,
@@ -206,14 +212,8 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
     </div>
   );
 
-  const headline = (
-    <div
-      className={cn(
-        "flex flex-1 flex-col gap-2 px-4",
-        small ? "py-4" : hero === "full" ? "py-14" : "py-7",
-        centred && "items-center text-center",
-      )}
-    >
+  const words = (
+    <>
       <h2
         style={textStyle}
         className={cn(
@@ -226,29 +226,77 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       <p style={textStyle} className="opacity-90">
         Quality used cars at fair prices.
       </p>
-      {
-        <span
-          style={
-            theme.heroSearchOpacity === undefined
-              ? undefined
-              : {
-                  backgroundColor: `color-mix(in oklab, var(--background) ${theme.heroSearchOpacity}%, transparent)`,
-                }
-          }
-          className={cn(
-            "mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground [&>span:not(.btn-primary)]:bg-background",
-            hero === "search" && "self-stretch",
-          )}
-        >
-          <span className="flex-1 rounded border px-2 py-1 whitespace-nowrap">
-            Any make
-          </span>
-          <span className="flex-1 rounded border px-2 py-1">Any price</span>
-          <span className="btn-primary rounded bg-brand px-3 py-1 font-semibold text-brand-foreground">
-            Search
-          </span>
-        </span>
+    </>
+  );
+  const searchBox = (
+    <span
+      style={
+        theme.heroSearchOpacity === undefined
+          ? undefined
+          : {
+              backgroundColor: `color-mix(in oklab, var(--background) ${theme.heroSearchOpacity}%, transparent)`,
+            }
       }
+      className={cn(
+        "mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground [&>span:not(.btn-primary)]:bg-background",
+        hero === "search" && "self-stretch",
+      )}
+    >
+      <span className="flex-1 rounded border px-2 py-1 whitespace-nowrap">
+        Any make
+      </span>
+      <span className="flex-1 rounded border px-2 py-1 whitespace-nowrap">
+        Any price
+      </span>
+      <span className="btn-primary rounded bg-brand px-3 py-1 font-semibold text-brand-foreground">
+        Search
+      </span>
+    </span>
+  );
+  const headline = (
+    <div
+      className={cn(
+        "flex flex-1 flex-col gap-2 px-4",
+        small ? "py-4" : hero === "full" ? "py-14" : "py-7",
+        centred && "items-center text-center",
+      )}
+    >
+      {words}
+      {searchBox}
+    </div>
+  );
+
+  // the headline and search box where the dealer placed them by hand
+  const spots = heroPlacement(theme);
+  const overText = spots.text !== "below";
+  const overSearch = spots.search !== "below";
+  const at = (spot: HeroSpot, children: React.ReactNode) => (
+    <div
+      className={cn(
+        "absolute flex max-w-[90%] flex-col gap-2",
+        HERO_SPOT_PREVIEW[spot],
+        HERO_ALIGN[spot],
+      )}
+    >
+      {children}
+    </div>
+  );
+  const placedArea = (
+    <div className={cn("relative w-full", small ? "h-40" : "h-60")}>
+      {overText && overSearch && spots.together ? (
+        at(
+          spots.text as HeroSpot,
+          <>
+            {words}
+            {searchBox}
+          </>,
+        )
+      ) : (
+        <>
+          {overText && at(spots.text as HeroSpot, words)}
+          {overSearch && at(spots.search as HeroSpot, searchBox)}
+        </>
+      )}
     </div>
   );
 
@@ -308,7 +356,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
           />
         )}
         {theme.headerStyle === "overlay" && menu}
-        {headline}
+        {spots.placed ? placedArea : headline}
         {hero === "halves" && heroUrl ? (
           <img
             src={heroUrl}
@@ -322,6 +370,13 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
           hero === "halves" && <Photo className="w-1/2" />
         )}
       </div>
+
+      {spots.placed && (!overText || !overSearch) && (
+        <div className="flex flex-col gap-2 bg-background px-4 py-3 text-foreground">
+          {!overText && words}
+          {!overSearch && searchBox}
+        </div>
+      )}
 
       <div className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}>
         <h2 data-heading className="text-lg font-semibold">

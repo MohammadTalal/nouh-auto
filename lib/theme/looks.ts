@@ -24,6 +24,8 @@ export type LookFields = Pick<
   | "topBarAlign"
   | "cardRatio"
   | "heroPosition"
+  | "heroTextPosition"
+  | "heroSearchPosition"
 > & {
   headingFont: NonNullable<Theme["headingFont"]>;
   // null: the built-in shade over the top photo
@@ -64,6 +66,8 @@ const BASE: LookFields = {
   heroTextOpacity: null,
   heroSearchOpacity: null,
   heroPosition: "center",
+  heroTextPosition: "auto",
+  heroSearchPosition: "auto",
 };
 
 const look = (
@@ -99,6 +103,8 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     heroTextOpacity: theme.heroTextOpacity ?? null,
     heroSearchOpacity: theme.heroSearchOpacity ?? null,
     heroPosition: theme.heroPosition,
+    heroTextPosition: theme.heroTextPosition,
+    heroSearchPosition: theme.heroSearchPosition,
   };
 }
 

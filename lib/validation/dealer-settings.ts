@@ -41,6 +41,34 @@ export const LAYOUT_OPTIONS = {
   topBarContent: ["both", "address", "phone", "none"],
   topBarAlign: ["spread", "left", "center", "right"],
   cardRatio: ["4:3", "16:9", "1:1"],
+  // where the headline and the search box sit: a spot over the hero photo, or
+  // under it; "auto" follows the top section layout (and the search follows the text)
+  heroTextPosition: [
+    "auto",
+    "top-left",
+    "top",
+    "top-right",
+    "left",
+    "center",
+    "right",
+    "bottom-left",
+    "bottom",
+    "bottom-right",
+    "below",
+  ],
+  heroSearchPosition: [
+    "auto",
+    "top-left",
+    "top",
+    "top-right",
+    "left",
+    "center",
+    "right",
+    "bottom-left",
+    "bottom",
+    "bottom-right",
+    "below",
+  ],
   // which part of the hero photo or video stays in view when it is cropped
   heroPosition: [
     "center",
@@ -164,6 +192,14 @@ export const themeSchema = z.object({
     .default("columns")
     .catch("columns"),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio).default("4:3").catch("4:3"),
+  heroTextPosition: z
+    .enum(LAYOUT_OPTIONS.heroTextPosition)
+    .default("auto")
+    .catch("auto"),
+  heroSearchPosition: z
+    .enum(LAYOUT_OPTIONS.heroSearchPosition)
+    .default("auto")
+    .catch("auto"),
   heroPosition: z
     .enum(LAYOUT_OPTIONS.heroPosition)
     .default("center")

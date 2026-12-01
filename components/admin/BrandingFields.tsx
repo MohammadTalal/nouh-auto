@@ -603,6 +603,48 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               )}
             </div>
             <Choice
+              name="heroTextPosition"
+              label="Where the headline sits"
+              value={look.heroTextPosition}
+              onChange={(heroTextPosition) =>
+                setLook({ ...look, heroTextPosition })
+              }
+              options={[
+                ["auto", "Automatic (follows the top section)"],
+                ["top-left", "On the picture: top left"],
+                ["top", "On the picture: top"],
+                ["top-right", "On the picture: top right"],
+                ["left", "On the picture: left"],
+                ["center", "On the picture: centre"],
+                ["right", "On the picture: right"],
+                ["bottom-left", "On the picture: bottom left"],
+                ["bottom", "On the picture: bottom"],
+                ["bottom-right", "On the picture: bottom right"],
+                ["below", "Under the picture"],
+              ]}
+            />
+            <Choice
+              name="heroSearchPosition"
+              label="Where the search box sits"
+              value={look.heroSearchPosition}
+              onChange={(heroSearchPosition) =>
+                setLook({ ...look, heroSearchPosition })
+              }
+              options={[
+                ["auto", "Automatic (with the headline)"],
+                ["top-left", "On the picture: top left"],
+                ["top", "On the picture: top"],
+                ["top-right", "On the picture: top right"],
+                ["left", "On the picture: left"],
+                ["center", "On the picture: centre"],
+                ["right", "On the picture: right"],
+                ["bottom-left", "On the picture: bottom left"],
+                ["bottom", "On the picture: bottom"],
+                ["bottom-right", "On the picture: bottom right"],
+                ["below", "Under the picture"],
+              ]}
+            />
+            <Choice
               name="heroPosition"
               label="Part of the top photo to keep in view"
               value={look.heroPosition}

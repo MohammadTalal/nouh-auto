@@ -32,7 +32,14 @@ import { defaultHighlights, highlightHref } from "@/lib/inventory/highlights";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
 import { DEFAULT_SLIDE_SECONDS, resolveSlides } from "@/lib/storage/slides";
-import { carGridClass } from "@/lib/theme/layout";
+import {
+  carGridClass,
+  HERO_ALIGN,
+  HERO_SPOT,
+  heroPlacement,
+  isTopSpot,
+  type HeroSpot,
+} from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import type { Highlight } from "@/lib/validation/dealer-settings";
@@ -103,7 +110,13 @@ export function HeroSection({
   };
   // the dealer's own strength for the search box; a faint box gets white labels
   const box = dealer.theme.heroSearchOpacity;
-  const faintBox = hasMedia && box !== undefined && box < 50;
+  // where the dealer put the headline and the search box, if they chose
+  const spots = heroPlacement(dealer.theme);
+  const faintBox =
+    hasMedia &&
+    box !== undefined &&
+    box < 50 &&
+    !(spots.placed && spots.search === "below");
   const searchLabel = cn(
     "flex flex-col gap-1 text-sm font-medium",
     faintBox &&
@@ -141,18 +154,128 @@ export function HeroSection({
       />
     ) : null;
 
-  return (
-    <section
-      data-hero
-      data-hero-media={hasMedia ? "" : undefined}
-      className={cn(
-        "relative isolate overflow-hidden",
-        hasMedia
-          ? "bg-black text-white"
-          : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
-        side && "grid lg:grid-cols-2",
+  const words = (
+    <>
+      {place && (
+        <p
+          style={textStyle}
+          className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase"
+        >
+          <span
+            aria-hidden
+            className="h-0.5 w-10 bg-current dark:bg-site-accent"
+          />
+          Used cars in {place}
+        </p>
       )}
-    >
+      <h1
+        style={textStyle}
+        className={cn(
+          "leading-[1.05] font-bold",
+          small
+            ? "max-w-3xl text-4xl sm:text-5xl"
+            : layout === "full"
+              ? "max-w-5xl text-5xl sm:text-8xl"
+              : side
+                ? "max-w-3xl text-4xl sm:text-6xl"
+                : "max-w-3xl text-5xl sm:text-7xl",
+        )}
+      >
+        {dealer.heroHeadline ?? dealer.name}
+      </h1>
+      {dealer.heroSubheadline && (
+        <p
+          style={textStyle}
+          className="max-w-2xl text-lg opacity-90 sm:text-xl"
+        >
+          {dealer.heroSubheadline}
+        </p>
+      )}
+    </>
+  );
+
+  const search =
+    facets && total > 0 ? (
+      <form
+        action="/inventory"
+        method="get"
+        role="search"
+        aria-label="Find a car"
+        style={
+          box === undefined
+            ? undefined
+            : {
+                backgroundColor: `color-mix(in oklab, var(--hero-box) ${box}%, transparent)`,
+              }
+        }
+        className={cn(
+          "mt-2 grid w-full gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl [--hero-box:var(--background)] dark:bg-card dark:ring-1 dark:ring-white/10 dark:[--hero-box:var(--card)]",
+          box !== undefined && box < 100 && "shadow-none backdrop-blur-sm",
+          layout === "search"
+            ? "sm:grid-cols-2 lg:grid-cols-4"
+            : "max-w-3xl sm:grid-cols-3",
+        )}
+      >
+        <label className={searchLabel}>
+          Make
+          <select name="make" defaultValue="" className={selectClass}>
+            <option value="">Any make</option>
+            {facets.makes.map((make) => (
+              <option key={make.value} value={make.value}>
+                {make.value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={searchLabel}>
+          Body type
+          <select name="body" defaultValue="" className={selectClass}>
+            <option value="">Any body type</option>
+            {facets.bodies.map((body) => (
+              <option key={body.value} value={body.value}>
+                {labelFor(body.value)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={searchLabel}>
+          Max price
+          <select name="priceMax" defaultValue="" className={selectClass}>
+            <option value="">Any price</option>
+            {PRICE_STEPS.map((price) => (
+              <option key={price} value={price}>
+                Up to {formatPrice(price * 100)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="submit"
+          className={cn(
+            brandButton,
+            layout === "search" ? "self-end" : "sm:col-span-3",
+          )}
+        >
+          <Search aria-hidden className="size-5" />
+          Search {total} {total === 1 ? "car" : "cars"}
+        </button>
+      </form>
+    ) : (
+      <div className="flex flex-wrap gap-3">
+        <Link prefetch={false} href="/inventory" className={plainButton}>
+          Browse inventory
+        </Link>
+        <Link prefetch={false} href="/contact" className={plainButton}>
+          Contact us
+        </Link>
+      </div>
+    );
+
+  const colours = hasMedia
+    ? "bg-black text-white"
+    : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground";
+  const backdrop = (
+    <>
       {hasMedia && media("absolute inset-0 -z-10 size-full object-cover")}
       {hasMedia ? (
         <div
@@ -165,7 +288,7 @@ export function HeroSection({
               ? "bg-[color-mix(in_oklab,var(--brand)_55%,black)] opacity-85"
               : tint !== undefined
                 ? "bg-black"
-                : centered
+                : centered || spots.placed
                   ? "bg-black/60"
                   : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
           )}
@@ -177,6 +300,95 @@ export function HeroSection({
           className="absolute inset-0 -z-10 hidden bg-[radial-gradient(55%_70%_at_85%_15%,color-mix(in_oklab,var(--brand)_55%,transparent),transparent)] dark:block"
         />
       )}
+    </>
+  );
+
+  // The dealer placed the headline or the search box by hand: each sits at its
+  // own spot over the picture (stacked on a phone), or in a strip under it.
+  if (spots.placed) {
+    const overText = spots.text !== "below";
+    const overSearch = spots.search !== "below";
+    const at = (spot: HeroSpot, wide: boolean, children: React.ReactNode) => (
+      <div
+        className={cn(
+          "flex flex-col gap-6 md:absolute",
+          wide
+            ? "md:w-[min(46rem,calc(100%-2rem))]"
+            : "md:max-w-[min(48rem,calc(100%-2rem))]",
+          HERO_SPOT[spot],
+          HERO_ALIGN[spot],
+          // leave room for a see-through menu over the picture
+          hasMedia && isTopSpot(spot) && "md:[.header-overlay_&]:top-28",
+        )}
+      >
+        {children}
+      </div>
+    );
+
+    return (
+      <section data-hero data-hero-media={hasMedia ? "" : undefined}>
+        <div
+          className={cn(
+            "relative isolate overflow-hidden",
+            colours,
+            small
+              ? "md:h-[24rem]"
+              : layout === "full"
+                ? "md:h-[85svh]"
+                : "md:h-[34rem]",
+            !overText && !overSearch && "min-h-56",
+          )}
+        >
+          {backdrop}
+          <div
+            data-hero-inner
+            className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 md:block md:h-full md:py-0"
+          >
+            {overText && overSearch && spots.together ? (
+              at(
+                spots.text as HeroSpot,
+                true,
+                <>
+                  {words}
+                  {search}
+                </>,
+              )
+            ) : (
+              <>
+                {overText && at(spots.text as HeroSpot, false, words)}
+                {overSearch && at(spots.search as HeroSpot, true, search)}
+              </>
+            )}
+          </div>
+        </div>
+        {(!overText || !overSearch) && (
+          <div className="bg-background text-foreground">
+            <div
+              className={cn(
+                "mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8",
+                centered && "items-center text-center",
+              )}
+            >
+              {!overText && words}
+              {!overSearch && search}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      data-hero
+      data-hero-media={hasMedia ? "" : undefined}
+      className={cn(
+        "relative isolate overflow-hidden",
+        colours,
+        side && "grid lg:grid-cols-2",
+      )}
+    >
+      {backdrop}
 
       <div
         data-hero-inner
@@ -193,119 +405,8 @@ export function HeroSection({
             centered && "items-center text-center",
           )}
         >
-          {place && (
-            <p
-              style={textStyle}
-              className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase"
-            >
-              <span
-                aria-hidden
-                className="h-0.5 w-10 bg-current dark:bg-site-accent"
-              />
-              Used cars in {place}
-            </p>
-          )}
-          <h1
-            style={textStyle}
-            className={cn(
-              "leading-[1.05] font-bold",
-              small
-                ? "max-w-3xl text-4xl sm:text-5xl"
-                : layout === "full"
-                  ? "max-w-5xl text-5xl sm:text-8xl"
-                  : side
-                    ? "max-w-3xl text-4xl sm:text-6xl"
-                    : "max-w-3xl text-5xl sm:text-7xl",
-            )}
-          >
-            {dealer.heroHeadline ?? dealer.name}
-          </h1>
-          {dealer.heroSubheadline && (
-            <p
-              style={textStyle}
-              className="max-w-2xl text-lg opacity-90 sm:text-xl"
-            >
-              {dealer.heroSubheadline}
-            </p>
-          )}
-
-          {facets && total > 0 ? (
-            <form
-              action="/inventory"
-              method="get"
-              role="search"
-              aria-label="Find a car"
-              style={
-                box === undefined
-                  ? undefined
-                  : {
-                      backgroundColor: `color-mix(in oklab, var(--hero-box) ${box}%, transparent)`,
-                    }
-              }
-              className={cn(
-                "mt-2 grid w-full gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl [--hero-box:var(--background)] dark:bg-card dark:ring-1 dark:ring-white/10 dark:[--hero-box:var(--card)]",
-                box !== undefined &&
-                  box < 100 &&
-                  "shadow-none backdrop-blur-sm",
-                layout === "search"
-                  ? "sm:grid-cols-2 lg:grid-cols-4"
-                  : "max-w-3xl sm:grid-cols-3",
-              )}
-            >
-              <label className={searchLabel}>
-                Make
-                <select name="make" defaultValue="" className={selectClass}>
-                  <option value="">Any make</option>
-                  {facets.makes.map((make) => (
-                    <option key={make.value} value={make.value}>
-                      {make.value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={searchLabel}>
-                Body type
-                <select name="body" defaultValue="" className={selectClass}>
-                  <option value="">Any body type</option>
-                  {facets.bodies.map((body) => (
-                    <option key={body.value} value={body.value}>
-                      {labelFor(body.value)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={searchLabel}>
-                Max price
-                <select name="priceMax" defaultValue="" className={selectClass}>
-                  <option value="">Any price</option>
-                  {PRICE_STEPS.map((price) => (
-                    <option key={price} value={price}>
-                      Up to {formatPrice(price * 100)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="submit"
-                className={cn(
-                  brandButton,
-                  layout === "search" ? "self-end" : "sm:col-span-3",
-                )}
-              >
-                <Search aria-hidden className="size-5" />
-                Search {total} {total === 1 ? "car" : "cars"}
-              </button>
-            </form>
-          ) : (
-            <div className="flex flex-wrap gap-3">
-              <Link prefetch={false} href="/inventory" className={plainButton}>
-                Browse inventory
-              </Link>
-              <Link prefetch={false} href="/contact" className={plainButton}>
-                Contact us
-              </Link>
-            </div>
-          )}
+          {words}
+          {search}
         </div>
       </div>
 

@@ -548,6 +548,63 @@ test("staff build a slideshow from ready-made and own photos, and it plays", asy
   await expect(page.locator("[data-hero] img")).toHaveCount(0);
 });
 
+test("the headline and the search box go where the dealer puts them", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await page
+    .getByRole("button", { name: "Use the photo: Open highway" })
+    .click();
+  await expect(page.getByAltText("Current hero image")).toBeVisible();
+
+  // headline on the picture, search under it
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Where the headline sits").selectOption("center");
+  await page.getByLabel("Where the search box sits").selectOption("below");
+  await save(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const boxes = async () => {
+    const picture = await page.locator("[data-hero] img").boundingBox();
+    const headline = await page
+      .getByRole("heading", { level: 1 })
+      .boundingBox();
+    const search = await page
+      .getByRole("search", { name: "Find a car" })
+      .boundingBox();
+    return { picture: picture!, headline: headline!, search: search! };
+  };
+  let at = await boxes();
+  const bottom = (box: { y: number; height: number }) => box.y + box.height;
+  expect(at.headline.y).toBeGreaterThan(at.picture.y);
+  expect(bottom(at.headline)).toBeLessThan(bottom(at.picture));
+  expect(at.search.y).toBeGreaterThanOrEqual(bottom(at.picture));
+
+  // and the other way round: search on the picture at the top right, headline under it
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Where the headline sits").selectOption("below");
+  await page.getByLabel("Where the search box sits").selectOption("top-right");
+  await save(page);
+  await page.goto("/");
+  at = await boxes();
+  expect(at.headline.y).toBeGreaterThanOrEqual(bottom(at.picture));
+  expect(bottom(at.search)).toBeLessThan(bottom(at.picture));
+  expect(at.search.x).toBeGreaterThan(at.picture.width / 3);
+  // the search still works from there
+  await page.getByRole("button", { name: /^Search [0-9]+ cars?$/ }).click();
+  await expect(page).toHaveURL(new RegExp("/inventory"));
+
+  // back to automatic and no hero image
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Where the headline sits").selectOption("auto");
+  await page.getByLabel("Where the search box sits").selectOption("auto");
+  await save(page);
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByAltText("Current hero image")).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

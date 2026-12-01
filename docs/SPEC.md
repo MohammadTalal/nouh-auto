@@ -922,6 +922,10 @@ type Theme = {
   heroTintOpacity?: number; // 0 to 100: how solid the shade over the hero media is
   heroTextOpacity?: number; // 20 to 100: how solid the headline text over the hero is
   heroSearchOpacity?: number; // 0 to 100: how solid the box behind the hero search is
+  // where the headline and the search box sit: "auto", one of nine spots over the
+  // hero media ("top-left" ... "bottom-right"), or "below" it
+  heroTextPosition?: string;
+  heroSearchPosition?: string;
   heroPosition?: string; // "center", "top", "bottom-left" and so on: the part of the hero media kept in view
   // the home page slideshow: up to 6 saved entries in order, each a library photo
   // or video or one of the dealer's own uploads (never a link); unset: no slideshow

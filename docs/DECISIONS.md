@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The headline and the search box can be placed by hand
+
+- At Talal's request there are two new settings, one for the headline and one for the search box: any of nine spots over the top photo or video, or under it. So the text can sit on the picture with the search under it, or the other way round.
+- "Automatic" (the default for both) keeps the look of the chosen top section layout, so no existing site changes.
+- On a phone the two blocks stack inside the picture, in order; nine separate spots do not fit a small screen. "Under the picture" applies on every screen.
+- The two-halves layout ignores these settings: its text already has its own half.
+
 ## 2026-12-01: A slideshow at the top of the home page
 
 - At Talal's request the dealer can choose up to 6 photos and videos for the top of the home page, in order, shown one after another with a soft fade. Each photo stays 4, 6, 8 or 10 seconds; a video plays to its end. While the slideshow is on it replaces the single hero image and moving background.
