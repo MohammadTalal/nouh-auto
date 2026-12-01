@@ -24,6 +24,11 @@ const COLUMNS: Record<Theme["columns"], string> = {
   "3": "grid-cols-3",
   "4": "grid-cols-4",
 };
+const RATIOS: Record<Theme["cardRatio"], string> = {
+  "4:3": "aspect-[4/3]",
+  "16:9": "aspect-video",
+  "1:1": "aspect-square",
+};
 const SPACING: Record<Theme["spacing"], string> = {
   compact: "py-3",
   normal: "py-5",
@@ -88,7 +93,9 @@ function SampleCard({ theme }: { theme: Theme }) {
     >
       <span className={cn("relative", layout === "list" && "w-2/5")}>
         <Photo
-          className={layout === "list" ? "h-full min-h-16" : "aspect-[4/3]"}
+          className={
+            layout === "list" ? "h-full min-h-16" : RATIOS[theme.cardRatio]
+          }
         />
         {layout === "overlay" && (
           <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-5 text-white">
@@ -123,10 +130,12 @@ type Props = {
   theme: Theme;
   foreground: string;
   logoUrl: string | null;
+  // the dealer's top photo, or the first frame of their video
+  heroUrl: string | null;
 };
 
 // a small copy of the public site, drawn with the colours and look being edited
-export function ThemePreview({ theme, foreground, logoUrl }: Props) {
+export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
   const { vars, dark } = paletteVars(theme);
   const style = {
     ...vars,
@@ -137,8 +146,10 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
   const hero = theme.heroLayout;
   const centred = hero === "centered" || hero === "full";
   const small = hero === "compact" || hero === "search";
-  // the full-screen top and the see-through menu are shown over a dark photo
-  const photoTop = hero === "full" || theme.headerStyle === "overlay";
+  // like the site: a top photo sits behind the headline, except in two halves
+  const stacked = hero === "full" || theme.headerStyle === "overlay";
+  const photoTop = stacked || (heroUrl !== null && hero !== "halves");
+  const tint = theme.heroTintOpacity;
   const cards = theme.cardLayout === "list" ? 2 : Number(theme.columns);
 
   const menu = (
@@ -223,20 +234,50 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
       {theme.headerStyle !== "overlay" && menu}
       <div
         className={cn(
-          "flex",
+          "relative isolate flex",
+          stacked && "flex-col",
           photoTop
-            ? theme.heroTint === "brand"
-              ? "flex-col bg-[color-mix(in_oklab,var(--brand)_55%,black)] text-white"
-              : "flex-col bg-neutral-800 text-white"
+            ? "bg-neutral-700 text-white"
             : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
         )}
       >
+        {photoTop && heroUrl && (
+          <img
+            src={heroUrl}
+            alt=""
+            width={480}
+            height={270}
+            className="absolute inset-0 -z-20 size-full object-cover"
+          />
+        )}
+        {photoTop && (
+          <span
+            aria-hidden
+            style={tint === undefined ? undefined : { opacity: tint / 100 }}
+            className={cn(
+              "absolute inset-0 -z-10",
+              theme.heroTint === "brand"
+                ? "bg-[color-mix(in_oklab,var(--brand)_55%,black)] opacity-85"
+                : "bg-black opacity-60",
+            )}
+          />
+        )}
         {theme.headerStyle === "overlay" && menu}
         {headline}
-        {(hero === "halves" || hero === "split") && (
-          <Photo
-            className={hero === "halves" ? "w-1/2" : "m-4 w-2/5 rounded-lg"}
+        {hero === "halves" && heroUrl ? (
+          <img
+            src={heroUrl}
+            alt=""
+            width={480}
+            height={270}
+            className="w-1/2 object-cover"
           />
+        ) : (
+          (hero === "halves" || hero === "split") && (
+            <Photo
+              className={hero === "halves" ? "w-1/2" : "m-4 w-2/5 rounded-lg"}
+            />
+          )
         )}
       </div>
 

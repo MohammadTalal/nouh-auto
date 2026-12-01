@@ -114,6 +114,8 @@ export function HeroSection({
   const place = cityLine(dealer);
   const total = facets?.total ?? 0;
   const layout = dealer.theme.heroLayout;
+  // the dealer's own strength for the shade over the photo, when set
+  const tint = dealer.theme.heroTintOpacity;
   const centered = layout === "centered" || layout === "full";
   const small = layout === "compact" || layout === "search";
   const cover = showcase?.cover ?? null;
@@ -163,14 +165,17 @@ export function HeroSection({
       {hasMedia ? (
         <div
           aria-hidden
+          style={tint === undefined ? undefined : { opacity: tint / 100 }}
           className={cn(
             "absolute inset-0 -z-10",
             // a wash of the dealer's colour, darkened so white text stays readable
             dealer.theme.heroTint === "brand"
               ? "bg-[color-mix(in_oklab,var(--brand)_55%,black)] opacity-85"
-              : centered
-                ? "bg-black/60"
-                : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
+              : tint !== undefined
+                ? "bg-black"
+                : centered
+                  ? "bg-black/60"
+                  : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
           )}
         />
       ) : (

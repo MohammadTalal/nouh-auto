@@ -12,9 +12,9 @@ const form = (values: Record<string, string>) => {
 };
 
 describe("ready-made themes", () => {
-  it("has twenty-five themes with unique names", () => {
-    expect(LOOKS).toHaveLength(25);
-    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(25);
+  it("has thirty-five themes with unique names", () => {
+    expect(LOOKS).toHaveLength(35);
+    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(35);
   });
 
   it("uses a palette that exists and saves through the branding form", () => {
@@ -25,7 +25,11 @@ describe("ready-made themes", () => {
       const { name, note, palette: paletteName, ...fields } = look;
       const parsed = FORM_PARSERS.branding(
         form({
-          ...fields,
+          ...Object.fromEntries(
+            Object.entries(fields)
+              .filter(([, value]) => value !== null)
+              .map(([key, value]) => [key, String(value)]),
+          ),
           brand: palette!.primary,
           autoForeground: "on",
           secondary: palette!.secondary,

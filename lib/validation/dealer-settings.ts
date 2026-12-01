@@ -36,6 +36,7 @@ export const LAYOUT_OPTIONS = {
   headingStyle: ["bar", "plain", "centered"],
   topBar: ["show", "hide"],
   footerStyle: ["columns", "centered"],
+  cardRatio: ["4:3", "16:9", "1:1"],
 } as const;
 export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
   keyof typeof LAYOUT_OPTIONS
@@ -87,6 +88,9 @@ export const themeSchema = z.object({
     .enum(LAYOUT_OPTIONS.footerStyle)
     .default("columns")
     .catch("columns"),
+  cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio).default("4:3").catch("4:3"),
+  // how solid the shade over the hero photo is, 0 to 100; unset: the built-in shade
+  heroTintOpacity: z.number().int().min(0).max(100).optional().catch(undefined),
 });
 
 export const hoursSchema = z.array(

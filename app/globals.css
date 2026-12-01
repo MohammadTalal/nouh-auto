@@ -85,8 +85,10 @@
   padding-bottom: 4vw;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
 }
-/* a see-through menu over the top photo or video; only where there is one */
-.header-overlay:has([data-hero-media]) > header {
+/* A see-through menu over the top photo or video; only where there is one.
+   After a click to another page, Next keeps the old page in the document with
+   an inline "display: none", so a hidden page's photo must not count. */
+.header-overlay:has(main:not([style*="display"]) > [data-hero-media]) > header {
   position: relative;
   height: 4.5rem;
   margin-bottom: -4.5rem;
@@ -95,11 +97,14 @@
   box-shadow: none;
   color: white;
 }
-.header-overlay:has([data-hero-media]) > header .btn-primary {
+.header-overlay:has(main:not([style*="display"]) > [data-hero-media])
+  > header
+  .btn-primary {
   color: var(--brand-foreground);
   background: var(--brand);
 }
-.header-overlay:has([data-hero-media]) [data-hero-inner] {
+.header-overlay:has(main:not([style*="display"]) > [data-hero-media])
+  [data-hero-inner] {
   padding-top: 7.5rem;
 }
 

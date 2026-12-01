@@ -9,6 +9,7 @@ import { AreaField, CheckField, TextField } from "@/components/admin/fields";
 import { SectionOrder } from "@/components/admin/SectionOrder";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetSettings } from "@/lib/db/admin-settings";
+import { heroVideo } from "@/lib/storage/library";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
@@ -220,6 +221,11 @@ export default async function AdminSettingsPage({
             <BrandingFields
               theme={theme}
               logoUrl={publicFileUrl("dealer-assets", row.logo_path)}
+              heroUrl={
+                publicFileUrl("dealer-assets", row.hero_image_path) ??
+                heroVideo(row.hero_video_url)?.poster ??
+                null
+              }
             />
           </ActionForm>
           <AssetUploader

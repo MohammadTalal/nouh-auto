@@ -62,10 +62,15 @@ const ROLES: Array<{ key: Role; name: string; label: string; hint: string }> = [
   },
 ];
 
-type Props = { theme: Theme; logoUrl: string | null };
+type Props = {
+  theme: Theme;
+  logoUrl: string | null;
+  // the dealer's top photo, or the first frame of their video
+  heroUrl: string | null;
+};
 
 // palettes suggested from the logo, five colours to fine-tune, and a live preview
-export function BrandingFields({ theme, logoUrl }: Props) {
+export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
   const saved = useMemo(() => resolvePalette(theme), [theme]);
   const [colours, setColours] = useState<Palette>(saved);
   const [auto, setAuto] = useState(!theme.brandForeground);
@@ -136,6 +141,7 @@ export function BrandingFields({ theme, logoUrl }: Props) {
   const preview: Theme = {
     ...theme,
     ...look,
+    heroTintOpacity: look.heroTintOpacity ?? undefined,
     brand: valid.primary,
     brandForeground: foreground,
     secondary: valid.secondary,
@@ -455,6 +461,65 @@ export function BrandingFields({ theme, logoUrl }: Props) {
                 ["brand", "Your primary colour"],
               ]}
             />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="heroTintOpacity">
+                Strength of that colour
+                {look.heroTintOpacity !== null && ` (${look.heroTintOpacity}%)`}
+              </Label>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={look.heroTintOpacity === null}
+                  onChange={(event) =>
+                    setLook({
+                      ...look,
+                      heroTintOpacity: event.target.checked
+                        ? null
+                        : look.heroTint === "brand"
+                          ? 85
+                          : 60,
+                    })
+                  }
+                />
+                Automatic strength
+              </label>
+              {look.heroTintOpacity !== null && (
+                <>
+                  <input
+                    id="heroTintOpacity"
+                    name="heroTintOpacity"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={look.heroTintOpacity}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroTintOpacity: Number(event.target.value),
+                      })
+                    }
+                    className="h-11 w-full"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Lower shows more of the photo or video. Keep it high enough
+                    to read the headline.
+                  </p>
+                </>
+              )}
+            </div>
+            <Choice
+              name="cardRatio"
+              label="Car photo shape"
+              value={look.cardRatio}
+              onChange={(cardRatio) => setLook({ ...look, cardRatio })}
+              options={[
+                ["4:3", "Standard (4:3)"],
+                ["16:9", "Wide (16:9)"],
+                ["1:1", "Square"],
+              ]}
+            />
             <Choice
               name="headingStyle"
               label="Section headings"
@@ -496,6 +561,7 @@ export function BrandingFields({ theme, logoUrl }: Props) {
           theme={preview}
           foreground={foreground}
           logoUrl={logoUrl}
+          heroUrl={heroUrl}
         />
         <p className="text-sm text-muted-foreground">
           Nothing changes on your site until you press Save.

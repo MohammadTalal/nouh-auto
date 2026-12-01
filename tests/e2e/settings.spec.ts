@@ -213,6 +213,55 @@ test("a ready-made theme changes the layout of the site", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the see-through menu stays on the home page only, and the colour strength saves", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await page
+    .getByRole("button", { name: "Use the photo: Open highway" })
+    .click();
+  await expect(page.getByAltText("Current hero image")).toBeVisible();
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Neon/ }).click();
+  await page.getByLabel("Automatic strength").uncheck();
+  await page.getByLabel(/^Strength of that colour/).fill("40");
+  await save(page);
+
+  const menuOverlap = () =>
+    page.evaluate(
+      () => getComputedStyle(document.querySelector("header")!).marginBottom,
+    );
+  await page.goto("/");
+  expect(await menuOverlap()).not.toBe("0px");
+  expect(
+    await page
+      .locator("[data-hero-media] > div[aria-hidden]")
+      .first()
+      .evaluate((node) => getComputedStyle(node).opacity),
+  ).toBe("0.4");
+
+  // a click to another page must put the normal menu back
+  await page.locator(`summary[aria-label="Menu"]`).click();
+  await page
+    .getByRole("navigation", { name: "Main, phone" })
+    .getByRole("link", { name: "Inventory" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /cars for sale/i }),
+  ).toBeVisible();
+  expect(await menuOverlap()).toBe("0px");
+
+  // put the seed look back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Modern/ }).click();
+  await page.getByLabel("Primary colour", { exact: true }).fill("#D9480F");
+  await save(page);
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByAltText("Current hero image")).toHaveCount(0);
+});
+
 test("a ready-made video and photo can be chosen for the top of the home page", async ({
   page,
 }) => {

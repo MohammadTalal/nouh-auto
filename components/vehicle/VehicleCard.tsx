@@ -15,6 +15,12 @@ const CARD_STYLES: Record<DealerPublic["theme"]["cardStyle"], string> = {
   flat: "bg-muted",
 };
 
+const RATIOS: Record<DealerPublic["theme"]["cardRatio"], string> = {
+  "4:3": "aspect-[4/3]",
+  "16:9": "aspect-video",
+  "1:1": "aspect-square",
+};
+
 type Props = {
   vehicle: VehicleCardData;
   dealer: DealerPublic;
@@ -89,14 +95,15 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
               loading="lazy"
               className={cn(
                 "w-full object-cover",
-                overlay ? "aspect-[3/2]" : "aspect-[4/3]",
+                RATIOS[dealer.theme.cardRatio],
                 list && "sm:aspect-auto sm:h-full",
               )}
             />
           ) : (
             <span
               className={cn(
-                "flex aspect-[4/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground brightness-95",
+                "flex w-full items-center justify-center bg-muted text-sm text-muted-foreground brightness-95",
+                RATIOS[dealer.theme.cardRatio],
                 list && "sm:aspect-auto sm:h-full",
               )}
             >

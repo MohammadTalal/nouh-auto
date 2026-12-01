@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: 35 themes, colour strength, and a menu bug
+
+- Bug: with the see-through menu, pages other than the home page slid under the menu after a click from the home page. Next keeps the page you left in the document with an inline `display: none`, and the CSS `:has()` rule still saw its hero photo. The rule now ignores a hidden page. A browser test covers it.
+- New: `heroTintOpacity` (0 to 100), a slider for how solid the colour over the top photo or video is. Unset keeps the built-in shade. The Branding preview now shows the dealer's real top photo under it.
+- New: `cardRatio` for the car photo shape, and ten more themes (35 in total).
+
 ## 2026-11-30: 25 themes, and the preview beside the picker
 
 - At Talal's request: ten more themes (Neon, Heritage, Metro, Boutique, Garage, Coastal, Executive, Express, Gallery, Spotlight), 25 in total, and two more suggested palettes (Slate, Colour block).

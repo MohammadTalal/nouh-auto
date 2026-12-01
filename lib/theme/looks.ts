@@ -20,7 +20,12 @@ export type LookFields = Pick<
   | "headingStyle"
   | "topBar"
   | "footerStyle"
-> & { headingFont: NonNullable<Theme["headingFont"]> };
+  | "cardRatio"
+> & {
+  headingFont: NonNullable<Theme["headingFont"]>;
+  // null: the built-in shade over the top photo
+  heroTintOpacity: number | null;
+};
 
 export type Look = LookFields & {
   name: string;
@@ -45,6 +50,8 @@ const BASE: LookFields = {
   headingStyle: "bar",
   topBar: "show",
   footerStyle: "columns",
+  cardRatio: "4:3",
+  heroTintOpacity: null,
 };
 
 const look = (
@@ -73,6 +80,8 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     headingStyle: theme.headingStyle,
     topBar: theme.topBar,
     footerStyle: theme.footerStyle,
+    cardRatio: theme.cardRatio,
+    heroTintOpacity: theme.heroTintOpacity ?? null,
   };
 }
 
@@ -277,5 +286,112 @@ export const LOOKS: Look[] = [
     cardStyle: "shadow",
     buttonShape: "pill",
     headingStyle: "centered",
+  }),
+  look("Sunset", "Warm pages and a light colour wash.", "Cream", {
+    headingFont: "serif",
+    heroLayout: "full",
+    heroTint: "brand",
+    heroTintOpacity: 55,
+    headerStyle: "centered",
+    buttonShape: "pill",
+    cardRatio: "16:9",
+    headingStyle: "centered",
+  }),
+  look("Night drive", "Deep dark with square photos.", "Midnight", {
+    headingFont: "display",
+    radius: "sm",
+    heroLayout: "halves",
+    cardStyle: "flat",
+    cardLayout: "overlay",
+    cardRatio: "1:1",
+    buttonShape: "pill",
+    buttonStyle: "outline",
+    headingStyle: "plain",
+    topBar: "hide",
+  }),
+  look("Studio", "A tidy grid of square photos.", "Clean light", {
+    radius: "none",
+    heroLayout: "compact",
+    cardStyle: "flat",
+    cardLayout: "compact",
+    cardRatio: "1:1",
+    columns: "4",
+    headingStyle: "centered",
+    sectionStyle: "plain",
+  }),
+  look(
+    "Prestige",
+    "Black and white with a clear photo on top.",
+    "Black and brand",
+    {
+      headingFont: "serif",
+      radius: "none",
+      heroLayout: "full",
+      heroTintOpacity: 40,
+      headerStyle: "overlay",
+      cardRatio: "16:9",
+      columns: "2",
+      buttonStyle: "outline",
+      headingStyle: "centered",
+      footerStyle: "centered",
+      sectionStyle: "plain",
+      spacing: "airy",
+    },
+  ),
+  look("Urban", "Slate, busy and compact.", "Slate", {
+    radius: "sm",
+    heroLayout: "search",
+    cardLayout: "compact",
+    cardRatio: "16:9",
+    columns: "4",
+    buttonShape: "pill",
+    headingStyle: "plain",
+    sectionStyle: "slanted",
+    spacing: "compact",
+  }),
+  look("Classic lot", "Serif text and cars in rows.", "Soft tint", {
+    font: "serif",
+    radius: "sm",
+    cardLayout: "list",
+    buttonStyle: "outline",
+  }),
+  look("Vivid", "Full colour, round and playful.", "Colour block", {
+    font: "rounded",
+    radius: "lg",
+    heroLayout: "centered",
+    cardStyle: "shadow",
+    cardRatio: "1:1",
+    buttonShape: "pill",
+    headingStyle: "centered",
+    footerStyle: "centered",
+  }),
+  look("Outline", "Thin lines everywhere, nothing filled.", "Clean light", {
+    radius: "none",
+    heroLayout: "halves",
+    headerStyle: "centered",
+    cardRatio: "16:9",
+    buttonStyle: "outline",
+    headingStyle: "plain",
+    sectionStyle: "plain",
+  }),
+  look("Drive-in", "Dark, round and friendly.", "Dark showroom", {
+    font: "rounded",
+    headingFont: "match",
+    radius: "lg",
+    heroLayout: "full",
+    heroTint: "brand",
+    heroTintOpacity: 70,
+    cardStyle: "shadow",
+    cardRatio: "16:9",
+    buttonShape: "pill",
+    headingStyle: "centered",
+    footerStyle: "centered",
+  }),
+  look("Catalogue", "Warm pages, search first, cars in rows.", "Cream", {
+    radius: "sm",
+    heroLayout: "search",
+    cardStyle: "shadow",
+    cardLayout: "list",
+    spacing: "compact",
   }),
 ];

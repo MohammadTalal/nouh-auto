@@ -162,6 +162,13 @@ const brandingSchema = z.object({
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle),
   topBar: z.enum(LAYOUT_OPTIONS.topBar),
   footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
+  cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio),
+  heroTintOpacity: z
+    .number("Enter a strength from 0 to 100.")
+    .int("Enter a strength from 0 to 100.")
+    .min(0, "Enter a strength from 0 to 100.")
+    .max(100, "Enter a strength from 0 to 100.")
+    .optional(),
 });
 
 function parseBranding(form: FormData): Parsed<Theme> {
@@ -190,6 +197,10 @@ function parseBranding(form: FormData): Parsed<Theme> {
       headingFont: blank(read(form, "headingFont")),
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
+      heroTintOpacity:
+        read(form, "heroTintOpacity") === ""
+          ? undefined
+          : Number(read(form, "heroTintOpacity")),
       // a field the form did not send keeps its default
       ...Object.fromEntries(
         LAYOUT_KEYS.map((key) => [
