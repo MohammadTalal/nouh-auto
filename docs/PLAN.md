@@ -180,7 +180,7 @@ Goal: the first dealer is live on their own domain and can run the site without 
 - [ ] **7.10 Training** Write `docs/dealer-guide.md`: how to add a car, add photos, mark as sold, read leads. **[HUMAN]** walks the staff through it.
 - [ ] **7.11 Tell Google** **[HUMAN]** Only after the real domain is live: submit the sitemap in Search Console and update the Google Business Profile link.
 - [x] **7.12 Keep-alive** A daily GitHub Actions workflow that reads one row through the Supabase REST API and requests the dealer's home page, failing if either does not answer (Â§23.1). **[HUMAN]** adds the two repository secrets.
-- [ ] **7.13 Weekly backup** A weekly GitHub Actions workflow that dumps the database and keeps the file as a workflow artifact (Â§23.1). The dump includes the auth users and is kept 30 days. **[HUMAN]** adds the Session pooler connection string as a secret (GitHub runners cannot reach the direct IPv6 address) and confirms the repo is private. Do one test restore into local Supabase.
+- [x] **7.13 Weekly backup** A weekly GitHub Actions workflow that dumps the database and keeps the file as a workflow artifact (Â§23.1). The dump includes the auth users and is kept 30 days. **[HUMAN]** adds the Session pooler connection string as a secret (GitHub runners cannot reach the direct IPv6 address) and confirms the repo is private. Do one test restore into local Supabase.
 
 **Done when:** dealer #1 is live on the test address (and on their own domain once approved), a test lead reaches the dealer's inbox, staff have added and sold a car with no help, and the keep-alive and backup jobs have each run once.
 

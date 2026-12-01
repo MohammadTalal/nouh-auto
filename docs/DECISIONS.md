@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Weekly backup and test restore (7.13)
+
+- The backup job ran green on `main`. Talal first made the repo private: it had been public. The git history holds no secret key, database password or `.env` file.
+- The first two runs failed with "password authentication failed". The database password had three `@` signs, and the backup tool did not accept them percent-encoded. Talal reset the password to letters and numbers only. Keep database passwords free of symbols.
+- Test restore: the backup's `data.sql` was loaded into an empty local database built from our migrations. It restored the dealer, its domain, both cars, 4 photo rows, 3 pages, the private settings and the owner login, linked correctly. The local seed data was put back after.
+- How to restore: build an empty database with the migrations, delete the two `storage.buckets` rows the migrations add, then load `data.sql` as `supabase_admin` with `SET session_replication_role = replica`.
+- Photo files are not in the backup, only their rows. Staff keep the originals (SPEC 23.1).
+
 ## 2026-11-30: Production deploy on the test address (7.7, first half)
 
 - Talal asked for the production deploy. `main` was fast-forwarded to the Phase 7 work and he published it in Netlify.

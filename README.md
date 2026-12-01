@@ -47,6 +47,8 @@ Two GitHub Actions workflows run on a schedule. Each needs repository secrets
 
 A backup is three files (`roles.sql`, `schema.sql`, `data.sql`) kept for 30 days
 as a workflow artifact. It holds leads and login users, so keep the repo private.
+Use a database password with letters and numbers only: the backup tool rejects
+symbols such as `@`, even when they are percent-encoded.
 
 ## Local addresses
 
