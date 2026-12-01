@@ -929,7 +929,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
               <Choice
                 name="footerAddressBar"
-                label="Address strip above the footer"
+                label="Address strip (above the map, or above the footer)"
                 value={look.footerAddressBar}
                 onChange={(footerAddressBar) =>
                   setLook({ ...look, footerAddressBar })

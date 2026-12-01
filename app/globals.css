@@ -249,3 +249,9 @@
     font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+/* when the visible page shows the address bar above its map, the footer does not repeat it */
+:has(> #content > main:not([style*="display"]) [data-address-bar="map"])
+  > [data-address-bar="footer"] {
+  display: none;
+}

@@ -728,7 +728,7 @@ test("the footer takes the layout, colour, hours and badges the dealer chooses",
   await page.getByLabel("Footer", { exact: true }).selectOption("four");
   await page.getByLabel("Footer colour").selectOption("primary");
   await page.getByLabel("Opening hours in the footer").selectOption("show");
-  await page.getByLabel("Address strip above the footer").selectOption("show");
+  await page.getByLabel(/^Address strip/).selectOption("show");
   await save(page);
 
   await page.goto("/privacy");
@@ -740,10 +740,10 @@ test("the footer takes the layout, colour, hours and badges the dealer chooses",
   // saving the Branding tab kept the badge
   await expect(footer.getByAltText("Regulator")).toBeVisible();
   await expect(
-    page.getByText(
-      "We are located at 100 Example Street, Toronto, ON, A1A 1A1",
-    ),
-  ).toBeVisible();
+    page
+      .getByText("We are located at 100 Example Street, Toronto, ON, A1A 1A1")
+      .filter({ visible: true }),
+  ).toHaveCount(1);
   // the footer wears the primary colour
   expect(
     await footer.evaluate((node) => {
@@ -765,7 +765,7 @@ test("the footer takes the layout, colour, hours and badges the dealer chooses",
   await page.getByLabel("Footer", { exact: true }).selectOption("columns");
   await page.getByLabel("Footer colour").selectOption("secondary");
   await page.getByLabel("Opening hours in the footer").selectOption("hide");
-  await page.getByLabel("Address strip above the footer").selectOption("hide");
+  await page.getByLabel(/^Address strip/).selectOption("hide");
   await save(page);
   await page.goto("/privacy");
   await expect(footer.getByAltText("Regulator")).toHaveCount(0);
@@ -1045,4 +1045,38 @@ test("staff can change their password and sign in with the new one", async ({
   // put the seed password back for the other tests
   await change(original);
   await expect(page.getByText("Your password was changed.")).toBeVisible();
+});
+
+test("the address strip sits right above the map, and only once", async ({
+  page,
+}) => {
+  await login(page);
+  const strip = async (value: "show" | "hide") => {
+    await page.goto("/admin/settings?tab=branding");
+    await page.getByLabel(/^Address strip/).selectOption(value);
+    await save(page);
+  };
+  await strip("show");
+
+  await page.goto("/");
+  await expect(
+    page.getByText(/^We are located at /).filter({ visible: true }),
+  ).toHaveCount(1);
+  const bar = page.locator('[data-address-bar="map"]');
+  await expect(bar).toBeVisible();
+  // the next thing after the strip is the Visit us section with the map
+  await expect(
+    bar
+      .locator("xpath=following-sibling::section[1]")
+      .getByRole("heading", { name: "Visit us" }),
+  ).toBeVisible();
+  await expect(page.locator('[data-address-bar="footer"]')).toBeHidden();
+
+  // a page without a map keeps the strip on top of the footer
+  await page.goto("/inventory");
+  await expect(page.locator('[data-address-bar="footer"]')).toBeVisible();
+
+  await strip("hide");
+  await page.goto("/");
+  await expect(page.getByText(/^We are located at /)).toHaveCount(0);
 });

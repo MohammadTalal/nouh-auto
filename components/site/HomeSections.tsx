@@ -45,6 +45,7 @@ import { labelFor } from "@/lib/validation/constants";
 import { isGoogleMapsUrl } from "@/lib/validation/urls";
 import type { Highlight } from "@/lib/validation/dealer-settings";
 import { HeroSlideshow } from "./HeroSlideshow";
+import { AddressBar } from "@/components/site/AddressBar";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
 import { ReviewList } from "./ReviewList";
@@ -654,38 +655,47 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
   );
   const mapFirst = visitMapPlace === "left" || visitMapPlace === "top";
 
+  // the address bar sits right above the section that holds the map
+  const bar = showMap && <AddressBar dealer={dealer} place="map" />;
+
   // the map from edge to edge of the screen, with the rest in the usual column
   if (full) {
     return (
-      <section className="flex w-full flex-col gap-8 py-(--section-y)">
-        <div className="mx-auto w-full max-w-7xl px-4">
-          <Heading>Visit us</Heading>
-        </div>
-        {mapFirst && mapBlock}
-        {detailsBlock && (
-          <div className="mx-auto w-full max-w-7xl px-4">{detailsBlock}</div>
-        )}
-        {!mapFirst && mapBlock}
-      </section>
+      <>
+        {bar}
+        <section className="flex w-full flex-col gap-8 py-(--section-y)">
+          <div className="mx-auto w-full max-w-7xl px-4">
+            <Heading>Visit us</Heading>
+          </div>
+          {mapFirst && mapBlock}
+          {detailsBlock && (
+            <div className="mx-auto w-full max-w-7xl px-4">{detailsBlock}</div>
+          )}
+          {!mapFirst && mapBlock}
+        </section>
+      </>
     );
   }
 
   return (
-    <section className={section}>
-      <Heading>Visit us</Heading>
-      <div
-        className={cn(
-          "grid gap-8",
-          beside && showMap && "md:grid-cols-2",
-          // a single block does not need the whole width unless asked
-          !beside && visitMapSize === "normal" && "mx-auto w-full max-w-4xl",
-        )}
-      >
-        {mapFirst && mapBlock}
-        {detailsBlock}
-        {!mapFirst && mapBlock}
-      </div>
-    </section>
+    <>
+      {bar}
+      <section className={section}>
+        <Heading>Visit us</Heading>
+        <div
+          className={cn(
+            "grid gap-8",
+            beside && showMap && "md:grid-cols-2",
+            // a single block does not need the whole width unless asked
+            !beside && visitMapSize === "normal" && "mx-auto w-full max-w-4xl",
+          )}
+        >
+          {mapFirst && mapBlock}
+          {detailsBlock}
+          {!mapFirst && mapBlock}
+        </div>
+      </section>
+    </>
   );
 }
 

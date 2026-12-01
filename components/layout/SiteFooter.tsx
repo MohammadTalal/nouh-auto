@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { AddressBar, FOOTER_TONES } from "@/components/site/AddressBar";
 import { HoursTable } from "@/components/site/HoursTable";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
@@ -21,17 +21,7 @@ const SOCIAL_LABELS: Record<string, string> = {
 
 // The footer's colours are the "secondary" pair. A different tone swaps what
 // that pair means inside the footer, so every class below keeps working.
-const TONES: Record<DealerPublic["theme"]["footerTone"], CSSProperties> = {
-  secondary: {},
-  primary: {
-    "--site-secondary": "var(--brand)",
-    "--site-secondary-foreground": "var(--brand-foreground)",
-  } as CSSProperties,
-  plain: {
-    "--site-secondary": "var(--background)",
-    "--site-secondary-foreground": "var(--foreground)",
-  } as CSSProperties,
-};
+const TONES = FOOTER_TONES;
 
 const soft = "text-site-secondary-foreground/75";
 const linkClass = cn(
@@ -149,14 +139,7 @@ export async function SiteFooter({ dealer }: { dealer: DealerPublic }) {
 
   return (
     <>
-      {theme.footerAddressBar === "show" && address.length > 0 && (
-        <p
-          style={TONES[theme.footerTone]}
-          className="bg-site-secondary px-4 py-3 text-center font-semibold text-site-secondary-foreground"
-        >
-          We are located at {address.join(", ")}
-        </p>
-      )}
+      <AddressBar dealer={dealer} place="footer" />
 
       <footer
         style={TONES[theme.footerTone]}
