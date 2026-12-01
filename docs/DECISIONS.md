@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Talal's answers on the sales contract
+
+- Total balance due is as written in SPEC 24.6. Tax on insurance is calculated with the dealer's tax rate, not typed. There are six usable extra lines, not four. The third odometer statement prints YES or NO. "Tax Id" and "HST #" are one number.
+- Deleting a customer is a soft delete: the customer leaves the list, their photo and drafts are removed, and their final contracts are kept and listed on `/admin/sales`. A final contract is the record of a sale, and it must not disappear with one click.
+- Net amount to be financed and cost of borrowing % are not typed by staff. How they are worked out is still open; a working rule is in SPEC 24.14.
+
 ## 2026-12-01: Customers and sales contract are specified (docs only)
 
 - At Talal's request: a customer list with driver's licence reading, and the used vehicle sales contract (the dealer's bill of sale). New SPEC section 24 and PLAN Phase 2B. No code yet: Talal approves the docs first.

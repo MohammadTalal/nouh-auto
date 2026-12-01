@@ -1422,6 +1422,7 @@ layer also holds an older variant (BUYER'S, AMVIC FEE): ignore that variant.
 | `/admin/customers/new`            | Photo of the back of the licence, then the form to check and save       |
 | `/admin/customers/[id]`           | Details and edit, the licence photo, this customer's sales, "New sale"  |
 | `/admin/customers/[id]/sales/new` | Pick one of this dealer's cars, then the sale form                      |
+| `/admin/sales`                    | Every sale, newest first, with its status                               |
 | `/admin/sales/[id]`               | The sale form while it is a draft; a read-only summary once it is final |
 | `/admin/sales/[id]/contract`      | The print-ready contract, two Letter pages, "Print / Save as PDF"       |
 | `/admin/account`                  | Renamed "My profile": full name, registration number, change password   |
@@ -1448,6 +1449,7 @@ create table public.customers (
   licence_number text,
   licence_expiry date,
   licence_photo_path text, -- in the private bucket, never a public URL
+  deleted_at timestamptz,  -- soft delete (24.4)
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -1457,7 +1459,7 @@ create type public.sale_status as enum ('draft', 'final');
 create table public.sales (
   id uuid primary key default gen_random_uuid(),
   dealer_id uuid not null references public.dealers (id) on delete cascade,
-  customer_id uuid not null references public.customers (id) on delete cascade,
+  customer_id uuid not null references public.customers (id) on delete restrict,
   vehicle_id uuid references public.vehicles (id) on delete set null,
   status public.sale_status not null default 'draft',
   sale_date date not null,
@@ -1479,8 +1481,9 @@ create table public.sales (
   integer cents, distance is integer kilometres (rule 10).
 - A database trigger refuses any change to a row whose `status` is `final`.
 - Row Level Security on both tables: members of the dealer only, for read,
-  insert, update and delete. Members may delete a **draft** sale. A final sale
-  goes away only when its customer is deleted. Anonymous users get nothing.
+  insert and update. Members may delete a **draft** sale. A final sale is never
+  deleted from the app, and a customer row is never deleted, only marked
+  (24.4). Anonymous users get nothing.
 - Deleting a car does not delete its sales: `vehicle_id` becomes empty. A final
   contract still prints from its snapshot. A draft asks for a car again.
 - New columns:
@@ -1533,8 +1536,13 @@ private bucket once the customer is saved. Replacing it deletes the old file.
 - The list shows name, phone, city and the date added, with a search box.
 - The customer page shows the details, the licence photo (signed URL), the
   customer's sales with their status, and a "New sale" button.
-- Deleting a customer deletes their photo. If they have sales, a second confirm
-  is needed, because their contracts are deleted too.
+- Deleting a customer is a **soft delete**: the row gets a `deleted_at` time and
+  leaves the list and the search. Their licence photo and their draft sales are
+  deleted for good. Their **final contracts are kept** and still open from
+  `/admin/sales`, because a dealer must be able to show the record of a sale.
+  If they have final contracts, a second confirm says so.
+- `/admin/sales` lists every sale of the dealer, newest first, with its status,
+  including sales of customers who were deleted.
 
 ### 24.5 The sale form
 
@@ -1565,26 +1573,26 @@ One Zod schema for the whole form, used in the browser and again on the server
 One pure function in `lib/finance` works out every line. All amounts are integer
 cents. The form shows the results live. Tax is rounded half up to the cent.
 
-| Line                      | Rule                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| Selling price             | Typed. Starts at the car's price                                                                 |
-| Extended warranty         | Typed                                                                                            |
-| Extra lines               | Up to 4, each a label and an amount                                                              |
-| **Sub-total** (1)         | Selling price + extended warranty + extra lines                                                  |
-| Less: trade-in allowance  | Typed                                                                                            |
-| Net difference            | Sub-total 1 − trade-in allowance                                                                 |
-| Tax on net difference     | Net difference × the dealer's tax rate (`tax_rate_bps`)                                          |
-| Licence fee               | Typed                                                                                            |
-| Gasoline                  | Typed                                                                                            |
-| Payout lien on trade-in   | Typed                                                                                            |
-| **Sub-total** (2)         | Net difference + tax + licence fee + gasoline + payout lien on trade-in                          |
-| Deposit                   | Typed                                                                                            |
-| Insurance                 | Typed                                                                                            |
-| Tax on insurance          | **To confirm (b):** typed by staff, not calculated                                               |
-| Lien registration fee     | Typed                                                                                            |
-| Net amount to be financed | **To confirm (c):** typed by staff                                                               |
-| Cost of borrowing %       | **To confirm (c):** typed by staff                                                               |
-| **Total balance due**     | **To confirm (a):** sub-total 2 − deposit + insurance + tax on insurance + lien registration fee |
+| Line                      | Rule                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Selling price             | Typed. Starts at the car's price                                                                                    |
+| Extended warranty         | Typed                                                                                                               |
+| Extra lines               | Up to 6, each a label and an amount: the sample's six blank rows                                                    |
+| **Sub-total** (1)         | Selling price + extended warranty + extra lines                                                                     |
+| Less: trade-in allowance  | Typed                                                                                                               |
+| Net difference            | Sub-total 1 − trade-in allowance                                                                                    |
+| Tax on net difference     | Net difference × the dealer's tax rate (`tax_rate_bps`)                                                             |
+| Licence fee               | Typed                                                                                                               |
+| Gasoline                  | Typed                                                                                                               |
+| Payout lien on trade-in   | Typed                                                                                                               |
+| **Sub-total** (2)         | Net difference + tax + licence fee + gasoline + payout lien on trade-in                                             |
+| Deposit                   | Typed                                                                                                               |
+| Insurance                 | Typed                                                                                                               |
+| Tax on insurance          | Insurance × the dealer's tax rate (13% for the first dealer), rounded half up                                       |
+| Lien registration fee     | Typed                                                                                                               |
+| Net amount to be financed | The total balance due when the sale has a lending institution; blank otherwise. **Working rule, waiting for Talal** |
+| Cost of borrowing %       | The interest rate typed in the Financing section. **Working rule, waiting for Talal**                               |
+| **Total balance due**     | Sub-total 2 − deposit + insurance + tax on insurance + lien registration fee                                        |
 
 Test case: selling price 6,000.00 and nothing else, at 13% tax, gives tax
 780.00, sub-total 6,780.00 and total balance due 6,780.00.
@@ -1701,20 +1709,17 @@ This wording is the dealer's legal responsibility. The tab says so.
 Reading the front of the card, e-signatures, emailing the contract, lender or
 insurance integrations.
 
-### 24.14 To confirm before coding
+### 24.14 Decided with Talal (2026-12-01)
 
-1. **(a)** Total balance due = sub-total 2 − deposit + insurance + tax on
-   insurance + lien registration fee.
-2. **(b)** Tax on insurance is typed by staff, not calculated.
-3. **(c)** Net amount to be financed and cost of borrowing % are typed by staff
-   and take no part in the totals.
-4. The sample has **six** blank lines between "Extended warranty" and
-   "Sub-total". This section allows up to **four** extra lines. The print would
-   keep the six rows and leave two empty.
-5. The sample's third odometer statement repeats the first, with YES and NO
-   boxes. The form has three checkboxes; on paper the third prints as YES when
+1. Total balance due = sub-total 2 − deposit + insurance + tax on insurance +
+   lien registration fee.
+2. Tax on insurance is calculated: insurance × the dealer's tax rate (13%).
+3. Net amount to be financed and cost of borrowing % are **not** typed. Working
+   rule until Talal confirms: the first is the total balance due when the sale
+   has a lending institution, the second is the Financing section's interest
+   rate.
+4. Six extra lines, all usable, as in the sample.
+5. Three odometer checkboxes in the form. On paper the third prints as YES when
    ticked and NO when not.
-6. The sample prints "Tax Id" under the address and also has an "HST #" label.
-   One number, `tax_id`, would print in both places.
-7. Deleting a customer deletes their final contracts. Check that this fits the
-   dealer's duty to keep records of each sale.
+6. "Tax Id" and "HST #" are one number, `tax_id`, printed in both places.
+7. Deleting a customer is a **soft delete**: see 24.4.
