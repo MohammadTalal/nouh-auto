@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
+import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
+import { HeroVideoPicker } from "@/components/admin/HeroVideoPicker";
 import { AreaField, CheckField, TextField } from "@/components/admin/fields";
 import { SectionOrder } from "@/components/admin/SectionOrder";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -246,13 +248,7 @@ export default async function AdminSettingsPage({
               label="Line under the headline"
               defaultValue={row.hero_subheadline}
             />
-            <TextField
-              name="heroVideoUrl"
-              label="Hero video link (optional)"
-              defaultValue={row.hero_video_url}
-              placeholder="https://"
-              hint="A link to a video file hosted elsewhere. The hero image shows while it loads."
-            />
+            <HeroVideoPicker value={row.hero_video_url} />
             <AreaField
               name="aboutBlurb"
               label="About text"
@@ -268,6 +264,7 @@ export default async function AdminSettingsPage({
             currentUrl={publicFileUrl("dealer-assets", row.hero_image_path)}
             save={asset("hero")}
           />
+          <HeroPhotoPicker dealerId={dealer.id} save={asset("hero")} />
         </>
       )}
 

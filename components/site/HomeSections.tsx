@@ -20,6 +20,7 @@ import type {
 import { formatPrice, telHref } from "@/lib/inventory/format";
 import { financingHref, vehicleTitle } from "@/lib/inventory/links";
 import { cityLine } from "@/lib/seo/meta";
+import { heroVideo } from "@/lib/storage/library";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import { HoursTable } from "./HoursTable";
@@ -106,9 +107,7 @@ export function HeroSection({
   facets: Facets | null;
   showcase: VehicleCardData | null;
 }) {
-  const video = dealer.heroVideoUrl?.startsWith("https://")
-    ? dealer.heroVideoUrl
-    : null;
+  const video = heroVideo(dealer.heroVideoUrl);
   const hasMedia = Boolean(video || dealer.heroImageUrl);
   const place = cityLine(dealer);
   const total = facets?.total ?? 0;
@@ -129,8 +128,8 @@ export function HeroSection({
     >
       {video ? (
         <video
-          src={video}
-          poster={dealer.heroImageUrl ?? undefined}
+          src={video.src}
+          poster={dealer.heroImageUrl ?? video.poster ?? undefined}
           autoPlay
           muted
           loop

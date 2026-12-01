@@ -69,7 +69,7 @@ You also get an email for every new lead.
 - **Settings → Profile:** phone, address, map and social links.
 - **Settings → Hours:** your opening hours.
 - **Settings → Branding:** your logo, colours, fonts and layout. Pick a ready-made theme or a palette suggested from your logo, change any colour, check the preview, then press Save.
-- **Settings → Home page:** the headline, the top photo, and which sections show.
+- **Settings → Home page:** the headline, the top photo or moving background (upload your own or pick a ready-made one), and which sections show.
 - **Settings → Features:** switch pages on or off, and set your financing link.
 - **Settings → Lead emails:** who receives new leads.
 - **Content:** your reviews, your team, and the About, Privacy and Terms pages.

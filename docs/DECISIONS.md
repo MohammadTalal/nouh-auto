@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Hero photo and video library
+
+- At Talal's request the Home page tab offers 8 ready-made hero photos and 5 short looping background videos, like the moving background on the dealer's current site. Talal asked me to choose them.
+- The files are from Pexels (free for business use, no credit needed) and live in `public/library`, about 17 MB. Sources are listed in `docs/library-credits.md`. No outside service is called.
+- A chosen photo is copied into the dealer's own storage as the hero image, so nothing new is stored. A chosen video is saved in `hero_video_url` as a `/library/videos/...` path; the field now accepts an https link or a library path. No schema change.
+- `proxy.ts` skips `/library/` so the files are served as plain static files on every dealer hostname.
+- Rule 13 (no invented content): these are stock scenes the dealer picks on purpose, and the picker says a photo of their own lot is better. Scenes showing another dealer's name or people were left out.
+- Videos use more data than photos. Check Netlify's free allowance before launch.
+
 ## 2026-11-30: Colour palettes and look controls
 
 - At Talal's request the dealer can now set five colours (primary, secondary, accent, background, neutral), a heading font, the top section layout and the car card style, or pick a ready-made theme. All are new optional keys in `theme`, so no migration and older code ignores them.

@@ -174,6 +174,51 @@ test("a suggested palette is previewed, saved and shown on the site", async ({
   await expect(page.locator(".style-dark")).toHaveCount(0);
 });
 
+test("a ready-made video and photo can be chosen for the top of the home page", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "City traffic at night" }).click();
+  await save(page);
+  await page.goto("/");
+  const video = page.locator("section video");
+  await expect(video).toHaveAttribute(
+    "src",
+    "/library/videos/night-traffic.mp4",
+  );
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/library/videos/night-traffic.webp",
+  );
+  // the file itself is served, not a dealer page
+  const file = await page.evaluate(async () => {
+    const response = await fetch("/library/videos/night-traffic.mp4", {
+      method: "HEAD",
+    });
+    return [response.status, response.headers.get("content-type")];
+  });
+  expect(file).toEqual([200, "video/mp4"]);
+
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "None" }).click();
+  await save(page);
+  await page
+    .getByRole("button", { name: "Use the photo: Open highway" })
+    .click();
+  await expect(page.getByAltText("Current hero image")).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("section video")).toHaveCount(0);
+  await expect(
+    page.locator('section img[fetchpriority="high"]').first(),
+  ).toHaveAttribute("src", /dealer-assets\/.*\/hero-\d+\.webp$/);
+
+  // put the plain top section back
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByAltText("Current hero image")).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

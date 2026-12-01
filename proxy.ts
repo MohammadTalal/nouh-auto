@@ -103,5 +103,6 @@ async function refreshSession(
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // library/ holds the platform's own hero photos and videos (public/library)
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|library/).*)"],
 };

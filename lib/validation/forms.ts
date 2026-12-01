@@ -1,6 +1,7 @@
 // One parser per admin form, used in the browser and again on the server (rule 8).
 import { z } from "zod";
 import { isGoogleMapsUrl } from "./urls";
+import { libraryVideoId } from "@/lib/storage/library";
 import { isDarkColour } from "@/lib/theme/palette";
 import {
   CARD_STYLES,
@@ -183,7 +184,17 @@ function parseBranding(form: FormData): Parsed<Theme> {
 const homeSchema = z.object({
   heroHeadline: optional(120),
   heroSubheadline: optional(200),
-  heroVideoUrl: httpsUrl("The video link"),
+  // the dealer's own https link, or a video from the platform's library
+  heroVideoUrl: z
+    .string()
+    .max(500)
+    .refine(
+      (value) =>
+        Boolean(libraryVideoId(value)) ||
+        (value.startsWith("https://") && URL.canParse(value)),
+      "The video link must be a link that starts with https://",
+    )
+    .optional(),
   aboutBlurb: optional(2000),
 });
 export type HomeValues = z.infer<typeof homeSchema> & {
