@@ -11,8 +11,11 @@ async function login(page: Page) {
   await expect(page).toHaveURL(/\/admin\/inventory$/);
 }
 
-// a car with a VIN, published, so it can go on a contract; returns its stock number
-async function addCar(page: Page, stamp: string): Promise<string> {
+// a car with a VIN, published, so it can go on a contract
+async function addCar(
+  page: Page,
+  stamp: string,
+): Promise<{ stockNumber: string; carUrl: string }> {
   const stockNumber = `S${stamp}`;
   await page.goto("/admin/inventory/new");
   // retried: the form only works once the page's scripts have loaded
@@ -30,7 +33,7 @@ async function addCar(page: Page, stamp: string): Promise<string> {
   }).toPass();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText(/Published|Status updated/)).toBeVisible();
-  return stockNumber;
+  return { stockNumber, carUrl: page.url() };
 }
 
 // a customer typed by hand; every value is made up
@@ -66,7 +69,7 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
   const stamp = String(Date.now()).slice(-7);
   const lastName = `Buyer${stamp}`;
   await login(page);
-  const stockNumber = await addCar(page, stamp);
+  const { stockNumber, carUrl } = await addCar(page, stamp);
   await addCustomer(page, lastName);
 
   await page.getByRole("link", { name: "New sale" }).click();
@@ -240,4 +243,18 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
   await expect(
     page.getByRole("link", { name: "Open the contract" }),
   ).toBeVisible();
+
+  // the test's car is removed; the final contract still opens without it
+  await page.goto(carUrl);
+  await expect(async () => {
+    await page.getByRole("button", { name: "Delete car" }).click();
+    await page
+      .getByRole("button", { name: "Delete for good" })
+      .click({ timeout: 4000 });
+    await expect(page).toHaveURL(/\/admin\/inventory$/, { timeout: 8000 });
+  }).toPass();
+  await page.goto(`${saleUrl}/contract`);
+  await expect(page.getByLabel("Contract, page 1")).toContainText(
+    "1HGCM82633A004352",
+  );
 });

@@ -64,6 +64,29 @@ A lead is a message from a shopper: a question, a test drive request or a trade-
 
 You also get an email for every new lead.
 
+## Add a customer
+
+1. Press **Customers**, then **Add a customer**.
+2. Press **Take a photo of the licence** and photograph the **back** of the driver's licence, with the whole barcode in view.
+3. The name, address, licence number and expiry fill in. Check them. Add the phone and email.
+4. Press **Save customer**.
+
+If the licence cannot be read, take a clearer photo, or type the details. Only your team can see customers and licence photos.
+
+## Make a sales contract
+
+Do this once: put your fax, tax ID / HST number and dealer number in **Settings → Profile**, and your name and registration number in **My profile**.
+
+1. Open the customer and press **New sale**.
+2. Pick the car. Only cars with a VIN are listed.
+3. Fill in the form. The tax and totals are worked out for you. Press **Save draft** as often as you like.
+4. Press **Finalize…**, then **Yes, finalize**. Leave "Mark this car as sold" ticked to move the car to sold.
+5. Press **Open the contract**, then **Print / Save as PDF**. Use Letter paper. Sign and initial with a pen.
+
+A final contract cannot be changed. To fix a mistake, make a new sale. **Customers → All sales** lists every contract.
+
+The fixed paragraphs of the contract are in **Settings → Contract**. That wording is your legal responsibility.
+
 ## Change your website
 
 - **Settings → Profile:** phone, address, map and social links.

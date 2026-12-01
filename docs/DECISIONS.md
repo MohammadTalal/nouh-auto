@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: a car on a final contract can still be deleted
+
+What: migration `20261201040000_final_sale_car_removed.sql` changes the lock on final sales. The link to the car (`vehicle_id`) may be cleared; nothing else may change.
+Why: deleting a car clears that link, and the first lock refused it, so the car could not be deleted. The contract prints from its snapshot and does not need the car.
+
 ## 2026-12-01: the barcode reader's .wasm file is kept in the repo
 
 What: `public/vendor/zxing_reader.wasm` is a copy of the file inside the `zxing-wasm` package (version 3.1.8). `proxy.ts` skips `/vendor/`.

@@ -108,7 +108,7 @@ Goal: staff keep customers, read a driver's licence with the phone's camera, and
 - [x] **2B.10 Contract text** The default paragraphs from the sample with the spelling fixed; a Contract tab in Settings to edit them per dealer (§24.9).
 - [x] **2B.11 Finalize** The snapshot, the lock, and "Mark this car as sold" (§24.7).
 - [x] **2B.12 Printed contract** Two Letter pages that match the sample's page 1 and page 2, signatures and initials left blank, "Print / Save as PDF" (§24.8).
-- [ ] **2B.13 Tests and guide** Browser test of the whole path. A short part in `docs/dealer-guide.md`.
+- [x] **2B.13 Tests and guide** Browser test of the whole path. A short part in `docs/dealer-guide.md`.
 
 **Done when:** on a phone, a staff user photographs the back of a licence, checks the fields and saves the customer; makes a sale for a car and sees tax 780.00 and total balance due 6,780.00 for a 6,000.00 selling price; finalizes it; and prints two Letter pages that match the sample. A user of another dealer and an anonymous user can read no customer, no sale and no licence photo.
 

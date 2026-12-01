@@ -292,6 +292,66 @@ describe("sales", () => {
     expect(kept.data?.snapshot).toEqual({ ok: true });
   });
 
+  it("keeps a final sale when its car is deleted, and only the link goes", async () => {
+    const stock = `LEAK-${Date.now()}`;
+    const car = await service
+      .from("vehicles")
+      .insert({
+        dealer_id: dealerA,
+        year: 2019,
+        make: "Test",
+        model: "Leaktest",
+        slug: stock.toLowerCase(),
+        stock_number: stock,
+        vin: "1HGCM82633A004352",
+      })
+      .select("id")
+      .single();
+    expect(car.error).toBeNull();
+    const made = await userA
+      .from("sales")
+      .insert(draft({ vehicle_id: car.data!.id }))
+      .select("id")
+      .single();
+    expect(made.error).toBeNull();
+    const id = made.data!.id;
+    await userA
+      .from("sales")
+      .update({
+        status: "final",
+        snapshot: { ok: true },
+        finalized_at: new Date().toISOString(),
+      })
+      .eq("id", id);
+
+    // a final sale cannot be moved to another car
+    expectBlocked(
+      await userA
+        .from("sales")
+        .update({ vehicle_id: vehicleA })
+        .eq("id", id)
+        .select("id"),
+    );
+
+    const removed = await service
+      .from("vehicles")
+      .delete()
+      .eq("id", car.data!.id)
+      .select("id");
+    expect(removed.error).toBeNull();
+    expect(removed.data).toHaveLength(1);
+    const kept = await service
+      .from("sales")
+      .select("status, vehicle_id, snapshot")
+      .eq("id", id)
+      .single();
+    expect(kept.data).toEqual({
+      status: "final",
+      vehicle_id: null,
+      snapshot: { ok: true },
+    });
+  });
+
   it("lets a member delete a draft, and needs a snapshot to finalize", async () => {
     const made = await userA
       .from("sales")
