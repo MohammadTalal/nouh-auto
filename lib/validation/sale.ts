@@ -82,6 +82,9 @@ export const saleSchema = z.object({
   deposit: money,
   insurance: money,
   lienRegistrationFee: money,
+  // typed by staff when they want them printed; empty prints a blank line
+  netAmountFinanced: money.default(""),
+  costOfBorrowing: text(10).default(""),
 
   asIs: z.boolean(),
 });
@@ -150,6 +153,8 @@ export function newSaleDetails(start: {
     deposit: "",
     insurance: "",
     lienRegistrationFee: "",
+    netAmountFinanced: "",
+    costOfBorrowing: "",
     asIs: false,
   };
 }
@@ -176,6 +181,5 @@ export function saleAmounts(
     insuranceCents: cents(details.insurance),
     lienRegistrationFeeCents: cents(details.lienRegistrationFee),
     taxRateBps,
-    financed: details.lender.trim() !== "",
   };
 }

@@ -117,7 +117,6 @@ const snapshotSchema = z.object({
     subTotal2Cents: cents,
     insuranceTaxCents: cents,
     totalBalanceDueCents: cents,
-    netAmountFinancedCents: cents.nullable(),
   }),
   text: contractTextSchema,
 });

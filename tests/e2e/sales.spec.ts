@@ -152,9 +152,10 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
   await page.getByLabel("Manager's name").fill("Morgan Manager");
   await page.getByLabel("Lending institution").fill("Example Bank");
   await page.getByLabel("Interest rate (%)").fill("7.99");
-  await expect(total(page, "Net amount to be financed")).toContainText(
-    "7,410.00",
-  );
+  // the two financing lines are empty until staff types them
+  await expect(page.getByLabel("Net amount to be financed")).toHaveValue("");
+  await expect(page.getByLabel("Cost of borrowing (%)")).toHaveValue("");
+  await page.getByLabel("Net amount to be financed").fill("7,410.00");
   await page.getByRole("button", { name: "Finalize…" }).click();
   await expect(page.getByLabel("Mark this car as sold")).toBeChecked();
   await page.getByRole("button", { name: "Yes, finalize" }).click();

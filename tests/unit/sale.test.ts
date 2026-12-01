@@ -24,7 +24,6 @@ const nothing: SaleAmounts = {
   insuranceCents: 0,
   lienRegistrationFeeCents: 0,
   taxRateBps: 1300,
-  financed: false,
 };
 
 describe("saleTotals", () => {
@@ -37,7 +36,6 @@ describe("saleTotals", () => {
       subTotal2Cents: 678000,
       insuranceTaxCents: 0,
       totalBalanceDueCents: 678000,
-      netAmountFinancedCents: null,
     });
   });
 
@@ -57,7 +55,6 @@ describe("saleTotals", () => {
       depositCents: 100000,
       insuranceCents: 10000,
       lienRegistrationFeeCents: 7500,
-      financed: true,
     });
     expect(totals.subTotal1Cents).toBe(2250000);
     expect(totals.netDifferenceCents).toBe(1750000);
@@ -67,7 +64,6 @@ describe("saleTotals", () => {
     expect(totals.insuranceTaxCents).toBe(1300);
     // 22,874.00 - 1,000.00 + 100.00 + 13.00 + 75.00
     expect(totals.totalBalanceDueCents).toBe(2206200);
-    expect(totals.netAmountFinancedCents).toBe(2206200);
   });
 
   it("counts six extra lines and no more", () => {
@@ -160,10 +156,13 @@ describe("sale form", () => {
   it("works out the contract from the typed text", () => {
     const amounts = saleAmounts(start, 1300);
     expect(amounts.sellingPriceCents).toBe(600000);
-    expect(amounts.financed).toBe(false);
-    expect(saleAmounts({ ...start, lender: "A Bank" }, 1300).financed).toBe(
-      true,
-    );
+    // the two financing lines start empty, for staff to decide
+    expect(start.netAmountFinanced).toBe("");
+    expect(start.costOfBorrowing).toBe("");
+    // a draft saved before those two boxes existed still opens
+    const { netAmountFinanced, costOfBorrowing, ...older } = start;
+    expect(saleSchema.parse(older)).toEqual(start);
+    expect(netAmountFinanced + costOfBorrowing).toBe("");
     const contract = buildContract(
       {
         dealer: {

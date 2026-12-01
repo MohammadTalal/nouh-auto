@@ -112,13 +112,9 @@ export function ContractDocument({
         : "",
     ],
     ["Lien registration fee", typed(details.lienRegistrationFee)],
-    [
-      "Net amount to be financed",
-      totals.netAmountFinancedCents === null
-        ? ""
-        : contractMoney(totals.netAmountFinancedCents),
-    ],
-    ["Cost of borrowing %", details.interestRate],
+    // both are typed by staff; empty prints a blank line
+    ["Net amount to be financed", typed(details.netAmountFinanced)],
+    ["Cost of borrowing %", details.costOfBorrowing],
     ["Total balance due", contractMoney(totals.totalBalanceDueCents), true],
   ];
   const important = headed(text.important);

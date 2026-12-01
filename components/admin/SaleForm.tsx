@@ -486,6 +486,10 @@ export function SaleForm({
           {text("lienRegistrationFee", "Lien registration fee", {
             money: true,
           })}
+          {text("netAmountFinanced", "Net amount to be financed", {
+            money: true,
+          })}
+          {text("costOfBorrowing", "Cost of borrowing (%)")}
         </div>
 
         <div
@@ -505,15 +509,6 @@ export function SaleForm({
             `Tax on insurance (${ratePercent(taxRateBps)}%)`,
             totals.insuranceTaxCents,
           )}
-          {result("Net amount to be financed", totals.netAmountFinancedCents)}
-          <div className="flex justify-between gap-4 text-sm">
-            <span>Cost of borrowing</span>
-            <span className="tabular-nums">
-              {values.interestRate.trim()
-                ? `${values.interestRate.trim()} %`
-                : "—"}
-            </span>
-          </div>
           {result("Total balance due", totals.totalBalanceDueCents, true)}
         </div>
       </section>

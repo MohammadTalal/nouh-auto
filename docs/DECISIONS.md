@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: the two financing lines of the contract
+
+What: "Net amount to be financed" and "Cost of borrowing %" are boxes on the sale form that start empty. The contract prints what staff types, or a blank line.
+Why: Talal's answer. Nothing is worked out for these two lines; the dealer decides per sale.
+
 ## 2026-12-01: a car on a final contract can still be deleted
 
 What: migration `20261201040000_final_sale_car_removed.sql` changes the lock on final sales. The link to the car (`vehicle_id`) may be cleared; nothing else may change.

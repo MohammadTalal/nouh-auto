@@ -1573,26 +1573,26 @@ One Zod schema for the whole form, used in the browser and again on the server
 One pure function in `lib/finance` works out every line. All amounts are integer
 cents. The form shows the results live. Tax is rounded half up to the cent; an amount of zero or less has no tax.
 
-| Line                      | Rule                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Selling price             | Typed. Starts at the car's price                                                                                    |
-| Extended warranty         | Typed                                                                                                               |
-| Extra lines               | Up to 6, each a label and an amount: the sample's six blank rows                                                    |
-| **Sub-total** (1)         | Selling price + extended warranty + extra lines                                                                     |
-| Less: trade-in allowance  | Typed                                                                                                               |
-| Net difference            | Sub-total 1 − trade-in allowance                                                                                    |
-| Tax on net difference     | Net difference × the dealer's tax rate (`tax_rate_bps`)                                                             |
-| Licence fee               | Typed                                                                                                               |
-| Gasoline                  | Typed                                                                                                               |
-| Payout lien on trade-in   | Typed                                                                                                               |
-| **Sub-total** (2)         | Net difference + tax + licence fee + gasoline + payout lien on trade-in                                             |
-| Deposit                   | Typed                                                                                                               |
-| Insurance                 | Typed                                                                                                               |
-| Tax on insurance          | Insurance × the dealer's tax rate (13% for the first dealer), rounded half up                                       |
-| Lien registration fee     | Typed                                                                                                               |
-| Net amount to be financed | The total balance due when the sale has a lending institution; blank otherwise. **Working rule, waiting for Talal** |
-| Cost of borrowing %       | The interest rate typed in the Financing section. **Working rule, waiting for Talal**                               |
-| **Total balance due**     | Sub-total 2 − deposit + insurance + tax on insurance + lien registration fee                                        |
+| Line                      | Rule                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Selling price             | Typed. Starts at the car's price                                              |
+| Extended warranty         | Typed                                                                         |
+| Extra lines               | Up to 6, each a label and an amount: the sample's six blank rows              |
+| **Sub-total** (1)         | Selling price + extended warranty + extra lines                               |
+| Less: trade-in allowance  | Typed                                                                         |
+| Net difference            | Sub-total 1 − trade-in allowance                                              |
+| Tax on net difference     | Net difference × the dealer's tax rate (`tax_rate_bps`)                       |
+| Licence fee               | Typed                                                                         |
+| Gasoline                  | Typed                                                                         |
+| Payout lien on trade-in   | Typed                                                                         |
+| **Sub-total** (2)         | Net difference + tax + licence fee + gasoline + payout lien on trade-in       |
+| Deposit                   | Typed                                                                         |
+| Insurance                 | Typed                                                                         |
+| Tax on insurance          | Insurance × the dealer's tax rate (13% for the first dealer), rounded half up |
+| Lien registration fee     | Typed                                                                         |
+| Net amount to be financed | Typed by staff. Starts empty; empty prints a blank line                       |
+| Cost of borrowing %       | Typed by staff. Starts empty; empty prints a blank line                       |
+| **Total balance due**     | Sub-total 2 − deposit + insurance + tax on insurance + lien registration fee  |
 
 Test case: selling price 6,000.00 and nothing else, at 13% tax, gives tax
 780.00, sub-total 6,780.00 and total balance due 6,780.00.
@@ -1714,10 +1714,9 @@ insurance integrations.
 1. Total balance due = sub-total 2 − deposit + insurance + tax on insurance +
    lien registration fee.
 2. Tax on insurance is calculated: insurance × the dealer's tax rate (13%).
-3. Net amount to be financed and cost of borrowing % are **not** typed. Working
-   rule until Talal confirms: the first is the total balance due when the sale
-   has a lending institution, the second is the Financing section's interest
-   rate.
+3. Net amount to be financed and cost of borrowing % are two boxes that start
+   empty. Staff decides what to type; an empty box prints a blank line (Talal,
+   2026-12-01).
 4. Six extra lines, all usable, as in the sample.
 5. Three odometer checkboxes in the form. On paper the third prints as YES when
    ticked and NO when not.

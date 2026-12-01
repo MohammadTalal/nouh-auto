@@ -16,8 +16,6 @@ export type SaleAmounts = {
   insuranceCents: number;
   lienRegistrationFeeCents: number;
   taxRateBps: number;
-  // true when the sale names a lending institution
-  financed: boolean;
 };
 
 export type SaleTotals = {
@@ -27,8 +25,6 @@ export type SaleTotals = {
   subTotal2Cents: number;
   insuranceTaxCents: number;
   totalBalanceDueCents: number;
-  // null prints as a blank line
-  netAmountFinancedCents: number | null;
 };
 
 // tax on an amount, rounded half up to the cent; nothing on zero or less
@@ -65,7 +61,6 @@ export function saleTotals(amounts: SaleAmounts): SaleTotals {
     subTotal2Cents,
     insuranceTaxCents,
     totalBalanceDueCents,
-    netAmountFinancedCents: amounts.financed ? totalBalanceDueCents : null,
   };
 }
 
