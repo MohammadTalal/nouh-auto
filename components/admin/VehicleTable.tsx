@@ -126,7 +126,7 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
           )}
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="relative overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>

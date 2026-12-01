@@ -52,7 +52,7 @@ export function AdminNav({ newLeads }: { newLeads: number }) {
   return (
     <nav
       aria-label="Admin"
-      className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto border-t bg-background md:static md:flex-col md:gap-1 md:overflow-visible md:border-t-0 md:p-3"
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-background md:static md:flex-col md:gap-1 md:border-t-0 md:p-3"
     >
       {ITEMS.map(({ href, label, icon: Icon, colour }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -63,7 +63,7 @@ export function AdminNav({ newLeads }: { newLeads: number }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 text-xs md:h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
+              "relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-tight md:h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
               active
                 ? cn("font-semibold", text, soft)
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",

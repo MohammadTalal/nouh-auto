@@ -123,8 +123,8 @@ Goal: an admin that is quick to scan, in light or dark, and an Analytics page bu
 - [x] **2C.3 Icons and section colours** Coloured sidebar items, page titles with an icon, icons on main buttons and empty states (§20.1).
 - [x] **2C.4 Status colours** One status badge with icon and label, used in the inventory table, its filter and the charts (§20.1).
 - [x] **2C.5 Analytics data** `lib/analytics` (ranges, change, months, weeks, averages) with unit tests; `lib/db/analytics.ts` queries per dealer (§25.1).
-- [ ] **2C.6 Analytics page** Sidebar item, date range, number cards, the charts with shadcn/ui charts, "No data yet" (§25.2).
-- [ ] **2C.7 CSV download** One button per table, made in the browser (§25.2).
+- [x] **2C.6 Analytics page** Sidebar item, date range, number cards, the charts with shadcn/ui charts, "No data yet" (§25.2).
+- [x] **2C.7 CSV download** One button per table, made in the browser (§25.2).
 - [ ] **2C.8 Tests and guide** Browser tests (dark mode, analytics numbers, CSV), a contrast check, a short part in `docs/dealer-guide.md`.
 
 **Done when:** a staff user switches the admin to dark and back, every admin page has its icon and section colour, and on Analytics they see the last 30 days' numbers that match the database, change the range, and download a CSV; another dealer's numbers never show.

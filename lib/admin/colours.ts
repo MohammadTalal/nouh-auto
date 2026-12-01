@@ -17,37 +17,37 @@ const TONES = {
   blue: {
     text: "text-blue-700 dark:text-blue-300",
     soft: "bg-blue-50 dark:bg-blue-950",
-    chart: "var(--color-blue-500)",
+    chart: "var(--chart-blue)",
   },
   teal: {
     text: "text-teal-700 dark:text-teal-300",
     soft: "bg-teal-50 dark:bg-teal-950",
-    chart: "var(--color-teal-500)",
+    chart: "var(--chart-teal)",
   },
   amber: {
     text: "text-amber-800 dark:text-amber-300",
     soft: "bg-amber-50 dark:bg-amber-950",
-    chart: "var(--color-amber-500)",
+    chart: "var(--chart-amber)",
   },
   purple: {
     text: "text-purple-700 dark:text-purple-300",
     soft: "bg-purple-50 dark:bg-purple-950",
-    chart: "var(--color-purple-500)",
+    chart: "var(--chart-purple)",
   },
   gray: {
     text: "text-zinc-700 dark:text-zinc-300",
     soft: "bg-zinc-100 dark:bg-zinc-800",
-    chart: "var(--color-zinc-500)",
+    chart: "var(--chart-gray)",
   },
   green: {
     text: "text-green-800 dark:text-green-300",
     soft: "bg-green-50 dark:bg-green-950",
-    chart: "var(--color-green-600)",
+    chart: "var(--chart-green)",
   },
   red: {
     text: "text-red-700 dark:text-red-300",
     soft: "bg-red-50 dark:bg-red-950",
-    chart: "var(--color-red-500)",
+    chart: "var(--chart-red)",
   },
 } satisfies Record<string, Tone>;
 
