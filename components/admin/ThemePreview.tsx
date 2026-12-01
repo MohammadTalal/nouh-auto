@@ -319,11 +319,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
             className="w-1/2 object-cover"
           />
         ) : (
-          (hero === "halves" || hero === "split") && (
-            <Photo
-              className={hero === "halves" ? "w-1/2" : "m-4 w-2/5 rounded-lg"}
-            />
-          )
+          hero === "halves" && <Photo className="w-1/2" />
         )}
       </div>
 

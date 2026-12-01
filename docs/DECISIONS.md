@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: No car at the top of the home page
+
+- At Talal's request the top section no longer shows a featured car beside the headline, in any theme or layout. The "split" layout is now simply the headline on the left. The "two halves" layout shows the dealer's top photo or video on its other side, never a car photo. Cars start in the Featured cars section.
+
 ## 2026-12-01: The top bar can be customised
 
 - At Talal's request the dealer chooses what the thin bar above the menu shows (address, phone, both or neither), where the text sits (spread, left, centre, right), and may add a short message of their own (80 letters at most). With nothing to show, the bar is hidden.

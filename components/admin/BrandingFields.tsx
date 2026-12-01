@@ -360,7 +360,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               value={look.heroLayout}
               onChange={(heroLayout) => setLook({ ...look, heroLayout })}
               options={[
-                ["split", "Headline with a car photo beside it"],
+                ["split", "Headline on the left"],
                 ["centered", "Centred headline"],
                 ["compact", "Small and simple"],
                 ["full", "Full screen, centred"],

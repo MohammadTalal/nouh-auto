@@ -19,6 +19,18 @@ const brandOf = (page: Page) =>
     ).getPropertyValue("--brand"),
   );
 
+// waits until React has taken over the video file input; before that a chosen file is ignored
+const uploadReady = (page: Page) =>
+  page.waitForFunction(() => {
+    const input = document.querySelector(
+      'input[aria-label="Choose a video to upload"]',
+    );
+    return (
+      input !== null &&
+      Object.keys(input).some((key) => key.startsWith("__reactProps"))
+    );
+  });
+
 async function save(page: Page) {
   await page.getByRole("button", { name: /^Save/ }).first().click();
   await expect(page.getByText("Saved.").first()).toBeVisible();
@@ -422,6 +434,7 @@ test("staff upload their own background video, use it and delete it", async ({
 }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");
+  await uploadReady(page);
   await expect(page.getByText("0 of 7 uploaded.")).toBeVisible();
   // the link option stays next to the upload
   await expect(
@@ -446,12 +459,17 @@ test("staff upload their own background video, use it and delete it", async ({
 
   // a file that is not a video is refused with a clear message
   await page.goto("/admin/settings?tab=home");
-  await page.getByLabel("Choose a video to upload").setInputFiles({
-    name: "notes.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("not a video"),
-  });
-  await expect(page.getByText("Use an MP4 or WebM video file.")).toBeVisible();
+  // retried: the file input only works once the page's scripts have loaded
+  await expect(async () => {
+    await page.getByLabel("Choose a video to upload").setInputFiles({
+      name: "notes.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("not a video"),
+    });
+    await expect(page.getByText("Use an MP4 or WebM video file.")).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass();
 
   // deleting it takes it off the home page too
   await page.getByRole("button", { name: "Delete my video 1" }).click();

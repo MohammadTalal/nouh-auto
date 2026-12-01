@@ -29,7 +29,6 @@ import type {
 } from "@/lib/db/models";
 import { formatPrice, telHref } from "@/lib/inventory/format";
 import { defaultHighlights, highlightHref } from "@/lib/inventory/highlights";
-import { vehicleTitle } from "@/lib/inventory/links";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
 import { carGridClass } from "@/lib/theme/layout";
@@ -69,58 +68,13 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
-// the large photo of the dealer's top car, next to the headline
-function Showcase({ vehicle }: { vehicle: VehicleCardData }) {
-  if (!vehicle.cover) return null;
-  const price =
-    vehicle.status === "sold" || vehicle.callForPrice
-      ? null
-      : (vehicle.specialPriceCents ?? vehicle.priceCents);
-
-  return (
-    <Link
-      prefetch={false}
-      href={`/inventory/${vehicle.slug}`}
-      className="group relative block overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/10 dark:ring-white/15"
-    >
-      <img
-        src={vehicle.cover.thumbUrl}
-        srcSet={`${vehicle.cover.thumbUrl} 480w, ${vehicle.cover.fullUrl} 1600w`}
-        sizes="(min-width: 1024px) 600px, 100vw"
-        alt={vehicle.cover.alt}
-        width={vehicle.cover.width}
-        height={vehicle.cover.height}
-        fetchPriority="high"
-        className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-      />
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-5 pt-20 text-white">
-        <span className="flex flex-col">
-          <span className="text-xs font-semibold tracking-[0.2em] uppercase opacity-80">
-            In stock now
-          </span>
-          <span className="text-xl font-semibold sm:text-2xl">
-            {vehicleTitle(vehicle)}
-          </span>
-        </span>
-        {price !== null && (
-          <span className="text-2xl font-bold sm:text-3xl">
-            {formatPrice(price)}
-          </span>
-        )}
-      </span>
-    </Link>
-  );
-}
-
 // headline and quick search; the dealer's theme picks one of six layouts
 export function HeroSection({
   dealer,
   facets,
-  showcase,
 }: {
   dealer: DealerPublic;
   facets: Facets | null;
-  showcase: VehicleCardData | null;
 }) {
   const video = heroVideo(dealer.heroVideoUrl);
   const place = cityLine(dealer);
@@ -134,12 +88,8 @@ export function HeroSection({
     textOpacity === undefined ? undefined : { opacity: textOpacity / 100 };
   const centered = layout === "centered" || layout === "full";
   const small = layout === "compact" || layout === "search";
-  const cover = showcase?.cover ?? null;
-  // only the split layout shows a car beside the headline
-  const car = layout === "split" && cover ? showcase : null;
   // two halves: the photo or video sits beside the text, not behind it
-  const side =
-    layout === "halves" && Boolean(video || dealer.heroImageUrl || cover);
+  const side = layout === "halves" && Boolean(video || dealer.heroImageUrl);
   const hasMedia = !side && Boolean(video || dealer.heroImageUrl);
 
   // which part of the photo or video stays in view when it is cropped
@@ -223,7 +173,6 @@ export function HeroSection({
           side ? "max-w-3xl lg:px-10" : "max-w-7xl",
           small ? "py-8 sm:py-12" : "py-12 sm:py-20",
           layout === "full" && "min-h-[80svh] content-center",
-          car && "lg:grid-cols-[1.05fr_1fr]",
         )}
       >
         <div
@@ -346,24 +295,11 @@ export function HeroSection({
             </div>
           )}
         </div>
-
-        {car && <Showcase vehicle={car} />}
       </div>
 
       {side && (
         <div className="relative min-h-64 lg:min-h-[34rem]">
-          {media("absolute inset-0 size-full object-cover") ??
-            (cover && (
-              <img
-                src={cover.fullUrl}
-                alt={cover.alt}
-                width={cover.width}
-                height={cover.height}
-                fetchPriority="high"
-                style={position}
-                className="absolute inset-0 size-full object-cover"
-              />
-            ))}
+          {media("absolute inset-0 size-full object-cover")}
         </div>
       )}
     </section>
