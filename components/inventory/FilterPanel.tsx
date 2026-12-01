@@ -3,7 +3,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FacetOption, Facets } from "@/lib/db/models";
@@ -161,6 +161,17 @@ export function FilterPanel({
   );
 
   const oneMake = local.make.length === 1 ? local.make[0] : null;
+  // one list with the models of every picked make
+  const modelMakes = new Map<string, string>();
+  const modelOptions: FacetOption[] = [];
+  for (const make of facets.makes) {
+    if (!local.make.includes(make.value)) continue;
+    for (const option of facets.modelsByMake[make.value] ?? []) {
+      if (modelMakes.has(option.value)) continue;
+      modelMakes.set(option.value, `${make.value} ${option.value}`);
+      modelOptions.push(option);
+    }
+  }
 
   return (
     <>
@@ -217,20 +228,10 @@ export function FilterPanel({
           )}
         >
           {group("make", "Make", facets.makes)}
-          {oneMake
-            ? group("model", "Model", facets.modelsByMake[oneMake] ?? [])
-            : // several makes: a model list for each one
-              facets.makes
-                .filter((make) => local.make.includes(make.value))
-                .map((make) => (
-                  <Fragment key={make.value}>
-                    {group(
-                      "model",
-                      `${make.value} models`,
-                      facets.modelsByMake[make.value] ?? [],
-                    )}
-                  </Fragment>
-                ))}
+          {group("model", "Model", modelOptions, (model) =>
+            // with several makes picked, say which make each model belongs to
+            oneMake ? model : (modelMakes.get(model) ?? model),
+          )}
           {group("body", "Body type", facets.bodies, labelFor)}
 
           <form

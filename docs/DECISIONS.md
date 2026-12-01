@@ -4,7 +4,7 @@ Newest first. Each entry: date, what, why.
 
 ## 2026-12-01: Models are offered for every picked make
 
-- At Talal's request the model filter no longer needs exactly one make. With several makes picked, each one gets its own model list. This changes SPEC 10.
+- At Talal's request the model filter no longer needs exactly one make. With several makes picked, one Model list shows the models of all of them, each with its make in front ("Honda Civic"). Talal asked for one list rather than a list per make. This changes SPEC 10.
 - A picked model narrows its own make only: with Honda and Mazda picked and "Civic" ticked, the list shows Civics and every Mazda. Filtering both makes by the one model would have hidden the Mazdas the shopper just asked for.
 - Unpicking a make drops its models. A model in the URL that belongs to no picked make is ignored.
 

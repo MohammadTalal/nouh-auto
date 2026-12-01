@@ -72,20 +72,20 @@ test("the second dealer has its own cars and colour", async ({ page }) => {
   expect(await brand("/inventory")).toBe("#D9480F");
 });
 
-test("with several makes picked, each one offers its models", async ({
+test("with several makes picked, one list offers all their models", async ({
   page,
 }) => {
   await page.goto("/inventory?make=Honda,Mazda");
   await expect(page.getByText("2 cars")).toHaveCount(1);
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await expect(page.getByRole("group", { name: "Honda models" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Mazda models" })).toBeVisible();
+  // one Model list, with the make in front of each model
+  const models = page.getByRole("group", { name: "Model" });
+  await expect(models.getByLabel(/^Honda Civic/)).toBeVisible();
+  await expect(models.getByLabel(/^Mazda CX-5/)).toBeVisible();
+  await expect(page.getByRole("group", { name: /models$/ })).toHaveCount(0);
 
   // picking a Honda model keeps every Mazda in the list
-  await page
-    .getByRole("group", { name: "Honda models" })
-    .getByLabel(/^Civic/)
-    .check();
+  await models.getByLabel(/^Honda Civic/).check();
   await expect(page).toHaveURL(
     /make=Honda%2CMazda&model=Civic|make=Honda,Mazda&model=Civic/,
   );
