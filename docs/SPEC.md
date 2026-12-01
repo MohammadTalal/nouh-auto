@@ -924,6 +924,7 @@ type Features = {
 type HomeSections = Array<{
   key:
     | "hero"
+    | "highlights"
     | "bodyStyles"
     | "featured"
     | "about"

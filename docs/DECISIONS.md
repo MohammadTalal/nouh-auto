@@ -9,7 +9,7 @@ Newest first. Each entry: date, what, why.
 - The hero has a quick search (make, body type, max price) that opens `/inventory` with those filters. With no hero photo it uses the brand colour as its background.
 - The featured section shows featured cars first, then the newest, up to six, so a dealer with few featured cars does not get an empty-looking page.
 - The brand colour is now also used for a bar above the header, the heading accents, the contact band and the footer's top line. The footer is dark. No new colour settings were added.
-- Netlify Free builds a private repo only for commits from the one linked Git account. This computer signed commits as `tshamout`, and Netlify is linked to `MohammadTalal`, so every build failed after the repo went private. This project now signs commits as MohammadTalal (repo-local git config only).
+- Netlify Free builds a private repo only for commits from the one linked Git account. This computer signed commits as `tshamout`, and Netlify is linked to `MohammadTalal`, so every build failed after the repo went private. Netlify checks the GitHub account that pushes, so signing commits as MohammadTalal did not help and was undone. Talal chose to make the repo public again for now, after deleting the stored backup and disabling the weekly backup job. While the repo is public there are no backups; switch it back to private and turn the job on again before real leads arrive (then either push as the linked account or link `tshamout` in Netlify).
 - Production was still serving the old serif font after the fix was merged. Its styles came from before the fix; verify the font on production after the next deploy.
 
 ## 2026-11-30: Weekly backup and test restore (7.13)
