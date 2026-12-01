@@ -1502,8 +1502,9 @@ create table public.sales (
 ### 24.3 Reading the licence
 
 1. On `/admin/customers/new` staff uploads, or takes, a photo of the **back** of
-   the driver's licence. On a phone the file input opens the camera
-   (`capture="environment"`).
+   the driver's licence. Two buttons: "Take a photo" opens the camera on a
+   phone (`capture="environment"`); "Choose a photo" offers the photos and
+   files already on the device.
 2. The browser decodes the PDF417 barcode with the free `zxing-wasm` library,
    from the **original full-size photo**, before any resizing. No photo or
    barcode text leaves the browser for an outside service. The library's `.wasm`

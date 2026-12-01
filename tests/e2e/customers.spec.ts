@@ -38,7 +38,7 @@ async function choosePhoto(
   expected: string,
 ) {
   await expect(async () => {
-    await page.getByLabel(PHOTO_INPUT).setInputFiles(file);
+    await page.getByLabel(PHOTO_INPUT, { exact: true }).setInputFiles(file);
     await expect(page.getByText(expected)).toBeVisible({ timeout: 8000 });
   }).toPass();
 }
@@ -81,6 +81,13 @@ test("a customer is added from a licence photo, found, changed and deleted", asy
     await barcodePicture(licence, "PDF417"),
     "Licence read. Please check the details below.",
   );
+  // a saved photo can be chosen too, not only taken with the camera
+  await expect(
+    page.getByRole("button", { name: "Choose a photo" }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Saved photo of the back of the driver's licence"),
+  ).not.toHaveAttribute("capture");
   await expect(page.getByLabel("First name")).toHaveValue("Jordan");
   await expect(page.getByLabel("Middle name")).toHaveValue("Alex");
   await expect(page.getByLabel("Last name")).toHaveValue(

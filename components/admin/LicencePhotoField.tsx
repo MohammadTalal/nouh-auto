@@ -15,7 +15,8 @@ type Status = "idle" | "reading" | "read" | "failed";
 
 // takes a photo of the back of a driver's licence and reads its barcode in the browser
 export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>("idle");
 
   const choose = async (file: File | undefined) => {
@@ -25,18 +26,20 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
     const fields = await readLicencePhoto(file);
     setStatus(fields ? "read" : "failed");
     onPhoto(file, fields);
-    if (input.current) input.current.value = "";
+    if (camera.current) camera.current.value = "";
+    if (library.current) library.current.value = "";
   };
 
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm font-medium">Driver&apos;s licence</p>
       <p className="text-sm text-muted-foreground">
-        Take a photo of the back of the card, with the whole barcode in view.
-        The details are filled in for you to check.
+        Take a photo of the back of the card, or choose one you already have,
+        with the whole barcode in view. The details are filled in for you to
+        check.
       </p>
       <input
-        ref={input}
+        ref={camera}
         type="file"
         accept="image/*"
         // on a phone this opens the back camera directly
@@ -45,19 +48,39 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
         aria-label="Photo of the back of the driver's licence"
         onChange={(event) => choose(event.target.files?.[0])}
       />
-      <Button
-        type="button"
-        variant="outline"
-        className="h-11 self-start px-4"
-        disabled={status === "reading"}
-        onClick={() => input.current?.click()}
-      >
-        {status === "reading"
-          ? "Reading the licence…"
-          : hasPhoto
-            ? "Take another photo"
-            : "Take a photo of the licence"}
-      </Button>
+      <input
+        ref={library}
+        type="file"
+        accept="image/*"
+        // no capture: the phone offers its photos and files
+        className="sr-only"
+        aria-label="Saved photo of the back of the driver's licence"
+        onChange={(event) => choose(event.target.files?.[0])}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={status === "reading"}
+          onClick={() => camera.current?.click()}
+        >
+          {status === "reading"
+            ? "Reading the licence…"
+            : hasPhoto
+              ? "Take another photo"
+              : "Take a photo of the licence"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={status === "reading"}
+          onClick={() => library.current?.click()}
+        >
+          Choose a photo
+        </Button>
+      </div>
       {status === "read" && (
         <p role="status" className="text-sm text-emerald-700">
           Licence read. Please check the details below.

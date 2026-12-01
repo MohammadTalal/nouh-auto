@@ -67,7 +67,7 @@ You also get an email for every new lead.
 ## Add a customer
 
 1. Press **Customers**, then **Add a customer**.
-2. Press **Take a photo of the licence** and photograph the **back** of the driver's licence, with the whole barcode in view.
+2. Press **Take a photo of the licence** and photograph the **back** of the driver's licence, with the whole barcode in view. Or press **Choose a photo** to use one already on your phone or computer.
 3. The name, address, licence number and expiry fill in. Check them. Add the phone and email.
 4. Press **Save customer**.
 
