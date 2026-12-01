@@ -132,6 +132,7 @@ const brandingSchema = z.object({
     .optional(),
   radius: z.enum(["none", "sm", "md", "lg"]),
   font: z.enum(["sans", "serif", "rounded"]),
+  style: z.enum(["light", "dark"]),
 });
 
 function parseBranding(form: FormData): Parsed<Theme> {
@@ -144,6 +145,7 @@ function parseBranding(form: FormData): Parsed<Theme> {
           : blank(read(form, "brandForeground")),
       radius: read(form, "radius"),
       font: read(form, "font"),
+      style: read(form, "style") || "light",
     }),
   );
 }

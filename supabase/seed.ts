@@ -56,7 +56,7 @@ const DEALERS = [
     owner: "owner@dealer2.test",
     city: "Kingston",
     phone: "613-555-0102",
-    theme: { brand: "#1D4ED8", radius: "lg", font: "serif" },
+    theme: { brand: "#1D4ED8", radius: "lg", font: "sans", style: "dark" },
     features: { team: false },
     stockPrefix: "L",
   },

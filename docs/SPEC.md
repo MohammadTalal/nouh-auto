@@ -895,6 +895,7 @@ type Theme = {
   brandForeground?: string; // text on brand; computed for contrast when missing
   radius?: "none" | "sm" | "md" | "lg";
   font?: "sans" | "serif" | "rounded";
+  style?: "light" | "dark"; // dark: black background and bold display headings
 };
 
 type Hours = Array<{

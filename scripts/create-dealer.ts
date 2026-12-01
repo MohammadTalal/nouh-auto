@@ -1,7 +1,7 @@
 // Creates one dealer, its private row, its domain, its template pages and its
 // first user. Run by Talal by hand (CLAUDE.md rule 6). Example:
 //
-//   pnpm tsx --env-file=.env.production.local scripts/create-dealer.ts \
+//   pnpm tsx --env-file=.env.cloud scripts/create-dealer.ts \
 //     --slug nouh-auto --name "Nouh Auto" --hostname nouhauto.netlify.app \
 //     --email owner@example.com --password "a-temporary-password"
 //

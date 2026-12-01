@@ -12,6 +12,7 @@ export const themeSchema = z.object({
   brandForeground: hexColor.optional(),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
   font: z.enum(["sans", "serif", "rounded"]).default("sans"),
+  style: z.enum(["light", "dark"]).default("light"),
 });
 
 export const hoursSchema = z.array(
@@ -47,8 +48,8 @@ export const featuresSchema = z.object({
 export const HOME_SECTION_KEYS = [
   "hero",
   "highlights",
-  "bodyStyles",
   "featured",
+  "bodyStyles",
   "about",
   "reviews",
   "location",

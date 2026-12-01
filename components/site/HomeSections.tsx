@@ -18,7 +18,7 @@ import type {
   VehicleCardData,
 } from "@/lib/db/models";
 import { formatPrice, telHref } from "@/lib/inventory/format";
-import { financingHref } from "@/lib/inventory/links";
+import { financingHref, vehicleTitle } from "@/lib/inventory/links";
 import { cityLine } from "@/lib/seo/meta";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
@@ -28,13 +28,13 @@ import { ReviewList } from "./ReviewList";
 
 const brandButton = cn(
   buttonVariants(),
-  "h-12 bg-brand px-6 text-base text-brand-foreground hover:bg-brand/90",
+  "h-12 bg-brand px-6 text-base font-semibold text-brand-foreground hover:bg-brand/90",
 );
 const plainButton = cn(
   buttonVariants({ variant: "outline" }),
   "h-12 bg-background px-6 text-base text-foreground",
 );
-const section = "mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12";
+const section = "mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-14";
 const selectClass =
   "h-12 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground";
 
@@ -43,20 +43,65 @@ const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000];
 // a section heading with a short bar in the dealer's colour above it
 function Heading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-2xl font-semibold sm:text-3xl">
-      <span aria-hidden className="mb-3 block h-1 w-12 rounded-full bg-brand" />
+    <h2 className="text-3xl font-semibold sm:text-4xl">
+      <span aria-hidden className="mb-4 block h-1 w-14 rounded-full bg-brand" />
       {children}
     </h2>
   );
 }
 
-// big photo (or the brand colour) with the headline and a quick search on it
+// the large photo of the dealer's top car, next to the headline
+function Showcase({ vehicle }: { vehicle: VehicleCardData }) {
+  if (!vehicle.cover) return null;
+  const price =
+    vehicle.status === "sold" || vehicle.callForPrice
+      ? null
+      : (vehicle.specialPriceCents ?? vehicle.priceCents);
+
+  return (
+    <Link
+      prefetch={false}
+      href={`/inventory/${vehicle.slug}`}
+      className="group relative block overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/10 dark:ring-white/15"
+    >
+      <img
+        src={vehicle.cover.thumbUrl}
+        srcSet={`${vehicle.cover.thumbUrl} 480w, ${vehicle.cover.fullUrl} 1600w`}
+        sizes="(min-width: 1024px) 600px, 100vw"
+        alt={vehicle.cover.alt}
+        width={vehicle.cover.width}
+        height={vehicle.cover.height}
+        fetchPriority="high"
+        className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-5 pt-20 text-white">
+        <span className="flex flex-col">
+          <span className="text-xs font-semibold tracking-[0.2em] uppercase opacity-80">
+            In stock now
+          </span>
+          <span className="text-xl font-semibold sm:text-2xl">
+            {vehicleTitle(vehicle)}
+          </span>
+        </span>
+        {price !== null && (
+          <span className="text-2xl font-bold sm:text-3xl">
+            {formatPrice(price)}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+// headline and quick search, with a hero photo behind it or a featured car beside it
 export function HeroSection({
   dealer,
   facets,
+  showcase,
 }: {
   dealer: DealerPublic;
   facets: Facets | null;
+  showcase: VehicleCardData | null;
 }) {
   const video = dealer.heroVideoUrl?.startsWith("https://")
     ? dealer.heroVideoUrl
@@ -64,12 +109,15 @@ export function HeroSection({
   const hasMedia = Boolean(video || dealer.heroImageUrl);
   const place = cityLine(dealer);
   const total = facets?.total ?? 0;
+  const car = showcase?.cover ? showcase : null;
 
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden bg-brand",
-        hasMedia ? "text-white" : "text-brand-foreground",
+        "relative isolate overflow-hidden",
+        hasMedia
+          ? "bg-black text-white"
+          : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
       )}
     >
       {video ? (
@@ -95,81 +143,106 @@ export function HeroSection({
           />
         )
       )}
-      {hasMedia && (
-        <div aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
+      {hasMedia ? (
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/60 to-black/30"
+        />
+      ) : (
+        // a soft glow in the dealer's colour, only in the dark style
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 hidden bg-[radial-gradient(55%_70%_at_85%_15%,color-mix(in_oklab,var(--brand)_55%,transparent),transparent)] dark:block"
+        />
       )}
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:py-24">
-        {place && (
-          <p className="text-sm font-semibold tracking-widest uppercase opacity-90">
-            Used cars in {place}
-          </p>
+      <div
+        className={cn(
+          "mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:py-20",
+          car && "lg:grid-cols-[1.05fr_1fr]",
         )}
-        <h1 className="max-w-3xl text-4xl leading-tight font-bold sm:text-6xl">
-          {dealer.heroHeadline ?? dealer.name}
-        </h1>
-        {dealer.heroSubheadline && (
-          <p className="max-w-2xl text-lg sm:text-xl">
-            {dealer.heroSubheadline}
-          </p>
-        )}
+      >
+        <div className="flex flex-col gap-6">
+          {place && (
+            <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase">
+              <span
+                aria-hidden
+                className="h-0.5 w-10 bg-current dark:bg-brand"
+              />
+              Used cars in {place}
+            </p>
+          )}
+          <h1 className="max-w-3xl text-5xl leading-[1.05] font-bold sm:text-7xl">
+            {dealer.heroHeadline ?? dealer.name}
+          </h1>
+          {dealer.heroSubheadline && (
+            <p className="max-w-2xl text-lg opacity-90 sm:text-xl">
+              {dealer.heroSubheadline}
+            </p>
+          )}
 
-        {facets && total > 0 ? (
-          <form
-            action="/inventory"
-            method="get"
-            role="search"
-            aria-label="Find a car"
-            className="mt-2 grid max-w-4xl gap-3 rounded-xl bg-background p-4 text-foreground shadow-xl sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Make
-              <select name="make" defaultValue="" className={selectClass}>
-                <option value="">Any make</option>
-                {facets.makes.map((make) => (
-                  <option key={make.value} value={make.value}>
-                    {make.value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Body type
-              <select name="body" defaultValue="" className={selectClass}>
-                <option value="">Any body type</option>
-                {facets.bodies.map((body) => (
-                  <option key={body.value} value={body.value}>
-                    {labelFor(body.value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Max price
-              <select name="priceMax" defaultValue="" className={selectClass}>
-                <option value="">Any price</option>
-                {PRICE_STEPS.map((price) => (
-                  <option key={price} value={price}>
-                    Up to {formatPrice(price * 100)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className={cn(brandButton, "self-end")}>
-              <Search aria-hidden className="size-5" />
-              Search {total} {total === 1 ? "car" : "cars"}
-            </button>
-          </form>
-        ) : (
-          <div className="flex flex-wrap gap-3">
-            <Link prefetch={false} href="/inventory" className={plainButton}>
-              Browse inventory
-            </Link>
-            <Link prefetch={false} href="/contact" className={plainButton}>
-              Contact us
-            </Link>
-          </div>
-        )}
+          {facets && total > 0 ? (
+            <form
+              action="/inventory"
+              method="get"
+              role="search"
+              aria-label="Find a car"
+              className="mt-2 grid max-w-3xl gap-3 rounded-2xl bg-background p-4 text-foreground shadow-2xl sm:grid-cols-3 dark:bg-card dark:ring-1 dark:ring-white/10"
+            >
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Make
+                <select name="make" defaultValue="" className={selectClass}>
+                  <option value="">Any make</option>
+                  {facets.makes.map((make) => (
+                    <option key={make.value} value={make.value}>
+                      {make.value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Body type
+                <select name="body" defaultValue="" className={selectClass}>
+                  <option value="">Any body type</option>
+                  {facets.bodies.map((body) => (
+                    <option key={body.value} value={body.value}>
+                      {labelFor(body.value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Max price
+                <select name="priceMax" defaultValue="" className={selectClass}>
+                  <option value="">Any price</option>
+                  {PRICE_STEPS.map((price) => (
+                    <option key={price} value={price}>
+                      Up to {formatPrice(price * 100)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className={cn(brandButton, "sm:col-span-3")}
+              >
+                <Search aria-hidden className="size-5" />
+                Search {total} {total === 1 ? "car" : "cars"}
+              </button>
+            </form>
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              <Link prefetch={false} href="/inventory" className={plainButton}>
+                Browse inventory
+              </Link>
+              <Link prefetch={false} href="/contact" className={plainButton}>
+                Contact us
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {car && <Showcase vehicle={car} />}
       </div>
     </section>
   );
@@ -211,22 +284,24 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
   ].filter((item) => item.show);
 
   return (
-    <section className="border-b bg-muted/50">
-      <ul className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="border-y bg-muted/50 dark:bg-card">
+      <ul className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
         {items.map(({ icon: Icon, title, text, href }) => (
           <li key={title}>
             <a
               href={href}
-              className="flex h-full items-start gap-3 rounded-xl bg-background p-4 shadow-sm ring-1 ring-border hover:ring-brand"
+              className="group flex min-h-16 items-center gap-4 rounded-xl p-2"
               {...(href.startsWith("https://")
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
                 <Icon aria-hidden className="size-5" />
               </span>
               <span className="flex flex-col">
-                <span className="font-semibold">{title}</span>
+                <span className="font-semibold group-hover:underline">
+                  {title}
+                </span>
                 <span className="text-sm text-muted-foreground">{text}</span>
               </span>
             </a>
@@ -248,9 +323,9 @@ export function BodyStylesSection({ bodies }: { bodies: FacetOption[] }) {
             <Link
               prefetch={false}
               href={`/inventory?body=${body.value}`}
-              className="flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 hover:border-brand"
+              className="flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-brand"
             >
-              <CarFront aria-hidden className="size-6 shrink-0" />
+              <CarFront aria-hidden className="size-7 shrink-0" />
               <span className="flex flex-col">
                 <span className="font-semibold">{labelFor(body.value)}</span>
                 <span className="text-sm text-muted-foreground">
@@ -275,22 +350,24 @@ export function FeaturedSection({
   if (vehicles.length === 0) return null;
   return (
     <section className={section}>
-      <Heading>Featured cars</Heading>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Heading>Featured cars</Heading>
+        <Link
+          prefetch={false}
+          href="/inventory"
+          className={cn(plainButton, "h-11")}
+        >
+          See all cars
+          <ArrowRight aria-hidden className="size-5" />
+        </Link>
+      </div>
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {vehicles.map((vehicle) => (
           <li key={vehicle.id} className="flex [&>article]:flex-1">
             <VehicleCard vehicle={vehicle} dealer={dealer} />
           </li>
         ))}
       </ul>
-      <Link
-        prefetch={false}
-        href="/inventory"
-        className={cn(plainButton, "self-center")}
-      >
-        See all cars
-        <ArrowRight aria-hidden className="size-5" />
-      </Link>
     </section>
   );
 }
@@ -298,7 +375,7 @@ export function FeaturedSection({
 export function AboutSection({ dealer }: { dealer: DealerPublic }) {
   if (!dealer.aboutBlurb) return null;
   return (
-    <section className="bg-muted/50">
+    <section className="border-y bg-muted/50 dark:bg-card">
       <div className={section}>
         <Heading>About {dealer.name}</Heading>
         <p className="max-w-3xl text-lg whitespace-pre-line">
@@ -326,15 +403,17 @@ export function ReviewsSection({
   if (!dealer.features.reviews || reviews.length === 0) return null;
   return (
     <section className={section}>
-      <Heading>What our customers say</Heading>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Heading>What our customers say</Heading>
+        <Link
+          prefetch={false}
+          href="/reviews"
+          className={cn(plainButton, "h-11")}
+        >
+          Read all reviews
+        </Link>
+      </div>
       <ReviewList reviews={reviews.slice(0, 3)} />
-      <Link
-        prefetch={false}
-        href="/reviews"
-        className={cn(plainButton, "self-center")}
-      >
-        Read all reviews
-      </Link>
     </section>
   );
 }
@@ -351,7 +430,7 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
     <section className={section}>
       <Heading>Visit us</Heading>
       <div className="grid gap-8 md:grid-cols-2">
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
           <address className="text-lg not-italic">
             {address.map((line) => (
               <p key={line}>{line}</p>
@@ -365,16 +444,28 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
   );
 }
 
-// a full-width band in the dealer's colour
+// a closing call to action: brand colour in the light style, a dark card in the dark style
 export function ContactSection({ dealer }: { dealer: DealerPublic }) {
   return (
-    <section className="bg-brand text-brand-foreground">
-      <div className={cn(section, "items-start")}>
-        <h2 className="text-2xl font-semibold sm:text-3xl">Have a question?</h2>
-        <p className="text-lg">We are happy to help you find the right car.</p>
+    <section className="bg-brand text-brand-foreground dark:border-t dark:bg-card dark:text-foreground">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-5 px-4 py-14 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-3xl font-semibold sm:text-4xl">
+            Have a question?
+          </h2>
+          <p className="text-lg opacity-90">
+            We are happy to help you find the right car.
+          </p>
+        </div>
         <div className="flex flex-wrap gap-3">
           {dealer.phone && (
-            <a href={telHref(dealer.phone)} className={plainButton}>
+            <a
+              href={telHref(dealer.phone)}
+              className={cn(
+                plainButton,
+                "dark:border-transparent dark:bg-brand dark:text-brand-foreground",
+              )}
+            >
               Call {dealer.phone}
             </a>
           )}

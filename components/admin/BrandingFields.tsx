@@ -93,6 +93,19 @@ export function BrandingFields({ theme }: { theme: Theme }) {
         </p>
       )}
 
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="style">Site style</Label>
+        <select
+          id="style"
+          name="style"
+          defaultValue={theme.style}
+          className={selectClass}
+        >
+          <option value="light">Light (white background)</option>
+          <option value="dark">Dark (black background, bold headings)</option>
+        </select>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="radius">Corners</Label>

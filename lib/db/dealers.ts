@@ -7,6 +7,7 @@ import type { DealerPublic } from "./models";
 // A slug that can never be a real dealer. The build prerenders this one path, so
 // it needs no database; every real dealer is rendered on its first request.
 export const BUILD_PLACEHOLDER_SLUG = "_";
+const DEALER_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 // loads an active dealer by slug; cached and tagged with the dealer id
 export async function getDealerBySlug(
@@ -15,7 +16,9 @@ export async function getDealerBySlug(
   "use cache";
   cacheLife("hours");
   cacheTag(`dealer-slug:${slug}`);
-  if (slug === BUILD_PLACEHOLDER_SLUG) return null;
+  // a name that cannot be a dealer never reaches the database: the build's
+  // placeholder paths ("_" and "-") must work with no database at all
+  if (!DEALER_SLUG.test(slug)) return null;
 
   const { data: row, error } = await publicClient()
     .from("dealers")

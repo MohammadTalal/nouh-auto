@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Dark site style
+
+- Talal still disliked the redesigned home page (colours, plainness, fonts, order) and chose a dark, premium look.
+- New theme setting `style`: `light` (default) or `dark`, chosen in Settings, Branding. Dark puts the whole public site on a near-black background, using the existing `.dark` colour tokens, and sets h1 and h2 in a narrow display font in capitals. The admin is never dark.
+- New font: Barlow Condensed, loaded with `next/font` (self-hosted, no outside request). It is used only for headings in the dark style.
+- The home hero now shows a large photo of the dealer's top car beside the headline when there is no hero photo. In the dark style it has a soft glow in the brand colour.
+- Default home order is now: hero, highlights, featured, body styles, about, reviews, location, contact.
+- `style` is a new key, not a new value of an old key, so the older production code ignores it safely. Adding a value to the `font` list would have made production drop the dealer's whole theme until it was redeployed.
+- The second test dealer now uses the dark style, so the browser tests cover it.
+- The settings file for `scripts/create-dealer.ts` is now `.env.cloud`. Its old name, `.env.production.local`, is one Next.js loads when building, which pointed local builds at the cloud database.
+- `getDealerBySlug` returns nothing for any name that cannot be a dealer slug, without asking the database. The build prerenders `/_/...` and `/-/sitemap.xml` and must need no database.
+
 ## 2026-11-30: Home page redesign and Netlify contributor rule
 
 - Talal did not like the first home page and chose a bold photo hero and more use of the brand colour.

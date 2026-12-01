@@ -13,7 +13,7 @@ const SOCIAL_LABELS: Record<string, string> = {
 };
 
 const linkClass =
-  "flex min-h-11 items-center text-background/80 hover:text-background hover:underline";
+  "flex min-h-11 items-center text-neutral-300 hover:text-white hover:underline";
 
 // a dark footer with a line in the dealer's colour on top
 export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
@@ -28,12 +28,12 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
   );
 
   return (
-    <footer className="border-t-4 border-brand bg-foreground text-background">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[2fr_3fr]">
+    <footer className="border-t-4 border-brand bg-neutral-950 text-neutral-100">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[2fr_3fr]">
         <div className="flex flex-col gap-1">
           <p className="text-xl font-bold">{dealer.name}</p>
           {address.map((line) => (
-            <p key={line} className="text-background/80">
+            <p key={line} className="text-neutral-300">
               {line}
             </p>
           ))}
@@ -84,7 +84,7 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
         </nav>
 
         {dealer.registrationNote && (
-          <p className="border-t border-background/20 pt-4 text-sm text-background/70 md:col-span-2">
+          <p className="border-t border-white/15 pt-4 text-sm text-neutral-400 md:col-span-2">
             {dealer.registrationNote}
           </p>
         )}

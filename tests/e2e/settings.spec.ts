@@ -63,11 +63,11 @@ test("the home page and the info pages show the dealer's content", async ({
     page.getByRole("heading", { level: 1, name: "About North Star Auto" }),
   ).toBeVisible();
 
-  // the second dealer switched its team page off and uses another font
+  // the second dealer switched its team page off and uses the dark style
   await page.goto(`${DEALER_2}/team`);
   await expect(page.getByText("We could not find that page")).toBeVisible();
   await page.goto(`${DEALER_2}/`);
-  await expect(page.locator(".font-serif").first()).toBeVisible();
+  await expect(page.locator(".style-dark").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Our team" })).toHaveCount(0);
 });
 

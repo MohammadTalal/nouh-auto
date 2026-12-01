@@ -21,7 +21,13 @@ export default async function SiteLayout({
   if (!dealer) notFound();
 
   return (
-    <div className={cn("flex flex-1 flex-col", FONTS[dealer.theme.font])}>
+    <div
+      className={cn(
+        "flex flex-1 flex-col bg-background text-foreground",
+        FONTS[dealer.theme.font],
+        dealer.theme.style === "dark" && "dark style-dark",
+      )}
+    >
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:shadow"

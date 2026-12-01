@@ -25,12 +25,12 @@ Copy `.env.example` to `.env.local` and fill it in first.
 `scripts/create-dealer.ts` creates a dealer, its domain, its template pages and
 its first user. It uses the secret key, so only Talal runs it, by hand.
 
-1. Make a file `.env.production.local` with `NEXT_PUBLIC_SUPABASE_URL` and
+1. Make a file `.env.cloud` with `NEXT_PUBLIC_SUPABASE_URL` and
    `SUPABASE_SECRET_KEY` of the database to change. Git ignores it.
 2. Check what it will do, then run it without `--dry-run`:
 
 ```bash
-pnpm tsx --env-file=.env.production.local scripts/create-dealer.ts --slug nouh-auto --name "Nouh Auto" --hostname nouhauto.netlify.app --email owner@example.com --password "a-temporary-password" --dry-run
+pnpm tsx --env-file=.env.cloud scripts/create-dealer.ts --slug nouh-auto --name "Nouh Auto" --hostname nouhauto.netlify.app --email owner@example.com --password "a-temporary-password" --dry-run
 ```
 
 The owner logs in and changes the password under **Account**.

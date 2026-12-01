@@ -141,10 +141,10 @@ test("pages use the site font, not the browser's default serif", async ({
   await page.goto("/admin/login");
   expect(await fontOf("body")).toContain("Geist");
 
-  // the second dealer chose the serif font for its public site
+  // the second dealer uses the dark style, whose headings use the display font
   await page.goto("http://dealer2.localhost:3100/inventory");
-  expect(await fontOf("h1")).toMatch(/serif/);
-  expect(await fontOf("h1")).not.toContain("Geist");
+  expect(await fontOf("h1")).toContain("Barlow Condensed");
+  expect(await fontOf("body")).toContain("Geist");
 });
 
 test("the home page quick search opens the filtered inventory", async ({

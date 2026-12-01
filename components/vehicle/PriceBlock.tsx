@@ -62,7 +62,7 @@ export function PriceBlock({ vehicle, dealer, size }: Props) {
               <span className="sr-only">Regular price </span>
               {formatPrice(vehicle.priceCents)}
             </s>
-            <span className="text-sm font-medium text-emerald-700">
+            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
               Save {formatPrice(vehicle.priceCents - vehicle.specialPriceCents)}
             </span>
           </>
