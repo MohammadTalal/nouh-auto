@@ -1571,7 +1571,7 @@ One Zod schema for the whole form, used in the browser and again on the server
 ### 24.6 Money rules
 
 One pure function in `lib/finance` works out every line. All amounts are integer
-cents. The form shows the results live. Tax is rounded half up to the cent.
+cents. The form shows the results live. Tax is rounded half up to the cent; an amount of zero or less has no tax.
 
 | Line                      | Rule                                                                                                                |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
