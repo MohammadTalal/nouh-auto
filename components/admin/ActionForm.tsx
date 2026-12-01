@@ -2,7 +2,7 @@
 
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,29 @@ export function ActionForm({
     return () => clearTimeout(timer);
   }, [notice]);
 
+  // "Unsaved changes": the form's values now, against what was last saved
+  const formRef = useRef<HTMLFormElement>(null);
+  const savedValues = useRef<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const values = () =>
+    formRef.current
+      ? JSON.stringify(
+          [...new FormData(formRef.current).entries()].filter(
+            ([, value]) => typeof value === "string",
+          ),
+        )
+      : "";
+  useEffect(() => {
+    savedValues.current = values();
+  }, []);
+  // a click may change a value a moment later (a theme, a tile), so look after it settles
+  const checkSoon = () =>
+    setTimeout(() => {
+      if (savedValues.current !== null) {
+        setDirty(values() !== savedValues.current);
+      }
+    }, 60);
+
   const show = (text: string, bad: boolean) => {
     setNotice({ text, bad, at: Date.now() });
     setBanner(true);
@@ -58,6 +81,8 @@ export function ActionForm({
       if (!result.ok) return show(result.error, true);
       show("Saved.", false);
       if (resetOnSuccess) form.reset();
+      savedValues.current = values();
+      setDirty(false);
       router.refresh();
     });
   };
@@ -73,7 +98,14 @@ export function ActionForm({
       <Button type="submit" className="h-11 px-6" disabled={pending}>
         {pending ? "Saving…" : submitLabel}
       </Button>
-      {notice && (
+      {dirty && !pending && (
+        <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
+          <span aria-hidden className="size-2 rounded-full bg-amber-500" />
+          Unsaved changes
+        </p>
+      )}
+      {/* an error stays; "Saved." gives way once something is changed again */}
+      {notice && (notice.bad || !dirty) && (
         <p
           role={notice.bad ? "alert" : "status"}
           className={
@@ -87,7 +119,15 @@ export function ActionForm({
   );
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      onSubmit={submit}
+      onInputCapture={checkSoon}
+      onChangeCapture={checkSoon}
+      onClickCapture={checkSoon}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       {stickySave && saveRow}
       {children}
       {!stickySave && saveRow}

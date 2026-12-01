@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: "Unsaved changes" beside Save
+
+- At Talal's request every settings form shows "Unsaved changes" next to its Save button as soon as a value differs from what was last saved, whether it was typed, picked from a list or set by a click on a theme or tile. Putting the old value back clears it. Things that save by themselves (uploads) do not count.
+
 ## 2026-12-01: The Visit us section can be customised
 
 - At Talal's request the dealer chooses what the home page's "Visit us" section shows (address, hours and map; map only; map and address; or details only), where the map sits (right, left, above or below the details) and how wide the map is when it has its own row (medium, as wide as the content, or edge to edge of the screen).

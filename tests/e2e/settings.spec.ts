@@ -834,6 +834,43 @@ test("the Visit us section shows what the dealer chooses, where they choose", as
   await save(page);
 });
 
+test("the settings say when there are unsaved changes", async ({ page }) => {
+  await login(page);
+  const unsaved = page.getByText("Unsaved changes");
+
+  // a typed field
+  await page.goto("/admin/settings?tab=profile");
+  await expect(unsaved).toHaveCount(0);
+  await expect(async () => {
+    await page.getByLabel("City").fill("Hamilton");
+    await expect(unsaved).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  // putting the old value back clears it
+  await page.getByLabel("City").fill("Toronto");
+  await expect(unsaved).toHaveCount(0);
+
+  // a clicked choice: a ready-made theme changes many values at once
+  await page.goto("/admin/settings?tab=branding");
+  await expect(unsaved).toHaveCount(0);
+  await expect(async () => {
+    await page.getByRole("button", { name: /^Cinema/ }).click();
+    await expect(unsaved).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await save(page);
+  await expect(unsaved).toHaveCount(0);
+
+  // changing again hides "Saved." and shows the warning
+  await page.getByLabel("Footer", { exact: true }).selectOption("centered");
+  await expect(unsaved).toBeVisible();
+  await expect(page.getByText("Saved.")).toHaveCount(0);
+
+  // put the seed look back
+  await page.getByRole("button", { name: /^Modern/ }).click();
+  await page.getByLabel("Primary colour", { exact: true }).fill("#D9480F");
+  await save(page);
+  await expect(unsaved).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");
