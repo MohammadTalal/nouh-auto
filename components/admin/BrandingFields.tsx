@@ -143,6 +143,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     ...look,
     heroTintOpacity: look.heroTintOpacity ?? undefined,
     heroTextOpacity: look.heroTextOpacity ?? undefined,
+    heroSearchOpacity: look.heroSearchOpacity ?? undefined,
     brand: valid.primary,
     brandForeground: foreground,
     secondary: valid.secondary,
@@ -554,6 +555,68 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 </>
               )}
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="heroSearchOpacity">
+                Search box over the top photo
+                {look.heroSearchOpacity !== null &&
+                  ` (${look.heroSearchOpacity}%)`}
+              </Label>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={look.heroSearchOpacity === null}
+                  onChange={(event) =>
+                    setLook({
+                      ...look,
+                      heroSearchOpacity: event.target.checked ? null : 70,
+                    })
+                  }
+                />
+                Fully solid search box
+              </label>
+              {look.heroSearchOpacity !== null && (
+                <>
+                  <input
+                    id="heroSearchOpacity"
+                    name="heroSearchOpacity"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={look.heroSearchOpacity}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroSearchOpacity: Number(event.target.value),
+                      })
+                    }
+                    className="h-11 w-full"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Lower makes the box behind the search more see-through. The
+                    fields and the button stay solid.
+                  </p>
+                </>
+              )}
+            </div>
+            <Choice
+              name="heroPosition"
+              label="Part of the top photo to keep in view"
+              value={look.heroPosition}
+              onChange={(heroPosition) => setLook({ ...look, heroPosition })}
+              options={[
+                ["center", "Centre"],
+                ["top", "Top"],
+                ["bottom", "Bottom"],
+                ["left", "Left"],
+                ["right", "Right"],
+                ["top-left", "Top left"],
+                ["top-right", "Top right"],
+                ["bottom-left", "Bottom left"],
+                ["bottom-right", "Bottom right"],
+              ]}
+            />
             <Choice
               name="cardRatio"
               label="Car photo shape"

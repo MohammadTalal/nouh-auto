@@ -37,6 +37,18 @@ export const LAYOUT_OPTIONS = {
   topBar: ["show", "hide"],
   footerStyle: ["columns", "centered"],
   cardRatio: ["4:3", "16:9", "1:1"],
+  // which part of the hero photo or video stays in view when it is cropped
+  heroPosition: [
+    "center",
+    "top",
+    "bottom",
+    "left",
+    "right",
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right",
+  ],
 } as const;
 export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
   keyof typeof LAYOUT_OPTIONS
@@ -138,6 +150,18 @@ export const themeSchema = z.object({
     .default("columns")
     .catch("columns"),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio).default("4:3").catch("4:3"),
+  heroPosition: z
+    .enum(LAYOUT_OPTIONS.heroPosition)
+    .default("center")
+    .catch("center"),
+  // how solid the search box over the hero is, 0 to 100; unset: fully solid
+  heroSearchOpacity: z
+    .number()
+    .int()
+    .min(0)
+    .max(100)
+    .optional()
+    .catch(undefined),
   // how solid the shade over the hero photo is, 0 to 100; unset: the built-in shade
   heroTintOpacity: z.number().int().min(0).max(100).optional().catch(undefined),
   // how solid the headline text over the hero is, 20 to 100; unset: fully solid

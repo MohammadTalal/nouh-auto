@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Search box strength and hero photo position
+
+- At Talal's request: `heroSearchOpacity` (0 to 100) makes the box behind the home page search see-through. Only the box fades; the fields and the button stay solid so the search stays usable. Under 50 on a photo or video, the field labels turn white with a soft shadow so they can still be read.
+- At Talal's request: `heroPosition` picks which part of the top photo or video stays in view when it is cropped (nine positions).
+
 ## 2026-12-01: Headline text strength and editable highlights
 
 - At Talal's request: `heroTextOpacity` (20 to 100), a slider for how see-through the headline text over the top photo or video is. The search box stays solid.

@@ -226,6 +226,11 @@ test("the see-through menu stays on the home page only, and the colour strength 
   await page.getByRole("button", { name: /^Neon/ }).click();
   await page.getByLabel("Automatic strength").uncheck();
   await page.getByLabel(/^Strength of that colour/).fill("40");
+  await page.getByLabel("Fully solid search box").uncheck();
+  await page.getByLabel(/^Search box over the top photo/).fill("30");
+  await page
+    .getByLabel("Part of the top photo to keep in view")
+    .selectOption("bottom-right");
   await save(page);
 
   const menuOverlap = () =>
@@ -240,6 +245,22 @@ test("the see-through menu stays on the home page only, and the colour strength 
       .first()
       .evaluate((node) => getComputedStyle(node).opacity),
   ).toBe("0.4");
+  // the photo keeps its bottom right in view and the search box is see-through
+  expect(
+    await page
+      .locator("[data-hero-media] > img")
+      .evaluate((node) => getComputedStyle(node).objectPosition),
+  ).toBe("100% 100%");
+  const search = page.getByRole("search", { name: "Find a car" });
+  expect(
+    await search.evaluate((node) => getComputedStyle(node).backgroundColor),
+  ).toMatch(/0\.3\)$/);
+  expect(
+    await search
+      .getByRole("combobox")
+      .first()
+      .evaluate((node) => getComputedStyle(node).backgroundColor),
+  ).not.toMatch(/0\.3\)$/);
 
   // a click to another page must put the normal menu back
   await page.locator(`summary[aria-label="Menu"]`).click();

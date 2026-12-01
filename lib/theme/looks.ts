@@ -21,12 +21,15 @@ export type LookFields = Pick<
   | "topBar"
   | "footerStyle"
   | "cardRatio"
+  | "heroPosition"
 > & {
   headingFont: NonNullable<Theme["headingFont"]>;
   // null: the built-in shade over the top photo
   heroTintOpacity: number | null;
   // null: fully solid headline text
   heroTextOpacity: number | null;
+  // null: a fully solid search box
+  heroSearchOpacity: number | null;
 };
 
 export type Look = LookFields & {
@@ -55,6 +58,8 @@ const BASE: LookFields = {
   cardRatio: "4:3",
   heroTintOpacity: null,
   heroTextOpacity: null,
+  heroSearchOpacity: null,
+  heroPosition: "center",
 };
 
 const look = (
@@ -86,6 +91,8 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     cardRatio: theme.cardRatio,
     heroTintOpacity: theme.heroTintOpacity ?? null,
     heroTextOpacity: theme.heroTextOpacity ?? null,
+    heroSearchOpacity: theme.heroSearchOpacity ?? null,
+    heroPosition: theme.heroPosition,
   };
 }
 

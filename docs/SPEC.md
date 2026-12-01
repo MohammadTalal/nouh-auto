@@ -918,6 +918,8 @@ type Theme = {
   cardRatio?: "4:3" | "16:9" | "1:1"; // car photo shape
   heroTintOpacity?: number; // 0 to 100: how solid the shade over the hero media is
   heroTextOpacity?: number; // 20 to 100: how solid the headline text over the hero is
+  heroSearchOpacity?: number; // 0 to 100: how solid the box behind the hero search is
+  heroPosition?: string; // "center", "top", "bottom-left" and so on: the part of the hero media kept in view
   // the dealer's own highlights row (1 to 4); unset: a list that follows `features`
   highlights?: Array<{
     icon: string; // one of a fixed list

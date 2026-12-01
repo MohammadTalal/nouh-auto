@@ -165,6 +165,13 @@ const brandingSchema = z.object({
   topBar: z.enum(LAYOUT_OPTIONS.topBar),
   footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio),
+  heroPosition: z.enum(LAYOUT_OPTIONS.heroPosition),
+  heroSearchOpacity: z
+    .number("Enter a search box strength from 0 to 100.")
+    .int("Enter a search box strength from 0 to 100.")
+    .min(0, "Enter a search box strength from 0 to 100.")
+    .max(100, "Enter a search box strength from 0 to 100.")
+    .optional(),
   heroTextOpacity: z
     .number("Enter a text strength from 20 to 100.")
     .int("Enter a text strength from 20 to 100.")
@@ -205,6 +212,10 @@ function parseBranding(form: FormData): Parsed<Theme> {
       headingFont: blank(read(form, "headingFont")),
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
+      heroSearchOpacity:
+        read(form, "heroSearchOpacity") === ""
+          ? undefined
+          : Number(read(form, "heroSearchOpacity")),
       heroTextOpacity:
         read(form, "heroTextOpacity") === ""
           ? undefined

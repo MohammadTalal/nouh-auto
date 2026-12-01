@@ -142,6 +142,18 @@ export function HeroSection({
     layout === "halves" && Boolean(video || dealer.heroImageUrl || cover);
   const hasMedia = !side && Boolean(video || dealer.heroImageUrl);
 
+  // which part of the photo or video stays in view when it is cropped
+  const position = {
+    objectPosition: dealer.theme.heroPosition.replace("-", " "),
+  };
+  // the dealer's own strength for the search box; a faint box gets white labels
+  const box = dealer.theme.heroSearchOpacity;
+  const faintBox = hasMedia && box !== undefined && box < 50;
+  const searchLabel = cn(
+    "flex flex-col gap-1 text-sm font-medium",
+    faintBox &&
+      "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.7)] [&>select]:[text-shadow:none]",
+  );
   const media = (className: string) =>
     video ? (
       <video
@@ -152,6 +164,7 @@ export function HeroSection({
         loop
         playsInline
         aria-hidden
+        style={position}
         className={className}
       />
     ) : dealer.heroImageUrl ? (
@@ -161,6 +174,7 @@ export function HeroSection({
         width={1920}
         height={1080}
         fetchPriority="high"
+        style={position}
         className={className}
       />
     ) : null;
@@ -260,14 +274,24 @@ export function HeroSection({
               method="get"
               role="search"
               aria-label="Find a car"
+              style={
+                box === undefined
+                  ? undefined
+                  : {
+                      backgroundColor: `color-mix(in oklab, var(--hero-box) ${box}%, transparent)`,
+                    }
+              }
               className={cn(
-                "mt-2 grid w-full gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl dark:bg-card dark:ring-1 dark:ring-white/10",
+                "mt-2 grid w-full gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl [--hero-box:var(--background)] dark:bg-card dark:ring-1 dark:ring-white/10 dark:[--hero-box:var(--card)]",
+                box !== undefined &&
+                  box < 100 &&
+                  "shadow-none backdrop-blur-sm",
                 layout === "search"
                   ? "sm:grid-cols-2 lg:grid-cols-4"
                   : "max-w-3xl sm:grid-cols-3",
               )}
             >
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={searchLabel}>
                 Make
                 <select name="make" defaultValue="" className={selectClass}>
                   <option value="">Any make</option>
@@ -278,7 +302,7 @@ export function HeroSection({
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={searchLabel}>
                 Body type
                 <select name="body" defaultValue="" className={selectClass}>
                   <option value="">Any body type</option>
@@ -289,7 +313,7 @@ export function HeroSection({
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={searchLabel}>
                 Max price
                 <select name="priceMax" defaultValue="" className={selectClass}>
                   <option value="">Any price</option>
@@ -336,6 +360,7 @@ export function HeroSection({
                 width={cover.width}
                 height={cover.height}
                 fetchPriority="high"
+                style={position}
                 className="absolute inset-0 size-full object-cover"
               />
             ))}

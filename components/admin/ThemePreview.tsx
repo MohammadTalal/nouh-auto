@@ -150,6 +150,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
   const stacked = hero === "full" || theme.headerStyle === "overlay";
   const photoTop = stacked || (heroUrl !== null && hero !== "halves");
   const tint = theme.heroTintOpacity;
+  const position = { objectPosition: theme.heroPosition.replace("-", " ") };
   const textStyle =
     theme.heroTextOpacity === undefined
       ? undefined
@@ -210,15 +211,27 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       <p style={textStyle} className="opacity-90">
         Quality used cars at fair prices.
       </p>
-      {hero === "search" && (
-        <span className="mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground">
+      {
+        <span
+          style={
+            theme.heroSearchOpacity === undefined
+              ? undefined
+              : {
+                  backgroundColor: `color-mix(in oklab, var(--background) ${theme.heroSearchOpacity}%, transparent)`,
+                }
+          }
+          className={cn(
+            "mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground [&>span]:bg-background",
+            hero === "search" && "self-stretch",
+          )}
+        >
           <span className="flex-1 rounded border px-2 py-1">Any make</span>
           <span className="flex-1 rounded border px-2 py-1">Any price</span>
           <span className="btn-primary rounded bg-brand px-3 py-1 font-semibold text-brand-foreground">
             Search
           </span>
         </span>
-      )}
+      }
     </div>
   );
 
@@ -254,6 +267,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
             alt=""
             width={480}
             height={270}
+            style={position}
             className="absolute inset-0 -z-20 size-full object-cover"
           />
         )}
@@ -277,6 +291,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
             alt=""
             width={480}
             height={270}
+            style={position}
             className="w-1/2 object-cover"
           />
         ) : (
