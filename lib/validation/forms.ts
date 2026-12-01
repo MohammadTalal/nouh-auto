@@ -2,6 +2,12 @@
 import { z } from "zod";
 import { isGoogleMapsUrl } from "./urls";
 import { libraryVideoId } from "@/lib/storage/library";
+import {
+  DEFAULT_SLIDE_SECONDS,
+  MAX_SLIDES,
+  resolveSlide,
+  SLIDE_SECONDS,
+} from "@/lib/storage/slides";
 import { videoRefPath } from "@/lib/storage/video-rules";
 import { isDarkColour } from "@/lib/theme/palette";
 import {
@@ -264,6 +270,9 @@ export type HomeValues = z.infer<typeof homeSchema> & {
   homeSections: HomeSections;
   // undefined: use the automatic highlights
   highlights?: Highlight[];
+  // undefined: no slideshow
+  heroSlides?: string[];
+  heroSlideSeconds: number;
 };
 
 function parseHome(form: FormData): Parsed<HomeValues> {
@@ -304,9 +313,34 @@ function parseHome(form: FormData): Parsed<HomeValues> {
     if (!parsed.success) return failure(parsed.error);
     highlights = parsed.data;
   }
+  let heroSlides: string[] | undefined;
+  const ownSlides = read(form, "heroSlides");
+  if (ownSlides) {
+    let list: unknown;
+    try {
+      list = JSON.parse(ownSlides);
+    } catch {
+      return { ok: false, error: "The slideshow is not valid." };
+    }
+    const parsed = z.array(z.string()).max(MAX_SLIDES).safeParse(list);
+    if (!parsed.success || parsed.data.some((ref) => !resolveSlide(ref))) {
+      return { ok: false, error: "The slideshow is not valid." };
+    }
+    if (parsed.data.length > 0) heroSlides = parsed.data;
+  }
+  const seconds = Number(read(form, "heroSlideSeconds"));
+  const heroSlideSeconds = SLIDE_SECONDS.some((value) => value === seconds)
+    ? seconds
+    : DEFAULT_SLIDE_SECONDS;
   return {
     ok: true,
-    data: { ...base.data, homeSections: sections.data, highlights },
+    data: {
+      ...base.data,
+      homeSections: sections.data,
+      highlights,
+      heroSlides,
+      heroSlideSeconds,
+    },
   };
 }
 

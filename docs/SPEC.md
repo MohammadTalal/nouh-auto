@@ -923,6 +923,10 @@ type Theme = {
   heroTextOpacity?: number; // 20 to 100: how solid the headline text over the hero is
   heroSearchOpacity?: number; // 0 to 100: how solid the box behind the hero search is
   heroPosition?: string; // "center", "top", "bottom-left" and so on: the part of the hero media kept in view
+  // the home page slideshow: up to 6 saved entries in order, each a library photo
+  // or video or one of the dealer's own uploads (never a link); unset: no slideshow
+  heroSlides?: string[];
+  heroSlideSeconds?: number; // seconds each photo stays; a video plays to its end
   // the dealer's own highlights row (1 to 4); unset: a list that follows `features`
   highlights?: Array<{
     icon: string; // one of a fixed list

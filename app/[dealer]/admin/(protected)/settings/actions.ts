@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/admin-settings";
 import { isDealerAssetPath } from "@/lib/storage/paths";
 import { removeFiles } from "@/lib/storage/server";
+import { slidePhotoPath, slidePhotoRef } from "@/lib/storage/slides";
 import {
   isDealerVideoPath,
   videoRef,
@@ -75,10 +76,15 @@ export async function saveSettingsAction(
   } else if (kind === "branding") {
     const parsed = FORM_PARSERS.branding(formData);
     if (!parsed.ok) return parsed;
-    // the highlights are saved from the Home page tab; keep them
+    // the highlights and the slideshow are saved from the Home page tab; keep them
     const current = await currentTheme(supabase, dealer.id);
     saved = await adminUpdateDealer(supabase, dealer.id, {
-      theme: { ...parsed.data, highlights: current.highlights },
+      theme: {
+        ...parsed.data,
+        highlights: current.highlights,
+        heroSlides: current.heroSlides,
+        heroSlideSeconds: current.heroSlideSeconds,
+      },
     });
   } else if (kind === "home") {
     const parsed = FORM_PARSERS.home(formData);
@@ -89,6 +95,16 @@ export async function saveSettingsAction(
     if (uploaded && !isDealerVideoPath(uploaded, dealer.id)) {
       return { ok: false, error: TRY_AGAIN };
     }
+    // and so must every own photo or video in the slideshow
+    const foreign = (value.heroSlides ?? []).some((ref) => {
+      const photo = slidePhotoPath(ref);
+      const clip = videoRefPath(ref);
+      return (
+        (photo !== null && !isDealerAssetPath(photo, dealer.id, "slide")) ||
+        (clip !== null && !isDealerVideoPath(clip, dealer.id))
+      );
+    });
+    if (foreign) return { ok: false, error: TRY_AGAIN };
     saved = await adminUpdateDealer(supabase, dealer.id, {
       hero_headline: value.heroHeadline ?? null,
       hero_subheadline: value.heroSubheadline ?? null,
@@ -98,6 +114,8 @@ export async function saveSettingsAction(
       theme: {
         ...(await currentTheme(supabase, dealer.id)),
         highlights: value.highlights,
+        heroSlides: value.heroSlides,
+        heroSlideSeconds: value.heroSlideSeconds,
       },
     });
   } else if (kind === "features") {
@@ -164,6 +182,34 @@ export async function deleteHeroVideoAction(
   const settings = await adminGetSettings(supabase, dealer.id);
   if (settings?.dealer.hero_video_url === videoRef(path)) {
     await adminUpdateDealer(supabase, dealer.id, { hero_video_url: null });
+  }
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// deletes one of the dealer's slideshow photos and takes it out of the slideshow
+export async function deleteHeroSlideAction(
+  path: string,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  if (!isDealerAssetPath(path, dealer.id, "slide")) {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  await removeFiles(supabase, "dealer-assets", [path]);
+  const theme = await currentTheme(supabase, dealer.id);
+  const remaining = (theme.heroSlides ?? []).filter(
+    (ref) => ref !== slidePhotoRef(path),
+  );
+  if (remaining.length !== (theme.heroSlides ?? []).length) {
+    await adminUpdateDealer(supabase, dealer.id, {
+      theme: {
+        ...theme,
+        heroSlides: remaining.length > 0 ? remaining : undefined,
+      },
+    });
   }
 
   updateTag(`dealer:${dealer.id}`);

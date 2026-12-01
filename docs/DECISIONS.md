@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: A slideshow at the top of the home page
+
+- At Talal's request the dealer can choose up to 6 photos and videos for the top of the home page, in order, shown one after another with a soft fade. Each photo stays 4, 6, 8 or 10 seconds; a video plays to its end. While the slideshow is on it replaces the single hero image and moving background.
+- The dealer can upload up to 7 of their own slideshow photos. They go in the existing `dealer-assets` bucket as `{dealer id}/slide-{time}`, so no migration. Their own uploaded videos can be used too. Links cannot be slides.
+- The list is stored in `theme.heroSlides` as references and saved from the Home page tab, like the highlights. The save checks that every own file belongs to that dealer.
+- Only the slide on screen and its neighbours are in the page, and a video loads only when its turn comes, so a long slideshow does not slow the first view.
+- A visitor who asked their device for less motion sees only the first slide.
+
 ## 2026-12-01: No car at the top of the home page
 
 - At Talal's request the top section no longer shows a featured car beside the headline, in any theme or layout. The "split" layout is now simply the headline on the left. The "two halves" layout shows the dealer's top photo or video on its other side, never a car photo. Cars start in the Featured cars section.

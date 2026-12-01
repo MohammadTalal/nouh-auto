@@ -9,7 +9,11 @@ const AS_IS: Record<string, string> = {
   "image/webp": "webp",
   "image/jpeg": "jpg",
 };
-const RESIZE: Partial<Record<AssetKind, number>> = { hero: 1920, team: 480 };
+const RESIZE: Partial<Record<AssetKind, number>> = {
+  hero: 1920,
+  slide: 1920,
+  team: 480,
+};
 
 // returns the stored path; throws "unsupported" for a file type we cannot use
 export async function uploadDealerAsset(

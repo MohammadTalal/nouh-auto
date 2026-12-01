@@ -478,6 +478,76 @@ test("staff upload their own background video, use it and delete it", async ({
   await expect(page.locator("section video")).toHaveCount(0);
 });
 
+test("staff build a slideshow from ready-made and own photos, and it plays", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  // retried: a checkbox only works once the page's scripts have loaded
+  await expect(async () => {
+    await page.getByLabel("Show a slideshow").check();
+    await expect(page.getByText("0 of 6 chosen.")).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass();
+
+  await page
+    .getByRole("button", { name: "Add to the slideshow: Open highway" })
+    .click();
+  await page
+    .getByRole("button", { name: "Add to the slideshow: Row of SUVs" })
+    .click();
+  const own = await sharp({
+    create: { width: 1600, height: 900, channels: 3, background: "#0f766e" },
+  })
+    .jpeg()
+    .toBuffer();
+  await page
+    .getByLabel("Choose a slideshow photo to upload")
+    .setInputFiles({ name: "lot.jpg", mimeType: "image/jpeg", buffer: own });
+  await expect(page.getByText("Photo added.")).toBeVisible();
+  await expect(page.getByText("3 of 6 chosen.")).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Remove from the slideshow: My photo 1",
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Seconds each photo stays").selectOption("4");
+  await save(page);
+
+  // the first photo shows at once; a few seconds later the second has taken over
+  await page.goto("/");
+  const shown = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-hero] img")]
+        .filter((image) => getComputedStyle(image).opacity === "1")
+        .map((image) => image.getAttribute("src")),
+    );
+  await expect.poll(shown).toEqual(["/library/photos/open-highway.webp"]);
+  await expect
+    .poll(shown, { timeout: 12_000 })
+    .toEqual(["/library/photos/suv-row.webp"]);
+
+  // deleting the own photo takes it out of the saved slideshow too
+  await page.goto("/admin/settings?tab=home");
+  await page.getByRole("button", { name: "Delete my photo 1" }).click();
+  await expect(page.getByText("Photo deleted.")).toBeVisible();
+  await expect(page.getByText("2 of 6 chosen.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("2 of 6 chosen.")).toBeVisible();
+
+  // switch the slideshow off again
+  await expect(async () => {
+    await page.getByLabel("Show a slideshow").uncheck();
+    await expect(page.getByText("of 6 chosen.")).toHaveCount(0, {
+      timeout: 2000,
+    });
+  }).toPass();
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator("[data-hero] img")).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

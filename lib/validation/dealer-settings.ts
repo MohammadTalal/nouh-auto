@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_SLIDES } from "@/lib/storage/slides";
 import { contrast, readableOn } from "@/lib/theme/palette";
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -185,6 +186,14 @@ export const themeSchema = z.object({
     .max(100)
     .optional()
     .catch(undefined),
+  // the home page slideshow: saved entries in order (saved from the Home page tab)
+  heroSlides: z
+    .array(z.string().max(200))
+    .max(MAX_SLIDES)
+    .optional()
+    .catch(undefined),
+  // seconds each photo stays; unset: the default
+  heroSlideSeconds: z.number().int().min(3).max(20).optional().catch(undefined),
   // the dealer's own highlights; unset: the automatic list (saved from the Home page tab)
   highlights: highlightsSchema.optional().catch(undefined),
 });

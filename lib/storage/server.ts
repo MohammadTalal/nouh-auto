@@ -1,5 +1,6 @@
 import "server-only";
 import type { SessionClient } from "@/lib/supabase/session";
+import { isDealerAssetPath } from "./paths";
 import type { Bucket } from "./urls";
 import { isDealerVideoPath } from "./video-rules";
 
@@ -38,6 +39,21 @@ export async function listDealerVideos(
   return (data ?? [])
     .map((file) => `${dealerId}/${file.name}`)
     .filter((path) => isDealerVideoPath(path, dealerId))
+    .sort()
+    .reverse();
+}
+
+// the dealer's own slideshow photos, newest first
+export async function listDealerSlides(
+  supabase: SessionClient,
+  dealerId: string,
+): Promise<string[]> {
+  const { data } = await supabase.storage
+    .from("dealer-assets")
+    .list(dealerId, { limit: 200 });
+  return (data ?? [])
+    .map((file) => `${dealerId}/${file.name}`)
+    .filter((path) => isDealerAssetPath(path, dealerId, "slide"))
     .sort()
     .reverse();
 }

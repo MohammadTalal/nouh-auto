@@ -31,10 +31,12 @@ import { formatPrice, telHref } from "@/lib/inventory/format";
 import { defaultHighlights, highlightHref } from "@/lib/inventory/highlights";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
+import { DEFAULT_SLIDE_SECONDS, resolveSlides } from "@/lib/storage/slides";
 import { carGridClass } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import type { Highlight } from "@/lib/validation/dealer-settings";
+import { HeroSlideshow } from "./HeroSlideshow";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
 import { ReviewList } from "./ReviewList";
@@ -89,8 +91,11 @@ export function HeroSection({
   const centered = layout === "centered" || layout === "full";
   const small = layout === "compact" || layout === "search";
   // two halves: the photo or video sits beside the text, not behind it
-  const side = layout === "halves" && Boolean(video || dealer.heroImageUrl);
-  const hasMedia = !side && Boolean(video || dealer.heroImageUrl);
+  // several photos and videos, one after another; they replace the single one
+  const slides = resolveSlides(dealer.theme.heroSlides);
+  const anyMedia = Boolean(slides.length || video || dealer.heroImageUrl);
+  const side = layout === "halves" && anyMedia;
+  const hasMedia = !side && anyMedia;
 
   // which part of the photo or video stays in view when it is cropped
   const position = {
@@ -105,7 +110,14 @@ export function HeroSection({
       "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.7)] [&>select]:[text-shadow:none]",
   );
   const media = (className: string) =>
-    video ? (
+    slides.length > 0 ? (
+      <HeroSlideshow
+        slides={slides}
+        seconds={dealer.theme.heroSlideSeconds ?? DEFAULT_SLIDE_SECONDS}
+        className={className}
+        style={position}
+      />
+    ) : video ? (
       <video
         src={video.src}
         poster={dealer.heroImageUrl ?? video.poster ?? undefined}

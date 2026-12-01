@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
 import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
+import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
 import { HighlightsEditor } from "@/components/admin/HighlightsEditor";
 import { HeroVideoPicker } from "@/components/admin/HeroVideoPicker";
 import { AreaField, CheckField, TextField } from "@/components/admin/fields";
@@ -12,13 +13,15 @@ import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetSettings } from "@/lib/db/admin-settings";
 import { defaultHighlights } from "@/lib/inventory/highlights";
 import { heroVideo } from "@/lib/storage/library";
-import { listDealerVideos } from "@/lib/storage/server";
+import { listDealerSlides, listDealerVideos } from "@/lib/storage/server";
+import { DEFAULT_SLIDE_SECONDS } from "@/lib/storage/slides";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
 import { FEATURE_KEYS, SOCIAL_KEYS } from "@/lib/validation/forms";
 import {
+  deleteHeroSlideAction,
   deleteHeroVideoAction,
   saveAssetAction,
   saveSettingsAction,
@@ -85,6 +88,10 @@ export default async function AdminSettingsPage({
   const videos =
     tab === "home"
       ? await listDealerVideos(await sessionClient(), dealer.id)
+      : [];
+  const slidePhotos =
+    tab === "home"
+      ? await listDealerSlides(await sessionClient(), dealer.id)
       : [];
   const asset = (kind: "logo" | "favicon" | "hero") =>
     saveAssetAction.bind(null, kind);
@@ -283,6 +290,14 @@ export default async function AdminSettingsPage({
               name="aboutBlurb"
               label="About text"
               defaultValue={row.about_blurb}
+            />
+            <HeroSlidesEditor
+              saved={theme.heroSlides ?? []}
+              seconds={theme.heroSlideSeconds ?? DEFAULT_SLIDE_SECONDS}
+              dealerId={dealer.id}
+              photos={slidePhotos}
+              videos={videos}
+              removePhoto={deleteHeroSlideAction}
             />
             <HighlightsEditor
               saved={theme.highlights ?? null}
