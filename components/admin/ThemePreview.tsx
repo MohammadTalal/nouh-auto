@@ -44,6 +44,18 @@ const BAR_ALIGN: Record<Theme["topBarAlign"], string> = {
   center: "justify-center",
   right: "justify-end",
 };
+// the footer's tone swaps what its colour pair means, as on the site
+const FOOTER_TONES: Record<Theme["footerTone"], CSSProperties> = {
+  secondary: {},
+  primary: {
+    "--site-secondary": "var(--brand)",
+    "--site-secondary-foreground": "var(--brand-foreground)",
+  } as CSSProperties,
+  plain: {
+    "--site-secondary": "var(--background)",
+    "--site-secondary-foreground": "var(--foreground)",
+  } as CSSProperties,
+};
 const SPACING: Record<Theme["spacing"], string> = {
   compact: "py-3",
   normal: "py-5",
@@ -535,15 +547,76 @@ export function ThemePreview({
         </div>
       </div>
 
-      <div
-        data-part="footer"
-        className={cn(
-          "border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground",
-          theme.footerStyle === "centered" && "text-center",
+      <div data-part="footer" style={FOOTER_TONES[theme.footerTone]}>
+        {theme.footerAddressBar === "show" && (
+          <p className="bg-site-secondary px-4 py-1.5 text-center text-xs font-semibold text-site-secondary-foreground">
+            We are located at your address
+          </p>
         )}
-      >
-        <p className="font-semibold">Footer</p>
-        <p className="opacity-75">Address · Phone · Hours</p>
+        <div
+          className={cn(
+            "flex gap-4 border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground",
+            theme.footerStyle === "centered" &&
+              "flex-col items-center text-center",
+            theme.footerStyle === "minimal" && "items-center justify-between",
+            theme.footerStyle === "columns" && "justify-between",
+            theme.footerStyle === "four" && "justify-between",
+          )}
+        >
+          {theme.footerStyle === "four" ? (
+            <>
+              {["Explore", "More"].map((title) => (
+                <div key={title}>
+                  <p className="mb-1 border-b-2 border-site-accent pb-0.5 font-semibold uppercase">
+                    {title}
+                  </p>
+                  <p className="opacity-75">Link</p>
+                  <p className="opacity-75">Link</p>
+                </div>
+              ))}
+              {theme.footerHours === "show" && (
+                <div>
+                  <p className="mb-1 border-b-2 border-site-accent pb-0.5 font-semibold uppercase">
+                    Hours
+                  </p>
+                  <p className="opacity-75">Mon 9 to 5</p>
+                  <p className="opacity-75">Sun closed</p>
+                </div>
+              )}
+              <div>
+                <p className="mb-1 border-b-2 border-site-accent pb-0.5 font-semibold uppercase">
+                  Contact
+                </p>
+                <p className="opacity-75">Address</p>
+                <p className="opacity-75">Phone</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="font-semibold">Your dealership</p>
+                {theme.footerStyle !== "minimal" && (
+                  <p className="opacity-75">Address · Phone</p>
+                )}
+                {theme.footerSocials !== "hide" && (
+                  <p
+                    className={cn(
+                      "mt-1 opacity-75",
+                      theme.footerSocials === "buttons" &&
+                        "inline-block rounded-full border px-2",
+                    )}
+                  >
+                    Instagram
+                  </p>
+                )}
+              </div>
+              {theme.footerHours === "show" && (
+                <p className="opacity-75">Mon 9 to 5 · Sun closed</p>
+              )}
+              <p className="opacity-75">Inventory · Contact · Privacy</p>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

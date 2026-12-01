@@ -914,7 +914,12 @@ type Theme = {
   heroTint?: "dark" | "brand"; // the shade over the hero photo or video
   headingStyle?: "bar" | "plain" | "centered"; // section headings
   topBar?: "show" | "hide"; // the address and phone bar above the menu
-  footerStyle?: "columns" | "centered";
+  footerStyle?: "columns" | "centered" | "four" | "minimal";
+  footerTone?: "secondary" | "primary" | "plain"; // the footer's colour
+  footerHours?: "hide" | "show";
+  footerSocials?: "text" | "buttons" | "hide";
+  footerAddressBar?: "hide" | "show"; // a strip with the address above the footer
+  footerBadges?: Array<{ path: string; name: string }>; // up to 6 uploaded badges; name is the alt text
   filterStyle?: "list" | "card" | "boxes" | "chips"; // the car filters on the inventory pages
   filterPlace?: "left" | "right" | "top";
   topBarContent?: "both" | "address" | "phone" | "none"; // what the top bar shows

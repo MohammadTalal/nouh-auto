@@ -36,7 +36,13 @@ export const LAYOUT_OPTIONS = {
   heroTint: ["dark", "brand"],
   headingStyle: ["bar", "plain", "centered"],
   topBar: ["show", "hide"],
-  footerStyle: ["columns", "centered"],
+  footerStyle: ["columns", "centered", "four", "minimal"],
+  // the footer's colour: the secondary colour, the primary colour, or the page's own
+  footerTone: ["secondary", "primary", "plain"],
+  footerHours: ["hide", "show"],
+  footerSocials: ["text", "buttons", "hide"],
+  // a strip with the address, right above the footer
+  footerAddressBar: ["hide", "show"],
   // the car filters on the inventory pages: how they look and where they sit
   filterStyle: ["list", "card", "boxes", "chips"],
   filterPlace: ["left", "right", "top"],
@@ -118,6 +124,7 @@ export const HIGHLIGHT_LINKS = [
   "reviews",
 ] as const;
 export const MAX_HIGHLIGHTS = 4;
+export const MAX_FOOTER_BADGES = 6;
 export const highlightsSchema = z
   .array(
     z.object({
@@ -180,6 +187,19 @@ export const themeSchema = z.object({
   heroTint: z.enum(LAYOUT_OPTIONS.heroTint).default("dark").catch("dark"),
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle).default("bar").catch("bar"),
   topBar: z.enum(LAYOUT_OPTIONS.topBar).default("show").catch("show"),
+  footerTone: z
+    .enum(LAYOUT_OPTIONS.footerTone)
+    .default("secondary")
+    .catch("secondary"),
+  footerHours: z.enum(LAYOUT_OPTIONS.footerHours).default("hide").catch("hide"),
+  footerSocials: z
+    .enum(LAYOUT_OPTIONS.footerSocials)
+    .default("text")
+    .catch("text"),
+  footerAddressBar: z
+    .enum(LAYOUT_OPTIONS.footerAddressBar)
+    .default("hide")
+    .catch("hide"),
   filterStyle: z.enum(LAYOUT_OPTIONS.filterStyle).default("list").catch("list"),
   filterPlace: z.enum(LAYOUT_OPTIONS.filterPlace).default("left").catch("left"),
   topBarContent: z
@@ -235,6 +255,17 @@ export const themeSchema = z.object({
     .catch(undefined),
   // seconds each photo stays; unset: the default
   heroSlideSeconds: z.number().int().min(3).max(20).optional().catch(undefined),
+  // the dealer's membership badges for the footer (saved from their own uploads)
+  footerBadges: z
+    .array(
+      z.object({
+        path: z.string().max(200),
+        name: z.string().trim().min(1).max(40),
+      }),
+    )
+    .max(MAX_FOOTER_BADGES)
+    .optional()
+    .catch(undefined),
   // the storage path of the dealer's vehicle history badge (saved from its own upload)
   historyBadge: z.string().max(200).optional().catch(undefined),
   // the dealer's own highlights; unset: the automatic list (saved from the Home page tab)

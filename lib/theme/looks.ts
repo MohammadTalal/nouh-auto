@@ -20,6 +20,10 @@ export type LookFields = Pick<
   | "headingStyle"
   | "topBar"
   | "footerStyle"
+  | "footerTone"
+  | "footerHours"
+  | "footerSocials"
+  | "footerAddressBar"
   | "filterStyle"
   | "filterPlace"
   | "topBarContent"
@@ -61,6 +65,10 @@ const BASE: LookFields = {
   headingStyle: "bar",
   topBar: "show",
   footerStyle: "columns",
+  footerTone: "secondary",
+  footerHours: "hide",
+  footerSocials: "text",
+  footerAddressBar: "hide",
   filterStyle: "list",
   filterPlace: "left",
   topBarContent: "both",
@@ -100,6 +108,10 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     headingStyle: theme.headingStyle,
     topBar: theme.topBar,
     footerStyle: theme.footerStyle,
+    footerTone: theme.footerTone,
+    footerHours: theme.footerHours,
+    footerSocials: theme.footerSocials,
+    footerAddressBar: theme.footerAddressBar,
     filterStyle: theme.filterStyle,
     filterPlace: theme.filterPlace,
     topBarContent: theme.topBarContent,
@@ -117,6 +129,9 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
 export const LOOKS: Look[] = [
   look("Modern", "Clean and light.", "Clean light", {}),
   look("Showroom", "Dark with bold headings.", "Dark showroom", {
+    footerStyle: "four",
+    footerHours: "show",
+    footerSocials: "buttons",
     filterStyle: "card",
     headingFont: "display",
     radius: "sm",
@@ -162,6 +177,8 @@ export const LOOKS: Look[] = [
     spacing: "airy",
   }),
   look("Marketplace", "Search first, many cars per row.", "Clean light", {
+    footerStyle: "four",
+    footerHours: "show",
     filterStyle: "chips",
     filterPlace: "top",
     radius: "sm",
@@ -183,12 +200,16 @@ export const LOOKS: Look[] = [
     spacing: "airy",
   }),
   look("Sport", "Slanted shapes and heavy capitals.", "Black and brand", {
+    footerTone: "primary",
+    footerSocials: "buttons",
     headingFont: "display",
     radius: "none",
     cardStyle: "shadow",
     sectionStyle: "slanted",
   }),
   look("Minimal", "Black on white, thin lines.", "Clean light", {
+    footerStyle: "minimal",
+    footerTone: "plain",
     radius: "none",
     heroLayout: "centered",
     headerStyle: "centered",
@@ -206,6 +227,9 @@ export const LOOKS: Look[] = [
     buttonShape: "pill",
   }),
   look("Local", "Simple, with cars in wide rows.", "Soft tint", {
+    footerStyle: "four",
+    footerHours: "show",
+    footerAddressBar: "show",
     heroLayout: "compact",
     cardLayout: "list",
     spacing: "compact",

@@ -852,6 +852,54 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 options={[
                   ["columns", "Two columns"],
                   ["centered", "Centred"],
+                  ["four", "Four columns with headings"],
+                  ["minimal", "One slim row"],
+                ]}
+              />
+              <Choice
+                name="footerTone"
+                label="Footer colour"
+                value={look.footerTone}
+                onChange={(footerTone) => setLook({ ...look, footerTone })}
+                options={[
+                  ["secondary", "Your secondary colour"],
+                  ["primary", "Your primary colour"],
+                  ["plain", "Same as the page"],
+                ]}
+              />
+              <Choice
+                name="footerHours"
+                label="Opening hours in the footer"
+                value={look.footerHours}
+                onChange={(footerHours) => setLook({ ...look, footerHours })}
+                options={[
+                  ["hide", "Do not show"],
+                  ["show", "Show"],
+                ]}
+              />
+              <Choice
+                name="footerSocials"
+                label="Social links in the footer"
+                value={look.footerSocials}
+                onChange={(footerSocials) =>
+                  setLook({ ...look, footerSocials })
+                }
+                options={[
+                  ["text", "Plain links"],
+                  ["buttons", "Round buttons"],
+                  ["hide", "Do not show"],
+                ]}
+              />
+              <Choice
+                name="footerAddressBar"
+                label="Address strip above the footer"
+                value={look.footerAddressBar}
+                onChange={(footerAddressBar) =>
+                  setLook({ ...look, footerAddressBar })
+                }
+                options={[
+                  ["hide", "Do not show"],
+                  ["show", "Show"],
                 ]}
               />
             </div>

@@ -703,6 +703,75 @@ test("the dealer's history badge replaces the report button on a car page", asyn
   await expect(report.locator("img")).toHaveCount(0);
 });
 
+test("the footer takes the layout, colour, hours and badges the dealer chooses", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  // retried: the name field only works once the page's scripts have loaded
+  await expect(async () => {
+    await page.getByLabel("Name of the badge").fill("Regulator");
+    await expect(
+      page.getByRole("button", { name: "Upload a badge" }),
+    ).toBeEnabled({ timeout: 2000 });
+  }).toPass();
+  const image = await sharp({
+    create: { width: 240, height: 120, channels: 4, background: "#f59e0b" },
+  })
+    .png()
+    .toBuffer();
+  await page
+    .getByLabel("Choose a footer badge to upload")
+    .setInputFiles({ name: "b.png", mimeType: "image/png", buffer: image });
+  await expect(page.getByText("1 of 6 badges.")).toBeVisible();
+
+  await page.getByLabel("Footer", { exact: true }).selectOption("four");
+  await page.getByLabel("Footer colour").selectOption("primary");
+  await page.getByLabel("Opening hours in the footer").selectOption("show");
+  await page.getByLabel("Address strip above the footer").selectOption("show");
+  await save(page);
+
+  await page.goto("/privacy");
+  const footer = page.getByRole("contentinfo");
+  for (const name of ["Explore", "More", "Hours", "Contact"]) {
+    await expect(footer.getByRole("heading", { name })).toBeVisible();
+  }
+  await expect(footer.getByRole("rowheader", { name: "Monday" })).toBeVisible();
+  // saving the Branding tab kept the badge
+  await expect(footer.getByAltText("Regulator")).toBeVisible();
+  await expect(
+    page.getByText(
+      "We are located at 100 Example Street, Toronto, ON, A1A 1A1",
+    ),
+  ).toBeVisible();
+  // the footer wears the primary colour
+  expect(
+    await footer.evaluate((node) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--brand)";
+      node.append(probe);
+      const same =
+        getComputedStyle(probe).backgroundColor ===
+        getComputedStyle(node).backgroundColor;
+      probe.remove();
+      return same;
+    }),
+  ).toBe(true);
+
+  // put the seed footer back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: "Remove Regulator" }).click();
+  await expect(page.getByText("0 of 6 badges.")).toBeVisible();
+  await page.getByLabel("Footer", { exact: true }).selectOption("columns");
+  await page.getByLabel("Footer colour").selectOption("secondary");
+  await page.getByLabel("Opening hours in the footer").selectOption("hide");
+  await page.getByLabel("Address strip above the footer").selectOption("hide");
+  await save(page);
+  await page.goto("/privacy");
+  await expect(footer.getByAltText("Regulator")).toHaveCount(0);
+  await expect(footer.getByRole("heading", { name: "Explore" })).toHaveCount(0);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

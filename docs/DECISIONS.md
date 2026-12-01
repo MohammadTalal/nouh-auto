@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The footer can be customised
+
+- At Talal's request, with the dealer's current site as the reference: two more footer layouts (four columns with headings, and one slim row), a choice of footer colour, opening hours in the footer, social links as plain links or round buttons or hidden, an address strip above the footer, and a row of up to 6 badges the dealer uploads.
+- The badges are the dealer's own uploads for the same reason as the history badge: regulator, association and provider logos are other people's trademarks. Each needs a name, which is its alt text.
+- Social links are words, not brand icons: the icon set no longer ships brand logos.
+- The reference footer has a map above it. Ours does not repeat the map on every page: it would load Google's scripts everywhere. The map stays in the Visit us section and on the Contact page.
+- Footer links still come from the pages the dealer switched on; they cannot be hand-picked yet.
+
 ## 2026-12-01: A history report badge the dealer uploads
 
 - Talal asked for the CARFAX logo in place of the "View the vehicle history report" button. The logo is CARFAX's trademark and its use is governed by CARFAX's dealer programme, so it is not shipped in the platform's code. Each dealer uploads the badge their provider gives them (Branding tab), and it replaces the button on every car page that has a report link. This also works for a dealer who uses another provider, and keeps rule 1 (no dealer details in code).

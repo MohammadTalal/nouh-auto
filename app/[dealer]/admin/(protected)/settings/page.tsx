@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
+import { FooterBadges } from "@/components/admin/FooterBadges";
 import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
 import { HighlightsEditor } from "@/components/admin/HighlightsEditor";
@@ -22,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
 import { FEATURE_KEYS, SOCIAL_KEYS } from "@/lib/validation/forms";
 import {
+  addFooterBadgeAction,
+  deleteFooterBadgeAction,
   deleteHeroSlideAction,
   deleteHeroVideoAction,
   saveAssetAction,
@@ -278,6 +281,17 @@ export default async function AdminSettingsPage({
                 : null
             }
             save={saveHistoryBadgeAction}
+          />
+          <FooterBadges
+            dealerId={dealer.id}
+            badges={(theme.footerBadges ?? []).flatMap((badge) => {
+              const url = isDealerAssetPath(badge.path, dealer.id, "seal")
+                ? publicFileUrl("dealer-assets", badge.path)
+                : null;
+              return url ? [{ ...badge, url }] : [];
+            })}
+            add={addFooterBadgeAction}
+            remove={deleteFooterBadgeAction}
           />
         </>
       )}

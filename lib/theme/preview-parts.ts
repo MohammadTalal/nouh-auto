@@ -40,6 +40,10 @@ const PARTS: Record<string, PreviewPart> = {
   filterStyle: "filters",
   filterPlace: "filters",
   footerStyle: "footer",
+  footerTone: "footer",
+  footerHours: "footer",
+  footerSocials: "footer",
+  footerAddressBar: "footer",
 };
 
 // The preview part for the control that just changed, or null. A control with

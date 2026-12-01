@@ -20,7 +20,10 @@ import {
 } from "@/lib/storage/video-rules";
 import { sessionClient, type SessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
-import { themeSchema } from "@/lib/validation/dealer-settings";
+import {
+  MAX_FOOTER_BADGES,
+  themeSchema,
+} from "@/lib/validation/dealer-settings";
 import { FORM_PARSERS } from "@/lib/validation/forms";
 
 export type SettingsKind =
@@ -83,6 +86,7 @@ export async function saveSettingsAction(
         ...parsed.data,
         highlights: current.highlights,
         historyBadge: current.historyBadge,
+        footerBadges: current.footerBadges,
         heroSlides: current.heroSlides,
         heroSlideSeconds: current.heroSlideSeconds,
       },
@@ -235,6 +239,60 @@ export async function saveHistoryBadgeAction(
   if (theme.historyBadge && theme.historyBadge !== path) {
     await removeFiles(supabase, "dealer-assets", [theme.historyBadge]);
   }
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// records a footer badge the browser just uploaded
+export async function addFooterBadgeAction(
+  path: string,
+  name: string,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  const label = name.trim().slice(0, 40);
+  if (!isDealerAssetPath(path, dealer.id, "seal") || label === "") {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  const theme = await currentTheme(supabase, dealer.id);
+  const badges = theme.footerBadges ?? [];
+  if (badges.length >= MAX_FOOTER_BADGES) {
+    await removeFiles(supabase, "dealer-assets", [path]);
+    return { ok: false, error: "Remove a badge before adding another." };
+  }
+  const saved = await adminUpdateDealer(supabase, dealer.id, {
+    theme: { ...theme, footerBadges: [...badges, { path, name: label }] },
+  });
+  if (!saved) return { ok: false, error: TRY_AGAIN };
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// removes one footer badge and its file
+export async function deleteFooterBadgeAction(
+  path: string,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  if (!isDealerAssetPath(path, dealer.id, "seal")) {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  const theme = await currentTheme(supabase, dealer.id);
+  const remaining = (theme.footerBadges ?? []).filter(
+    (badge) => badge.path !== path,
+  );
+  const saved = await adminUpdateDealer(supabase, dealer.id, {
+    theme: {
+      ...theme,
+      footerBadges: remaining.length > 0 ? remaining : undefined,
+    },
+  });
+  if (!saved) return { ok: false, error: TRY_AGAIN };
+  await removeFiles(supabase, "dealer-assets", [path]);
 
   updateTag(`dealer:${dealer.id}`);
   return { ok: true };
