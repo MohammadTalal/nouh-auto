@@ -37,6 +37,10 @@ export const LAYOUT_OPTIONS = {
   headingStyle: ["bar", "plain", "centered"],
   topBar: ["show", "hide"],
   footerStyle: ["columns", "centered", "four", "minimal"],
+  // the "Visit us" section of the home page: what it shows, where the map sits, how wide it is
+  visitContent: ["all", "map", "mapAddress", "details"],
+  visitMapPlace: ["right", "left", "top", "bottom"],
+  visitMapSize: ["normal", "wide", "full"],
   // the footer's colour: the secondary colour, the primary colour, or the page's own
   footerTone: ["secondary", "primary", "plain"],
   footerHours: ["hide", "show"],
@@ -187,6 +191,15 @@ export const themeSchema = z.object({
   heroTint: z.enum(LAYOUT_OPTIONS.heroTint).default("dark").catch("dark"),
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle).default("bar").catch("bar"),
   topBar: z.enum(LAYOUT_OPTIONS.topBar).default("show").catch("show"),
+  visitContent: z.enum(LAYOUT_OPTIONS.visitContent).default("all").catch("all"),
+  visitMapPlace: z
+    .enum(LAYOUT_OPTIONS.visitMapPlace)
+    .default("right")
+    .catch("right"),
+  visitMapSize: z
+    .enum(LAYOUT_OPTIONS.visitMapSize)
+    .default("normal")
+    .catch("normal"),
   footerTone: z
     .enum(LAYOUT_OPTIONS.footerTone)
     .default("secondary")

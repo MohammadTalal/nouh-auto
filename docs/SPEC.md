@@ -915,6 +915,9 @@ type Theme = {
   headingStyle?: "bar" | "plain" | "centered"; // section headings
   topBar?: "show" | "hide"; // the address and phone bar above the menu
   footerStyle?: "columns" | "centered" | "four" | "minimal";
+  visitContent?: "all" | "map" | "mapAddress" | "details"; // the home page's "Visit us" section
+  visitMapPlace?: "right" | "left" | "top" | "bottom"; // where its map sits
+  visitMapSize?: "normal" | "wide" | "full"; // the map's width when it has its own row
   footerTone?: "secondary" | "primary" | "plain"; // the footer's colour
   footerHours?: "hide" | "show";
   footerSocials?: "text" | "buttons" | "hide";

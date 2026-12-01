@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The Visit us section can be customised
+
+- At Talal's request the dealer chooses what the home page's "Visit us" section shows (address, hours and map; map only; map and address; or details only), where the map sits (right, left, above or below the details) and how wide the map is when it has its own row (medium, as wide as the content, or edge to edge of the screen).
+- A dealer with no map link always gets the address and hours, whatever is chosen, so the section is never empty.
+- The Contact page is not changed by these settings.
+
 ## 2026-12-01: The footer can be customised
 
 - At Talal's request, with the dealer's current site as the reference: two more footer layouts (four columns with headings, and one slim row), a choice of footer colour, opening hours in the footer, social links as plain links or round buttons or hidden, an address strip above the footer, and a row of up to 6 badges the dealer uploads.

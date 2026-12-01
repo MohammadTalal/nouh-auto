@@ -42,6 +42,7 @@ import {
 } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
+import { isGoogleMapsUrl } from "@/lib/validation/urls";
 import type { Highlight } from "@/lib/validation/dealer-settings";
 import { HeroSlideshow } from "./HeroSlideshow";
 import { HoursTable } from "./HoursTable";
@@ -606,27 +607,83 @@ export function ReviewsSection({
   );
 }
 
+// where to find the dealer: address, hours and the map; the dealer picks which and how
 export function LocationSection({ dealer }: { dealer: DealerPublic }) {
+  const { visitContent, visitMapPlace, visitMapSize } = dealer.theme;
   const address = [
     dealer.addressLine,
     [dealer.city, dealer.province].filter(Boolean).join(", "),
     dealer.postalCode,
   ].filter(Boolean);
-  if (address.length === 0 && dealer.hours.length === 0) return null;
+  const hasMap = Boolean(
+    dealer.mapEmbedUrl && isGoogleMapsUrl(dealer.mapEmbedUrl),
+  );
+  // without a map link there is nothing to show but the details
+  const showMap = hasMap && visitContent !== "details";
+  const showAddress = (visitContent !== "map" || !hasMap) && address.length > 0;
+  const showHours =
+    (visitContent === "all" || visitContent === "details" || !hasMap) &&
+    dealer.hours.length > 0;
+  const details = showAddress || showHours;
+  if (!showMap && !details) return null;
+
+  // beside the details the map keeps its shape; on its own row it is wide and low
+  const beside =
+    details && (visitMapPlace === "left" || visitMapPlace === "right");
+  const full = showMap && !beside && visitMapSize === "full";
+  const mapBlock = showMap && (
+    <MapEmbed
+      dealer={dealer}
+      className={cn(
+        beside ? "aspect-[4/3]" : "aspect-[4/3] md:aspect-[21/9]",
+        full ? "rounded-none" : "rounded-lg",
+      )}
+    />
+  );
+  const detailsBlock = details && (
+    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
+      {showAddress && (
+        <address className="text-lg not-italic">
+          {address.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </address>
+      )}
+      {showHours && <HoursTable dealer={dealer} />}
+    </div>
+  );
+  const mapFirst = visitMapPlace === "left" || visitMapPlace === "top";
+
+  // the map from edge to edge of the screen, with the rest in the usual column
+  if (full) {
+    return (
+      <section className="flex w-full flex-col gap-8 py-(--section-y)">
+        <div className="mx-auto w-full max-w-7xl px-4">
+          <Heading>Visit us</Heading>
+        </div>
+        {mapFirst && mapBlock}
+        {detailsBlock && (
+          <div className="mx-auto w-full max-w-7xl px-4">{detailsBlock}</div>
+        )}
+        {!mapFirst && mapBlock}
+      </section>
+    );
+  }
 
   return (
     <section className={section}>
       <Heading>Visit us</Heading>
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
-          <address className="text-lg not-italic">
-            {address.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </address>
-          <HoursTable dealer={dealer} />
-        </div>
-        <MapEmbed dealer={dealer} />
+      <div
+        className={cn(
+          "grid gap-8",
+          beside && showMap && "md:grid-cols-2",
+          // a single block does not need the whole width unless asked
+          !beside && visitMapSize === "normal" && "mx-auto w-full max-w-4xl",
+        )}
+      >
+        {mapFirst && mapBlock}
+        {detailsBlock}
+        {!mapFirst && mapBlock}
       </div>
     </section>
   );

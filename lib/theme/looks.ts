@@ -20,6 +20,9 @@ export type LookFields = Pick<
   | "headingStyle"
   | "topBar"
   | "footerStyle"
+  | "visitContent"
+  | "visitMapPlace"
+  | "visitMapSize"
   | "footerTone"
   | "footerHours"
   | "footerSocials"
@@ -65,6 +68,9 @@ const BASE: LookFields = {
   headingStyle: "bar",
   topBar: "show",
   footerStyle: "columns",
+  visitContent: "all",
+  visitMapPlace: "right",
+  visitMapSize: "normal",
   footerTone: "secondary",
   footerHours: "hide",
   footerSocials: "text",
@@ -108,6 +114,9 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     headingStyle: theme.headingStyle,
     topBar: theme.topBar,
     footerStyle: theme.footerStyle,
+    visitContent: theme.visitContent,
+    visitMapPlace: theme.visitMapPlace,
+    visitMapSize: theme.visitMapSize,
     footerTone: theme.footerTone,
     footerHours: theme.footerHours,
     footerSocials: theme.footerSocials,

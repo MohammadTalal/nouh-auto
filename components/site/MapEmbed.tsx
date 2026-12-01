@@ -4,12 +4,20 @@ import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DealerPublic } from "@/lib/db/models";
+import { cn } from "@/lib/utils";
 import { isGoogleMapsUrl } from "@/lib/validation/urls";
 
 // The one allowed third-party embed. It loads when the visitor scrolls near it,
 // not with the page: the map brings over a megabyte of scripts, which would slow
 // every page that shows it. The button is there for a browser that cannot tell.
-export function MapEmbed({ dealer }: { dealer: DealerPublic }) {
+export function MapEmbed({
+  dealer,
+  className = "aspect-[4/3] rounded-lg",
+}: {
+  dealer: DealerPublic;
+  // the shape and corners; the home page changes them with the dealer's choice
+  className?: string;
+}) {
   const [shown, setShown] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   const url = dealer.mapEmbedUrl;
@@ -35,7 +43,10 @@ export function MapEmbed({ dealer }: { dealer: DealerPublic }) {
     return (
       <div
         ref={holder}
-        className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-lg bg-muted p-6 text-center"
+        className={cn(
+          "flex w-full flex-col items-center justify-center gap-3 bg-muted p-6 text-center",
+          className,
+        )}
       >
         <MapPin aria-hidden className="size-8 text-muted-foreground" />
         <Button
@@ -55,7 +66,7 @@ export function MapEmbed({ dealer }: { dealer: DealerPublic }) {
       src={url}
       title={`Map showing ${dealer.name}`}
       referrerPolicy="no-referrer-when-downgrade"
-      className="aspect-[4/3] w-full rounded-lg border-0"
+      className={cn("w-full border-0", className)}
     />
   );
 }

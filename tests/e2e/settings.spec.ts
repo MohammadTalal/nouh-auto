@@ -772,6 +772,68 @@ test("the footer takes the layout, colour, hours and badges the dealer chooses",
   await expect(footer.getByRole("heading", { name: "Explore" })).toHaveCount(0);
 });
 
+test("the Visit us section shows what the dealer chooses, where they choose", async ({
+  page,
+}) => {
+  await login(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const content = page.getByLabel("Visit us section: what it shows");
+  const place = page.getByLabel("Visit us section: where the map sits");
+  const size = page.getByLabel("Visit us section: map width on its own row");
+  const visit = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Visit us" }) });
+  const map = page.getByTitle("Map showing North Star Auto");
+  const show = async () => {
+    await page.goto("/");
+    await page
+      .getByRole("heading", { name: "Visit us" })
+      .scrollIntoViewIfNeeded();
+    await expect(map).toBeVisible();
+  };
+
+  // the map alone, from edge to edge
+  await page.goto("/admin/settings?tab=branding");
+  await content.selectOption("map");
+  await size.selectOption("full");
+  await save(page);
+  await show();
+  await expect(visit.getByRole("rowheader", { name: "Monday" })).toHaveCount(0);
+  await expect(visit.getByText("100 Example Street")).toHaveCount(0);
+  expect((await map.boundingBox())!.width).toBe(1280);
+
+  // everything, with the map on the left
+  await page.goto("/admin/settings?tab=branding");
+  await content.selectOption("all");
+  await place.selectOption("left");
+  await size.selectOption("normal");
+  await save(page);
+  await show();
+  const hours = visit.getByRole("rowheader", { name: "Monday" });
+  await expect(hours).toBeVisible();
+  expect((await map.boundingBox())!.x).toBeLessThan(
+    (await hours.boundingBox())!.x,
+  );
+
+  // the address without the hours, map underneath
+  await page.goto("/admin/settings?tab=branding");
+  await content.selectOption("mapAddress");
+  await place.selectOption("bottom");
+  await save(page);
+  await show();
+  await expect(visit.getByText("100 Example Street")).toBeVisible();
+  await expect(hours).toHaveCount(0);
+  expect((await map.boundingBox())!.y).toBeGreaterThan(
+    (await visit.getByText("100 Example Street").boundingBox())!.y,
+  );
+
+  // put the seed section back
+  await page.goto("/admin/settings?tab=branding");
+  await content.selectOption("all");
+  await place.selectOption("right");
+  await save(page);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

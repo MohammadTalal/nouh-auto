@@ -476,6 +476,55 @@ export function ThemePreview({
         </div>
       )}
 
+      {(() => {
+        const showMap = theme.visitContent !== "details";
+        const details = theme.visitContent !== "map";
+        const beside =
+          details &&
+          (theme.visitMapPlace === "left" || theme.visitMapPlace === "right");
+        const mapFirst =
+          theme.visitMapPlace === "left" || theme.visitMapPlace === "top";
+        const full = showMap && !beside && theme.visitMapSize === "full";
+        const mapBox = showMap && (
+          <span
+            className={cn(
+              "flex items-center justify-center bg-[linear-gradient(135deg,var(--muted),var(--border))] text-[0.65rem] text-muted-foreground",
+              beside ? "h-20 flex-1" : "h-16 w-full",
+              full ? "-mx-4 w-auto" : "rounded",
+            )}
+          >
+            Map
+          </span>
+        );
+        const detailsBox = details && (
+          <span className="flex flex-1 flex-col gap-0.5 rounded border bg-card p-2">
+            <span>Your address</span>
+            {theme.visitContent !== "mapAddress" && (
+              <span className="text-muted-foreground">Mon 9 to 5</span>
+            )}
+          </span>
+        );
+        return (
+          <div
+            data-part="visit"
+            className="flex flex-col gap-2 border-t px-4 py-4 text-xs"
+          >
+            <p className="font-semibold">Visit us</p>
+            <div
+              className={cn(
+                "flex gap-2",
+                !beside && "flex-col",
+                !beside && theme.visitMapSize === "normal" && "mx-auto w-2/3",
+              )}
+            >
+              {mapFirst && mapBox}
+              {detailsBox}
+              {!mapFirst && mapBox}
+            </div>
+          </div>
+        );
+      })()}
+
       <div
         data-part="filters"
         className="flex flex-col gap-2 border-t px-4 py-4 text-xs"

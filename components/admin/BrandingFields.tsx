@@ -845,6 +845,43 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 ]}
               />
               <Choice
+                name="visitContent"
+                label="Visit us section: what it shows"
+                value={look.visitContent}
+                onChange={(visitContent) => setLook({ ...look, visitContent })}
+                options={[
+                  ["all", "Address, hours and map"],
+                  ["map", "Map only"],
+                  ["mapAddress", "Map and address, no hours"],
+                  ["details", "Address and hours, no map"],
+                ]}
+              />
+              <Choice
+                name="visitMapPlace"
+                label="Visit us section: where the map sits"
+                value={look.visitMapPlace}
+                onChange={(visitMapPlace) =>
+                  setLook({ ...look, visitMapPlace })
+                }
+                options={[
+                  ["right", "Right of the details"],
+                  ["left", "Left of the details"],
+                  ["top", "Above the details"],
+                  ["bottom", "Below the details"],
+                ]}
+              />
+              <Choice
+                name="visitMapSize"
+                label="Visit us section: map width on its own row"
+                value={look.visitMapSize}
+                onChange={(visitMapSize) => setLook({ ...look, visitMapSize })}
+                options={[
+                  ["normal", "Medium, in the middle"],
+                  ["wide", "As wide as the page content"],
+                  ["full", "Edge to edge of the screen"],
+                ]}
+              />
+              <Choice
                 name="footerStyle"
                 label="Footer"
                 value={look.footerStyle}

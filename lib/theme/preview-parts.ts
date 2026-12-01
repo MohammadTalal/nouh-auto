@@ -2,7 +2,7 @@
 // scroll to it and point it out.
 
 export type PreviewPart =
-  "bar" | "header" | "hero" | "cards" | "band" | "filters" | "footer";
+  "bar" | "header" | "hero" | "cards" | "band" | "visit" | "filters" | "footer";
 
 const PARTS: Record<string, PreviewPart> = {
   brand: "header",
@@ -39,6 +39,9 @@ const PARTS: Record<string, PreviewPart> = {
   topBarText: "bar",
   filterStyle: "filters",
   filterPlace: "filters",
+  visitContent: "visit",
+  visitMapPlace: "visit",
+  visitMapSize: "visit",
   footerStyle: "footer",
   footerTone: "footer",
   footerHours: "footer",
