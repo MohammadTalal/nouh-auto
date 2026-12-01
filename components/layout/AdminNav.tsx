@@ -1,6 +1,6 @@
 "use client";
 
-import { Car, FileText, Inbox, Settings, Users } from "lucide-react";
+import { Car, Contact, FileText, Inbox, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/admin/inventory", label: "Inventory", icon: Car },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/customers", label: "Customers", icon: Contact },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/team", label: "Team", icon: Users },
