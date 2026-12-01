@@ -7,6 +7,7 @@ import {
   heroVideo,
   heroVideoUrl,
   libraryThumbUrl,
+  looksLikeVideoFile,
 } from "@/lib/storage/library";
 import { HOME_SECTION_KEYS } from "@/lib/validation/dealer-settings";
 import { FORM_PARSERS } from "@/lib/validation/forms";
@@ -39,6 +40,19 @@ describe("hero library", () => {
     expect(heroVideo("/library/videos/unknown.mp4")).toBeNull();
     expect(heroVideo("javascript:alert(1)")).toBeNull();
     expect(heroVideo(null)).toBeNull();
+  });
+
+  it("tells a video file from a web page about a video", () => {
+    expect(looksLikeVideoFile("https://cdn.example.test/a/clip.mp4")).toBe(
+      true,
+    );
+    expect(looksLikeVideoFile("https://cdn.example.test/clip.WEBM?x=1")).toBe(
+      true,
+    );
+    expect(
+      looksLikeVideoFile("https://www.pexels.com/video/sports-cars-in-hall-1/"),
+    ).toBe(false);
+    expect(looksLikeVideoFile("not a link")).toBe(false);
   });
 
   it("lets the home form save a library video but not another path", () => {

@@ -21,6 +21,7 @@ export const HERO_VIDEOS: LibraryItem[] = [
   { id: "night-traffic", label: "City traffic at night" },
   { id: "dark-car", label: "Dark car, close up" },
   { id: "red-car-garage", label: "Red car in a garage" },
+  { id: "sports-cars-hall", label: "Sports cars in a hall" },
 ];
 
 export const heroPhotoUrl = (id: string) => `/library/photos/${id}.webp`;
@@ -32,6 +33,12 @@ export const libraryThumbUrl = (kind: "photos" | "videos", id: string) =>
 // the library video a saved value points to, if any
 export function libraryVideoId(value: string | null | undefined) {
   return HERO_VIDEOS.find((item) => heroVideoUrl(item.id) === value)?.id;
+}
+
+// true when a link points at a video file, not at a web page about a video
+export function looksLikeVideoFile(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  return /\.(mp4|webm|m4v|mov)$/i.test(new URL(value).pathname);
 }
 
 // A hero video the page may play: the dealer's own https link or a library

@@ -8,6 +8,7 @@ import {
   heroVideoUrl,
   libraryThumbUrl,
   libraryVideoId,
+  looksLikeVideoFile,
 } from "@/lib/storage/library";
 
 const tile =
@@ -91,9 +92,16 @@ export function HeroVideoPicker({ value }: { value: string | null }) {
             className="h-11"
           />
           <p className="text-xs text-muted-foreground">
-            A link to a video file hosted elsewhere. The hero image shows while
-            it loads.
+            A direct link to a video file, ending in .mp4 or .webm. A link to a
+            web page that shows a video (Pexels, YouTube and so on) will not
+            play.
           </p>
+          {video.trim() !== "" && !looksLikeVideoFile(video.trim()) && (
+            <p role="alert" className="text-sm text-destructive">
+              This looks like a web page, not a video file, so it will not play.
+              Use a link that ends in .mp4 or .webm.
+            </p>
+          )}
         </div>
       ) : (
         <input type="hidden" name="heroVideoUrl" value={video} />
