@@ -60,7 +60,7 @@ const total = (page: Page, label: string | RegExp) =>
     .filter({ hasText: label })
     .last();
 
-test("a sale is made for a customer, with live totals, and saved as a draft", async ({
+test("a sale is made, finalized and printed as a two-page contract", async ({
   page,
 }) => {
   const stamp = String(Date.now()).slice(-7);
@@ -124,4 +124,120 @@ test("a sale is made for a customer, with live totals, and saved as a draft", as
   await page.goto("/admin/sales");
   const row = page.getByRole("link", { name: new RegExp(lastName) });
   await expect(row).toContainText("Draft");
+
+  // a draft previews with a DRAFT mark
+  await row.click();
+  await page
+    .getByRole("link", { name: "Preview the saved draft as a contract" })
+    .click();
+  await expect(
+    page.getByLabel("Contract, page 1").getByText("DRAFT", { exact: true }),
+  ).toBeAttached();
+  await page.getByRole("link", { name: "Back to the sale" }).click();
+
+  // the rest of the form, then Finalize
+  await expect(async () => {
+    await page.getByLabel("Insurance company").fill("Example Insurance");
+    await expect(page.getByText("Unsaved changes")).toBeVisible({
+      timeout: 4000,
+    });
+  }).toPass();
+  await page.getByLabel("Policy no.").fill("P-000111");
+  await page.getByLabel("Delivery date", { exact: true }).fill("2026-12-05");
+  await page.getByLabel("Sales person name").fill("Sam Seller");
+  await page.getByLabel("Sales person reg no.").fill("1234567");
+  await page.getByLabel("Manager's name").fill("Morgan Manager");
+  await page.getByLabel("Lending institution").fill("Example Bank");
+  await page.getByLabel("Interest rate (%)").fill("7.99");
+  await expect(total(page, "Net amount to be financed")).toContainText(
+    "7,410.00",
+  );
+  await page.getByRole("button", { name: "Finalize…" }).click();
+  await expect(page.getByLabel("Mark this car as sold")).toBeChecked();
+  await page.getByRole("button", { name: "Yes, finalize" }).click();
+  await expect(
+    page.getByText("This contract is final and can no longer be changed."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save draft" })).toHaveCount(0);
+  const saleUrl = page.url();
+
+  // the contract: every value, the fixed text, and nothing where a pen signs
+  await page.getByRole("link", { name: "Open the contract" }).click();
+  const first = page.getByLabel("Contract, page 1");
+  const second = page.getByLabel("Contract, page 2");
+  await expect(first).toContainText("USED VEHICLE SALES CONTRACT");
+  await expect(first).toContainText(`Jordan ${lastName}`);
+  await expect(first).toContainText("S1234-56789-01234");
+  await expect(first).toContainText("01/31/2029");
+  await expect(first).toContainText("1HGCM82633A004352");
+  await expect(first).toContainText("Example Insurance");
+  await expect(first).toContainText("12/05/2026");
+  await expect(first).toContainText("Winter tires");
+  await expect(first).toContainText("7,000.00"); // sub-total
+  await expect(first).toContainText("910.00"); // tax at 13%
+  await expect(first).toContainText("7,410.00"); // total balance due
+  await expect(first).toContainText("Sam Seller");
+  await expect(first).toContainText("Morgan Manager");
+  await expect(first).toContainText("THE PURCHASER HEREBY CONSENTS TO");
+  await expect(first).toContainText("Purchaser's Signature");
+  await expect(first).toContainText("Co-Signer's Name");
+  await expect(second).toContainText(
+    "IMPORTANT INFORMATION RESPECTING MOTOR VEHICLE SALES",
+  );
+  await expect(second).toContainText("4. ACCEPTANCE BY PURCHASER:");
+  await expect(second).toContainText("www.camvap.ca");
+  await expect(first.getByText("DRAFT", { exact: true })).toHaveCount(0);
+
+  // it prints on exactly two Letter pages
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page(?![a-zA-Z])/g)).toHaveLength(2);
+  if (process.env.CONTRACT_SHOTS) {
+    await page.emulateMedia({ media: "print" });
+    await page.setViewportSize({ width: 900, height: 1200 });
+    await first.screenshot({ path: `${process.env.CONTRACT_SHOTS}/page1.png` });
+    await second.screenshot({
+      path: `${process.env.CONTRACT_SHOTS}/page2.png`,
+    });
+    await page.emulateMedia({ media: null });
+  }
+
+  // the car is now sold on the public site
+  await page.goto("/sold");
+  await expect(page.getByText(`2019 Honda Sale${stamp}`).first()).toBeVisible();
+
+  // later changes do not reach a final contract
+  await page.goto("/admin/customers?q=" + lastName);
+  await page.getByRole("link", { name: new RegExp(lastName) }).click();
+  await expect(async () => {
+    await page.getByLabel("City").fill("Ottawa");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible({
+      timeout: 4000,
+    });
+  }).toPass();
+  await page.goto(`${saleUrl}/contract`);
+  await expect(page.getByLabel("Contract, page 1")).toContainText("Toronto");
+  await expect(page.getByLabel("Contract, page 1")).not.toContainText("Ottawa");
+
+  // deleting the customer keeps the final contract
+  await page.goto("/admin/customers?q=" + lastName);
+  await page.getByRole("link", { name: new RegExp(lastName) }).click();
+  await expect(async () => {
+    await page.getByRole("button", { name: "Delete customer" }).click();
+    await page
+      .getByRole("button", { name: "Yes, delete", exact: true })
+      .click({ timeout: 4000 });
+  }).toPass();
+  await expect(
+    page.getByText(/This customer has 1 final contract./),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Yes, delete the customer" }).click();
+  await expect(page).toHaveURL(/\/admin\/customers$/);
+  await page.goto("/admin/sales");
+  const kept = page.getByRole("link", { name: new RegExp(lastName) });
+  await expect(kept).toContainText("Final");
+  await kept.click();
+  await expect(
+    page.getByRole("link", { name: "Open the contract" }),
+  ).toBeVisible();
 });

@@ -1,0 +1,313 @@
+/* The printed sales contract: two US Letter pages, black on white (SPEC 24.8). */
+@page {
+  size: letter;
+  margin: 0.3in;
+}
+
+.contract {
+  color: black;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7.5pt;
+  line-height: 1.2;
+}
+
+.contract-page {
+  position: relative;
+  box-sizing: border-box;
+  width: 7.9in;
+  height: 10.4in;
+  margin: 0 auto 0.3in;
+  overflow: hidden;
+  background: white;
+  break-after: page;
+}
+
+.contract-page:last-child {
+  break-after: auto;
+}
+
+@media screen {
+  .contract-page {
+    padding: 0;
+    outline: 0.3in solid white;
+    box-shadow: 0 0 0 calc(0.3in + 1px) lightgray;
+    margin: 0.5in auto;
+  }
+}
+
+@media print {
+  .contract-screen-only {
+    display: none !important;
+  }
+  .contract-page {
+    margin: 0;
+  }
+}
+
+/* a draft is marked on every page */
+.contract-draft {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 120pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: lightgray;
+  opacity: 0.55;
+  transform: rotate(-35deg);
+  pointer-events: none;
+}
+
+.contract-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.1in;
+  height: 1in;
+}
+
+.contract-dealer {
+  display: flex;
+  align-items: center;
+  gap: 0.12in;
+  padding-left: 0.2in;
+  font-size: 8.5pt;
+}
+
+.contract-dealer img {
+  max-width: 1.5in;
+  max-height: 0.8in;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.contract-dealer strong {
+  display: block;
+  font-size: 11pt;
+}
+
+.contract-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.contract-title h1 {
+  margin: 0.22in 0 0;
+  text-align: center;
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.contract-title dl {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 0.05in;
+  margin: 0;
+  font-size: 7.5pt;
+}
+
+.contract-title dl div {
+  display: flex;
+  gap: 0.04in;
+  white-space: nowrap;
+}
+
+.contract-title dt {
+  font-weight: 700;
+}
+
+.contract-title dd {
+  margin: 0;
+}
+
+/* boxes are built from cells that share borders */
+.contract-box {
+  border-top: 1pt solid black;
+  border-left: 1pt solid black;
+}
+
+.contract-row {
+  display: grid;
+}
+
+.contract-cell {
+  min-width: 0;
+  padding: 1.5pt 3pt;
+  border-right: 1pt solid black;
+  border-bottom: 1pt solid black;
+  overflow: hidden;
+}
+
+.contract-label {
+  display: block;
+  font-size: 5.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.contract-value {
+  display: block;
+  min-height: 9.5pt;
+  font-size: 8pt;
+  overflow-wrap: anywhere;
+}
+
+.contract-bar {
+  padding: 1.5pt;
+  border-right: 1pt solid black;
+  border-bottom: 1pt solid black;
+  background: lightgray;
+  text-align: center;
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.contract-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.06in;
+  margin-top: 0.06in;
+}
+
+.contract-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8pt;
+  height: 8pt;
+  margin-right: 2pt;
+  border: 1pt solid black;
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.contract-small {
+  font-size: 6pt;
+  text-transform: uppercase;
+}
+
+.contract-price {
+  display: grid;
+  grid-template-columns: 1fr 1.25in;
+}
+
+.contract-price > * {
+  min-height: 12.5pt;
+  padding: 1.5pt 3pt;
+  border-right: 1pt solid black;
+  border-bottom: 1pt solid black;
+  font-size: 7.5pt;
+  text-transform: uppercase;
+}
+
+.contract-price > .contract-amount {
+  text-align: right;
+  font-size: 8pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-price > .contract-strong {
+  font-weight: 700;
+}
+
+.contract-legal {
+  margin: 4pt 2pt;
+  font-size: 6pt;
+  line-height: 1.25;
+}
+
+.contract-as-is {
+  margin: 4pt 2pt 0;
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.contract-as-is span {
+  font-size: 7pt;
+  font-weight: 400;
+}
+
+.contract-final {
+  margin: 4pt 2pt;
+  font-size: 9.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.contract-final small {
+  font-size: 6pt;
+}
+
+.contract-sign {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.15in;
+  margin: 0.34in 2pt 0;
+}
+
+.contract-line {
+  flex: 1;
+  padding-top: 2pt;
+  border-top: 1pt solid black;
+  font-size: 6.5pt;
+}
+
+.contract-initials {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.1in;
+}
+
+/* page 2: fixed text */
+.contract-terms {
+  padding: 0.35in 0.3in 0;
+  font-size: 8pt;
+  line-height: 1.3;
+}
+
+.contract-terms h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.contract-terms h3 {
+  margin: 0;
+  font-size: 9.5pt;
+  font-weight: 700;
+}
+
+.contract-terms p {
+  margin: 0 0 9pt;
+  white-space: pre-line;
+}
+
+.contract-terms .contract-bold p {
+  font-size: 9pt;
+  font-weight: 700;
+}
+
+.contract-terms .contract-rights {
+  margin: 4pt 0 14pt;
+  text-align: center;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.contract-terms .contract-or {
+  margin: -6pt 0 2pt;
+  text-align: center;
+  font-size: 7pt;
+  font-weight: 700;
+}
