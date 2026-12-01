@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The map loads when the visitor scrolls to it
+
+- At Talal's request the map no longer waits for a click on "Show map". It loads by itself when it comes within about 200 px of the screen. The button stays as a fallback for a browser that cannot detect this.
+- The page still loads without the map's 1.2 MB of scripts, so the first screen is as fast as before. The cost: Google is contacted for every visitor who scrolls that far, and at once on a page where the map is near the top (Contact).
+
 ## 2026-12-01: Dealers upload their own background videos
 
 - At Talal's request a dealer can upload up to 7 background videos on the Home page tab, pick one, and delete them. The "My own video link" option stays.
