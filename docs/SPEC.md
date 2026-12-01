@@ -835,17 +835,17 @@ never change it.
 
 Used by `/inventory`, `/sold` and `/coming-soon` (same components, different status).
 
-| Param                           | Meaning                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `make`                          | One or more makes, comma-separated                                         |
-| `model`                         | One or more models, comma-separated (offered only when one make is picked) |
-| `body`                          | One or more body types                                                     |
-| `yearMin`, `yearMax`            | Year range                                                                 |
-| `priceMin`, `priceMax`          | Dollars, compared with `effective_price_cents`                             |
-| `kmMax`                         | Odometer ceiling                                                           |
-| `transmission`, `fuel`, `color` | One or more values each                                                    |
-| `sort`                          | `newest` (default), `price_asc`, `price_desc`, `year_desc`, `km_asc`       |
-| `page`                          | 1-based, 24 cars per page                                                  |
+| Param                           | Meaning                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `make`                          | One or more makes, comma-separated                                                                     |
+| `model`                         | One or more models, comma-separated (offered for every picked make; a model narrows its own make only) |
+| `body`                          | One or more body types                                                                                 |
+| `yearMin`, `yearMax`            | Year range                                                                                             |
+| `priceMin`, `priceMax`          | Dollars, compared with `effective_price_cents`                                                         |
+| `kmMax`                         | Odometer ceiling                                                                                       |
+| `transmission`, `fuel`, `color` | One or more values each                                                                                |
+| `sort`                          | `newest` (default), `price_asc`, `price_desc`, `year_desc`, `km_asc`                                   |
+| `page`                          | 1-based, 24 cars per page                                                                              |
 
 Rules:
 

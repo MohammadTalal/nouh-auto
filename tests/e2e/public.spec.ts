@@ -72,6 +72,41 @@ test("the second dealer has its own cars and colour", async ({ page }) => {
   expect(await brand("/inventory")).toBe("#D9480F");
 });
 
+test("with several makes picked, each one offers its models", async ({
+  page,
+}) => {
+  await page.goto("/inventory?make=Honda,Mazda");
+  await expect(page.getByText("2 cars")).toHaveCount(1);
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await expect(page.getByRole("group", { name: "Honda models" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Mazda models" })).toBeVisible();
+
+  // picking a Honda model keeps every Mazda in the list
+  await page
+    .getByRole("group", { name: "Honda models" })
+    .getByLabel(/^Civic/)
+    .check();
+  await expect(page).toHaveURL(
+    /make=Honda%2CMazda&model=Civic|make=Honda,Mazda&model=Civic/,
+  );
+  await page.getByRole("button", { name: "Show results" }).click();
+  await expect(page.getByText("2 cars")).toHaveCount(1);
+  await expect(
+    page.getByRole("link", { name: "2017 Mazda CX-5 GS" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "2019 Honda Civic LX" }),
+  ).toBeVisible();
+
+  // taking Honda away takes its model with it
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page
+    .getByRole("group", { name: "Make" })
+    .getByLabel(/^Honda/)
+    .uncheck();
+  await expect(page).not.toHaveURL(/model=/);
+});
+
 test("sold cars show a badge, no price and no test-drive button", async ({
   page,
 }) => {
@@ -109,7 +144,7 @@ test("price rules: special price, call for price and coming soon", async ({
   await expect(special).toContainText("bi-weekly");
 
   await page.goto("/coming-soon");
-  await expect(page.getByText("2 cars")).toBeVisible();
+  await expect(page.getByText("2 cars")).toHaveCount(1);
   await expect(page.getByRole("article").first()).toContainText("Coming soon");
 });
 
@@ -123,7 +158,7 @@ test("edge cases: a draft, a missing car and no results", async ({ page }) => {
   await page.goto("/inventory?make=Nope&yearMin=abc");
   await expect(page.getByText("No cars match these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Clear filters" }).first().click();
-  await expect(page.getByText("6 cars")).toBeVisible();
+  await expect(page.getByText("6 cars")).toHaveCount(1);
 });
 
 test("pages use the site font, not the browser's default serif", async ({

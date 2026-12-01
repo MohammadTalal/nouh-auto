@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Models are offered for every picked make
+
+- At Talal's request the model filter no longer needs exactly one make. With several makes picked, each one gets its own model list. This changes SPEC 10.
+- A picked model narrows its own make only: with Honda and Mazda picked and "Civic" ticked, the list shows Civics and every Mazda. Filtering both makes by the one model would have hidden the Mazdas the shopper just asked for.
+- Unpicking a make drops its models. A model in the URL that belongs to no picked make is ignored.
+
 ## 2026-12-01: The Branding choices are grouped
 
 - At Talal's request the ready-made themes are shown in four groups by the kind of colours they use (light and clean, soft and warm, dark, bold colour), and the Look settings are in six named sections by the part of the site they change. Each section can be closed; all start open so nothing is hidden.

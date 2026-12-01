@@ -65,8 +65,8 @@ export type InventoryFilters = z.infer<typeof filtersSchema>;
 
 export function parseFilters(params: RawParams): InventoryFilters {
   const filters = filtersSchema.parse(params);
-  // models are offered only when exactly one make is picked
-  return filters.make.length === 1 ? filters : { ...filters, model: [] };
+  // models belong to makes: with no make picked there are none to offer
+  return filters.make.length > 0 ? filters : { ...filters, model: [] };
 }
 
 export {
@@ -90,6 +90,8 @@ export type QuerySpec = {
   anyOf: Array<[FilterColumn, string[]]>;
   atLeast: Array<[RangeColumn, number]>;
   atMost: Array<[RangeColumn, number]>;
+  // a car matches by one of these models, or by a make that has no model picked
+  either?: { models: string[]; makes: string[] };
   pricedOnly: boolean;
   order: Array<{ column: OrderColumn; ascending: boolean }>;
   from: number;
@@ -100,11 +102,34 @@ export type QuerySpec = {
 export function buildQuerySpec(
   filters: InventoryFilters,
   status: PublicStatus,
+  // which models each make has; needed when models are picked for several makes
+  modelsByMake?: Record<string, string[]>,
 ): QuerySpec {
+  // A picked model narrows its own make only. A make with no model picked
+  // still shows all of its cars. Models that belong to no picked make are dropped.
+  let models = filters.model;
+  let either: QuerySpec["either"];
+  if (modelsByMake && filters.model.length > 0) {
+    const of = (make: string) => modelsByMake[make] ?? [];
+    models = filters.model.filter((model) =>
+      filters.make.some((make) => of(make).includes(model)),
+    );
+    // only makes the dealer really has: nothing from the URL reaches the query as is
+    const open = filters.make.filter(
+      (make) =>
+        Object.hasOwn(modelsByMake, make) &&
+        !of(make).some((model) => models.includes(model)),
+    );
+    if (models.length > 0 && open.length > 0) {
+      either = { models, makes: open };
+      models = [];
+    }
+  }
+
   const anyOf = (
     [
       ["make", filters.make],
-      ["model", filters.model],
+      ["model", models],
       ["body_type", filters.body],
       ["transmission", filters.transmission],
       ["fuel_type", filters.fuel],
@@ -146,6 +171,7 @@ export function buildQuerySpec(
   const from = (filters.page - 1) * PAGE_SIZE;
   return {
     anyOf,
+    either,
     atLeast,
     atMost,
     pricedOnly:

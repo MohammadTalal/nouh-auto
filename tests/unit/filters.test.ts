@@ -42,14 +42,44 @@ describe("parseFilters", () => {
     expect(filters).not.toHaveProperty("hack");
   });
 
-  it("keeps models only when exactly one make is picked", () => {
+  it("keeps models while a make is picked and drops them with none", () => {
     expect(parseFilters({ make: "Honda", model: "Civic" }).model).toEqual([
       "Civic",
     ]);
     expect(parseFilters({ make: "Honda,Mazda", model: "Civic" }).model).toEqual(
-      [],
+      ["Civic"],
     );
     expect(parseFilters({ model: "Civic" }).model).toEqual([]);
+  });
+
+  it("lets a model narrow its own make only, when several makes are picked", () => {
+    const models = { Honda: ["Civic", "CR-V"], Mazda: ["CX-5"], Toyota: [] };
+    const spec = (make: string, model: string) =>
+      buildQuerySpec(parseFilters({ make, model }), "available", models);
+
+    // Honda is narrowed to the Civic; Mazda has no model picked, so all Mazdas show
+    const mixed = spec("Honda,Mazda", "Civic");
+    expect(mixed.either).toEqual({ models: ["Civic"], makes: ["Mazda"] });
+    expect(mixed.anyOf).toContainEqual(["make", ["Honda", "Mazda"]]);
+    expect(mixed.anyOf.some(([column]) => column === "model")).toBe(false);
+
+    // every picked make has a model picked: a plain model filter is enough
+    const all = spec("Honda,Mazda", "Civic,CX-5");
+    expect(all.either).toBeUndefined();
+    expect(all.anyOf).toContainEqual(["model", ["Civic", "CX-5"]]);
+
+    // a model that belongs to no picked make is ignored
+    const stray = spec("Mazda,Toyota", "Civic");
+    expect(stray.either).toBeUndefined();
+    expect(stray.anyOf.some(([column]) => column === "model")).toBe(false);
+
+    // one make works as before, with or without the model list
+    expect(
+      buildQuerySpec(
+        parseFilters({ make: "Honda", model: "Civic" }),
+        "available",
+      ).anyOf,
+    ).toContainEqual(["model", ["Civic"]]);
   });
 });
 

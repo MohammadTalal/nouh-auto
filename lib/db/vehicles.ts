@@ -91,7 +91,16 @@ export async function listVehicles(
   cacheLife("hours");
   cacheTag(listTag(dealerId));
 
-  const spec = buildQuerySpec(filters, status);
+  // models picked across several makes need to know which make each belongs to
+  const modelsByMake =
+    filters.model.length > 0 && filters.make.length > 1
+      ? Object.fromEntries(
+          Object.entries((await getFacets(dealerId, status)).modelsByMake).map(
+            ([make, options]) => [make, options.map((option) => option.value)],
+          ),
+        )
+      : undefined;
+  const spec = buildQuerySpec(filters, status, modelsByMake);
   let query = publicClient()
     .from("vehicles")
     .select(CARD_COLUMNS, { count: "exact" })
@@ -99,6 +108,14 @@ export async function listVehicles(
     .eq("status", status);
 
   for (const [column, values] of spec.anyOf) query = query.in(column, values);
+  if (spec.either) {
+    // the values come from the dealer's own cars, never straight from the URL
+    const quoted = (values: string[]) =>
+      values.map((value) => `"${value.replace(/["\\]/g, "\\$&")}"`).join(",");
+    query = query.or(
+      `model.in.(${quoted(spec.either.models)}),make.in.(${quoted(spec.either.makes)})`,
+    );
+  }
   for (const [column, value] of spec.atLeast) query = query.gte(column, value);
   for (const [column, value] of spec.atMost) query = query.lte(column, value);
   if (spec.pricedOnly) {

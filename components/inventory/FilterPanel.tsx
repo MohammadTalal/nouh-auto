@@ -3,7 +3,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FacetOption, Facets } from "@/lib/db/models";
@@ -70,7 +70,14 @@ export function FilterPanel({
 
   const apply = (change: Partial<InventoryFilters>) => {
     const next = { ...local, ...change, page: 1 };
-    if (next.make.length !== 1) next.model = [];
+    // a model stays only while its make is picked
+    next.model = next.model.filter((model) =>
+      next.make.some((make) =>
+        (facets.modelsByMake[make] ?? []).some(
+          (option) => option.value === model,
+        ),
+      ),
+    );
     setLocal(next);
     router.push(inventoryHref(basePath, next), { scroll: false });
   };
@@ -210,8 +217,20 @@ export function FilterPanel({
           )}
         >
           {group("make", "Make", facets.makes)}
-          {oneMake &&
-            group("model", "Model", facets.modelsByMake[oneMake] ?? [])}
+          {oneMake
+            ? group("model", "Model", facets.modelsByMake[oneMake] ?? [])
+            : // several makes: a model list for each one
+              facets.makes
+                .filter((make) => local.make.includes(make.value))
+                .map((make) => (
+                  <Fragment key={make.value}>
+                    {group(
+                      "model",
+                      `${make.value} models`,
+                      facets.modelsByMake[make.value] ?? [],
+                    )}
+                  </Fragment>
+                ))}
           {group("body", "Body type", facets.bodies, labelFor)}
 
           <form

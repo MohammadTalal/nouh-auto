@@ -73,7 +73,7 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   expect(await publicStatus(stockNumber)).toBe("sold");
 
   await page.goto("/inventory");
-  await expect(page.getByText("6 cars")).toBeVisible();
+  await expect(page.getByText("6 cars")).toHaveCount(1);
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);
   await page.goto("/sold");
   await expect(page.getByRole("link", { name: title })).toBeVisible();
