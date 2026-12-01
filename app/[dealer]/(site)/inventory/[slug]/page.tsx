@@ -148,6 +148,32 @@ export default async function VehiclePage({
               </a>
             )}
           </div>
+          {/* the history report, right under the buttons beside the price */}
+          {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
+            <a
+              href={vehicle.historyReportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                historyBadge
+                  ? "flex min-h-11 items-center self-start rounded-md"
+                  : cn(plainButton, "self-start")
+              }
+            >
+              {historyBadge ? (
+                // the dealer's own badge for their history report provider
+                <img
+                  src={historyBadge}
+                  alt="View the vehicle history report"
+                  width={200}
+                  height={64}
+                  className="h-14 w-auto max-w-56 object-contain"
+                />
+              ) : (
+                "View the vehicle history report"
+              )}
+            </a>
+          )}
           {sold && (
             <p className="text-sm text-muted-foreground">
               This car has been sold. See similar cars below.
@@ -177,33 +203,6 @@ export default async function VehiclePage({
             ))}
           </ul>
         </section>
-      )}
-
-      {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
-        <a
-          href={vehicle.historyReportUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={
-            historyBadge
-              ? "flex min-h-11 items-center self-start rounded-md"
-              : cn(plainButton, "self-start")
-          }
-        >
-          {historyBadge ? (
-            // the dealer's own badge for their history report provider
-            <img
-              src={historyBadge}
-              alt="View the vehicle history report"
-              width={200}
-              height={64}
-              loading="lazy"
-              className="h-14 w-auto max-w-56 object-contain"
-            />
-          ) : (
-            "View the vehicle history report"
-          )}
-        </a>
       )}
 
       {!sold && (

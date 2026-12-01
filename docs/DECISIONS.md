@@ -5,6 +5,7 @@ Newest first. Each entry: date, what, why.
 ## 2026-12-01: A history report badge the dealer uploads
 
 - Talal asked for the CARFAX logo in place of the "View the vehicle history report" button. The logo is CARFAX's trademark and its use is governed by CARFAX's dealer programme, so it is not shipped in the platform's code. Each dealer uploads the badge their provider gives them (Branding tab), and it replaces the button on every car page that has a report link. This also works for a dealer who uses another provider, and keeps rule 1 (no dealer details in code).
+- At Talal's request the report link (badge or button) sits beside the price, under the Ask, Test drive, Call and Financing buttons, not lower down the page.
 - The image is a link with the same accessible name as the button. With no badge uploaded, the button shows as before.
 - Its path is stored in `theme.historyBadge`; the other saves keep it.
 
