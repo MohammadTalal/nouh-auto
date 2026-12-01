@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
 import {
   HERO_ALIGN,
   HERO_SPOT_PREVIEW,
@@ -12,6 +14,7 @@ import {
   readableOn,
   type Palette,
 } from "@/lib/theme/palette";
+import type { PreviewPart } from "@/lib/theme/preview-parts";
 import { cn } from "@/lib/utils";
 import type { Theme } from "@/lib/validation/dealer-settings";
 
@@ -144,10 +147,48 @@ type Props = {
   logoUrl: string | null;
   // the dealer's top photo, or the first frame of their video
   heroUrl: string | null;
+  // the part that was just changed; a new tick asks to show it again
+  focus?: PreviewFocus | null;
 };
 
+export type PreviewFocus = { part: PreviewPart; tick: number };
+
 // a small copy of the public site, drawn with the colours and look being edited
-export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
+export function ThemePreview({
+  theme,
+  foreground,
+  logoUrl,
+  heroUrl,
+  focus,
+}: Props) {
+  const root = useRef<HTMLDivElement>(null);
+
+  // scroll the preview to the part that changed and outline it for a moment
+  useEffect(() => {
+    const frame = root.current;
+    if (!focus || !frame) return;
+    const node =
+      frame.querySelector<HTMLElement>(`[data-part="${focus.part}"]`) ??
+      frame.querySelector<HTMLElement>('[data-part="header"]');
+    if (!node) return;
+    const scroller = frame.closest<HTMLElement>("[data-preview-scroll]");
+    if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+      scroller.scrollBy({
+        top:
+          node.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top -
+          56,
+        behavior: "smooth",
+      });
+    }
+    node.classList.add("preview-lit");
+    const timer = setTimeout(() => node.classList.remove("preview-lit"), 1800);
+    return () => {
+      clearTimeout(timer);
+      node.classList.remove("preview-lit");
+    };
+  }, [focus]);
+
   const { vars, dark } = paletteVars(theme);
   const style = {
     ...vars,
@@ -180,6 +221,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
 
   const menu = (
     <div
+      data-part="header"
       className={cn(
         "flex items-center justify-between gap-3 px-4 py-2",
         theme.headerStyle === "centered" && "flex-col gap-1",
@@ -302,6 +344,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
 
   return (
     <div
+      ref={root}
       role="group"
       aria-label="Preview of your site"
       style={style}
@@ -313,6 +356,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
     >
       {theme.topBar === "show" && barItems.length > 0 && (
         <div
+          data-part="bar"
           className={cn(
             "flex flex-wrap gap-x-4 bg-brand px-4 py-1 text-[0.65rem] text-brand-foreground dark:bg-site-secondary dark:text-site-secondary-foreground",
             BAR_ALIGN[theme.topBarAlign],
@@ -325,6 +369,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       )}
       {theme.headerStyle !== "overlay" && menu}
       <div
+        data-part="hero"
         className={cn(
           "relative isolate flex",
           stacked && "flex-col",
@@ -378,7 +423,10 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
         </div>
       )}
 
-      <div className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}>
+      <div
+        data-part="cards"
+        className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}
+      >
         <h2 data-heading className="text-lg font-semibold">
           <span
             aria-hidden
@@ -403,6 +451,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
 
       {theme.sectionStyle !== "plain" && (
         <div
+          data-part="band"
           className={cn(
             "bg-muted px-4 text-xs",
             SPACING[theme.spacing],
@@ -416,6 +465,78 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       )}
 
       <div
+        data-part="filters"
+        className="flex flex-col gap-2 border-t px-4 py-4 text-xs"
+      >
+        <p className="font-semibold">Inventory page</p>
+        <div
+          className={cn(
+            "flex gap-3",
+            theme.filterPlace === "top" && "flex-col",
+            theme.filterPlace === "right" && "flex-row-reverse",
+          )}
+        >
+          <div
+            className={cn(
+              "flex shrink-0 flex-col gap-1.5",
+              theme.filterPlace === "top" ? "w-full" : "w-32",
+              theme.filterStyle === "card" &&
+                "self-start rounded-lg border bg-card p-2 shadow-sm",
+            )}
+          >
+            <p className="font-semibold">Filters</p>
+            <div
+              className={cn(
+                "flex flex-col gap-1",
+                theme.filterStyle === "boxes"
+                  ? "rounded border bg-card p-1.5"
+                  : "border-t pt-1",
+              )}
+            >
+              <p className="font-medium">Make</p>
+              <div
+                className={
+                  theme.filterStyle === "chips"
+                    ? "flex flex-wrap gap-1"
+                    : "flex flex-col gap-1"
+                }
+              >
+                {["Honda", "Nissan", "Toyota"].map((make, index) =>
+                  theme.filterStyle === "chips" ? (
+                    <span
+                      key={make}
+                      className={cn(
+                        "rounded-full border px-2 py-0.5",
+                        index === 0 &&
+                          "border-brand bg-brand font-semibold text-brand-foreground",
+                      )}
+                    >
+                      {make}
+                    </span>
+                  ) : (
+                    <span key={make} className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "size-3 rounded-sm border",
+                          index === 0 && "bg-foreground",
+                        )}
+                      />
+                      {make}
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-2">
+            <Photo className="aspect-[4/3] rounded" />
+            <Photo className="aspect-[4/3] rounded" />
+          </div>
+        </div>
+      </div>
+
+      <div
+        data-part="footer"
         className={cn(
           "border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground",
           theme.footerStyle === "centered" && "text-center",

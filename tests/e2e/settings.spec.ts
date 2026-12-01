@@ -605,6 +605,41 @@ test("the headline and the search box go where the dealer puts them", async ({
   await expect(page.getByAltText("Current hero image")).toHaveCount(0);
 });
 
+test("the preview points out what changed, and the car filters take a new look", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  const part = (name: string) => page.locator(`[data-part="${name}"]`);
+
+  // changing a setting outlines the part of the preview it affects
+  await page.getByLabel("Footer", { exact: true }).selectOption("centered");
+  await expect(part("footer")).toHaveClass(/preview-lit/);
+  await page.getByLabel("Where the top bar text sits").selectOption("center");
+  await expect(part("bar")).toHaveClass(/preview-lit/);
+  await expect(part("footer")).not.toHaveClass(/preview-lit/);
+
+  await page.getByLabel("Car filters: look").selectOption("chips");
+  await expect(part("filters")).toHaveClass(/preview-lit/);
+  await page.getByLabel("Car filters: place").selectOption("top");
+  await save(page);
+
+  // the chips still filter the cars
+  await page.goto("/inventory");
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByText("SUV", { exact: true }).click();
+  await expect(page).toHaveURL(/body=suv/);
+  await expect(page.getByLabel(/^SUV/)).toBeChecked();
+
+  // put the seed look back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Car filters: look").selectOption("list");
+  await page.getByLabel("Car filters: place").selectOption("left");
+  await page.getByLabel("Footer", { exact: true }).selectOption("columns");
+  await page.getByLabel("Where the top bar text sits").selectOption("spread");
+  await save(page);
+});
+
 test("home sections can be switched off and reordered", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");

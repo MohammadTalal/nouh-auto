@@ -171,6 +171,8 @@ const brandingSchema = z.object({
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle),
   topBar: z.enum(LAYOUT_OPTIONS.topBar),
   footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
+  filterStyle: z.enum(LAYOUT_OPTIONS.filterStyle),
+  filterPlace: z.enum(LAYOUT_OPTIONS.filterPlace),
   topBarContent: z.enum(LAYOUT_OPTIONS.topBarContent),
   topBarAlign: z.enum(LAYOUT_OPTIONS.topBarAlign),
   topBarText: z

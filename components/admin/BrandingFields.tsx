@@ -18,9 +18,10 @@ import {
   suggestPalettes,
   type Palette,
 } from "@/lib/theme/palette";
+import { previewPart } from "@/lib/theme/preview-parts";
 import { cn } from "@/lib/utils";
 import type { Theme } from "@/lib/validation/dealer-settings";
-import { PaletteThumb, ThemePreview } from "./ThemePreview";
+import { PaletteThumb, ThemePreview, type PreviewFocus } from "./ThemePreview";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const selectClass =
@@ -78,6 +79,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     theme.brandForeground ?? readableOn(theme.brand),
   );
   const [barText, setBarText] = useState(theme.topBarText ?? "");
+  const [focus, setFocus] = useState<PreviewFocus | null>(null);
   const [look, setLook] = useState<LookFields>(
     lookFields(theme, isDarkColour(saved.background)),
   );
@@ -157,7 +159,14 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:items-start">
-      <div className="flex min-w-0 flex-col gap-8">
+      <div
+        className="flex min-w-0 flex-col gap-8"
+        // the preview scrolls to, and points out, the part that was just changed
+        onChangeCapture={(event) => {
+          const part = previewPart(event.target as Element);
+          if (part) setFocus((last) => ({ part, tick: (last?.tick ?? 0) + 1 }));
+        }}
+      >
         <fieldset className="flex flex-col gap-3">
           <legend className="font-medium">Ready-made themes</legend>
           <p className="text-sm text-muted-foreground">
@@ -733,6 +742,29 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               </p>
             </div>
             <Choice
+              name="filterStyle"
+              label="Car filters: look"
+              value={look.filterStyle}
+              onChange={(filterStyle) => setLook({ ...look, filterStyle })}
+              options={[
+                ["list", "Plain list with tick boxes"],
+                ["card", "Inside a card"],
+                ["boxes", "Each group in its own box"],
+                ["chips", "Round buttons (chips)"],
+              ]}
+            />
+            <Choice
+              name="filterPlace"
+              label="Car filters: place"
+              value={look.filterPlace}
+              onChange={(filterPlace) => setLook({ ...look, filterPlace })}
+              options={[
+                ["left", "Left of the cars"],
+                ["right", "Right of the cars"],
+                ["top", "Above the cars"],
+              ]}
+            />
+            <Choice
               name="footerStyle"
               label="Footer"
               value={look.footerStyle}
@@ -746,13 +778,17 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-3 xl:sticky xl:top-36 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto">
+      <div
+        data-preview-scroll
+        className="flex flex-col gap-3 *:shrink-0 xl:sticky xl:top-36 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto"
+      >
         <p className="font-medium">Preview</p>
         <ThemePreview
           theme={preview}
           foreground={foreground}
           logoUrl={logoUrl}
           heroUrl={heroUrl}
+          focus={focus}
         />
         <p className="text-sm text-muted-foreground">
           Nothing changes on your site until you press Save.

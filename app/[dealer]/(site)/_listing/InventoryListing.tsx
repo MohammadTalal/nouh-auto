@@ -79,8 +79,20 @@ export async function InventoryListing({
           {emptyText}
         </p>
       ) : (
-        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
-          <FilterPanel facets={facets} value={filters} basePath={basePath} />
+        <div
+          className={cn(
+            "flex flex-col gap-4 md:gap-8",
+            dealer.theme.filterPlace === "left" && "md:flex-row",
+            dealer.theme.filterPlace === "right" && "md:flex-row-reverse",
+          )}
+        >
+          <FilterPanel
+            facets={facets}
+            value={filters}
+            basePath={basePath}
+            look={dealer.theme.filterStyle}
+            place={dealer.theme.filterPlace}
+          />
 
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

@@ -15,7 +15,14 @@ import type { InventoryFilters } from "@/lib/inventory/filters";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 
-type Props = { facets: Facets; value: InventoryFilters; basePath: string };
+type Props = {
+  facets: Facets;
+  value: InventoryFilters;
+  basePath: string;
+  // the dealer's choice of look and place (Settings, Branding)
+  look?: "list" | "card" | "boxes" | "chips";
+  place?: "left" | "right" | "top";
+};
 
 type ListKey = "make" | "model" | "body" | "transmission" | "fuel" | "color";
 const NUMBER_KEYS = [
@@ -34,7 +41,16 @@ const numbersOf = (filters: InventoryFilters) =>
   ) as Record<NumberKey, string>;
 
 // every filter lives in the URL; changing one goes back to page 1 (SPEC 10)
-export function FilterPanel({ facets, value, basePath }: Props) {
+export function FilterPanel({
+  facets,
+  value,
+  basePath,
+  look = "list",
+  place = "left",
+}: Props) {
+  // one block of filters: a line above it, or its own box
+  const block =
+    look === "boxes" ? "mb-3 rounded-lg border bg-card p-3" : "border-t py-3";
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(value);
@@ -81,23 +97,44 @@ export function FilterPanel({ facets, value, basePath }: Props) {
     display: (text: string) => string = same,
   ) =>
     options.length > 0 && (
-      <fieldset className="flex flex-col border-t py-3">
+      <fieldset className={cn("flex flex-col", block)}>
         <legend className="float-left mb-1 font-medium">{title}</legend>
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
-          >
-            <input
-              type="checkbox"
-              className="size-5"
-              checked={local[key].includes(option.value)}
-              onChange={() => toggle(key, option.value)}
-            />
-            <span className="flex-1">{display(option.value)}</span>
-            <span className="text-muted-foreground">{option.count}</span>
-          </label>
-        ))}
+        <div
+          className={cn(
+            "clear-both flex w-full",
+            look === "chips" ? "flex-wrap gap-2 pt-1" : "flex-col",
+          )}
+        >
+          {options.map((option) => (
+            <label
+              key={option.value}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center text-sm",
+                look === "chips"
+                  ? // a pill that fills with the dealer's colour when picked
+                    "gap-2 rounded-full border px-4 has-checked:border-brand has-checked:bg-brand has-checked:font-semibold has-checked:text-brand-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                  : "gap-3",
+              )}
+            >
+              <input
+                type="checkbox"
+                className={look === "chips" ? "sr-only" : "size-5"}
+                checked={local[key].includes(option.value)}
+                onChange={() => toggle(key, option.value)}
+              />
+              <span className={look === "chips" ? undefined : "flex-1"}>
+                {display(option.value)}
+              </span>
+              <span
+                className={
+                  look === "chips" ? "opacity-70" : "text-muted-foreground"
+                }
+              >
+                {option.count}
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
     );
 
@@ -133,7 +170,10 @@ export function FilterPanel({ facets, value, basePath }: Props) {
       <aside
         aria-label="Filters"
         className={cn(
-          "bg-background md:static md:block md:w-64 md:shrink-0 md:overflow-visible md:p-0",
+          "bg-background md:static md:block md:shrink-0 md:overflow-visible md:p-0",
+          place === "top" ? "md:w-full" : "md:w-64",
+          look === "card" &&
+            "md:self-start md:rounded-xl md:border md:bg-card md:p-4 md:shadow-sm",
           open ? "fixed inset-0 z-40 overflow-y-auto p-4" : "hidden",
         )}
       >
@@ -162,34 +202,48 @@ export function FilterPanel({ facets, value, basePath }: Props) {
           </div>
         </div>
 
-        {group("make", "Make", facets.makes)}
-        {oneMake && group("model", "Model", facets.modelsByMake[oneMake] ?? [])}
-        {group("body", "Body type", facets.bodies, labelFor)}
-
-        <form
-          className="flex flex-col gap-3 border-t py-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            applyNumbers();
-          }}
+        <div
+          className={cn(
+            // across the top: the blocks sit side by side
+            place === "top" &&
+              "md:grid md:grid-cols-2 md:items-start md:gap-x-6 lg:grid-cols-4",
+          )}
         >
-          <div className="flex gap-2">
-            {numberField("priceMin", "Min price ($)")}
-            {numberField("priceMax", "Max price ($)")}
-          </div>
-          <div className="flex gap-2">
-            {numberField("yearMin", "Min year")}
-            {numberField("yearMax", "Max year")}
-          </div>
-          {numberField("kmMax", "Max km")}
-          <Button type="submit" variant="outline" className="h-11">
-            Apply
-          </Button>
-        </form>
+          {group("make", "Make", facets.makes)}
+          {oneMake &&
+            group("model", "Model", facets.modelsByMake[oneMake] ?? [])}
+          {group("body", "Body type", facets.bodies, labelFor)}
 
-        {group("transmission", "Transmission", facets.transmissions, labelFor)}
-        {group("fuel", "Fuel type", facets.fuels, labelFor)}
-        {group("color", "Colour", facets.colors)}
+          <form
+            className={cn("flex flex-col gap-3", block)}
+            onSubmit={(event) => {
+              event.preventDefault();
+              applyNumbers();
+            }}
+          >
+            <div className="flex gap-2">
+              {numberField("priceMin", "Min price ($)")}
+              {numberField("priceMax", "Max price ($)")}
+            </div>
+            <div className="flex gap-2">
+              {numberField("yearMin", "Min year")}
+              {numberField("yearMax", "Max year")}
+            </div>
+            {numberField("kmMax", "Max km")}
+            <Button type="submit" variant="outline" className="h-11">
+              Apply
+            </Button>
+          </form>
+
+          {group(
+            "transmission",
+            "Transmission",
+            facets.transmissions,
+            labelFor,
+          )}
+          {group("fuel", "Fuel type", facets.fuels, labelFor)}
+          {group("color", "Colour", facets.colors)}
+        </div>
 
         <Button
           type="button"

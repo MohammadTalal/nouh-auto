@@ -915,6 +915,8 @@ type Theme = {
   headingStyle?: "bar" | "plain" | "centered"; // section headings
   topBar?: "show" | "hide"; // the address and phone bar above the menu
   footerStyle?: "columns" | "centered";
+  filterStyle?: "list" | "card" | "boxes" | "chips"; // the car filters on the inventory pages
+  filterPlace?: "left" | "right" | "top";
   topBarContent?: "both" | "address" | "phone" | "none"; // what the top bar shows
   topBarAlign?: "spread" | "left" | "center" | "right"; // where its text sits
   topBarText?: string; // the dealer's own short message in the top bar

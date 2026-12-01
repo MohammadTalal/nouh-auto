@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Filter styles, and the preview follows the last change
+
+- At Talal's request the car filters get four looks (plain list, inside a card, each group in its own box, round chips) and three places (left, right, above the cars). On a phone the filters still open as a full-screen sheet; the look applies there too.
+- With chips the tick box is hidden from sight but still there, so the keyboard and screen readers work as before.
+- In the Branding tab, changing a setting scrolls the preview to the part it affects and outlines that part for a moment. The preview gained a small inventory page so the filter choices can be seen.
+
 ## 2026-12-01: The headline and the search box can be placed by hand
 
 - At Talal's request there are two new settings, one for the headline and one for the search box: any of nine spots over the top photo or video, or under it. So the text can sit on the picture with the search under it, or the other way round.

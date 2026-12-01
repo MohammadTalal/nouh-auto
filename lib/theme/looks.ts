@@ -20,6 +20,8 @@ export type LookFields = Pick<
   | "headingStyle"
   | "topBar"
   | "footerStyle"
+  | "filterStyle"
+  | "filterPlace"
   | "topBarContent"
   | "topBarAlign"
   | "cardRatio"
@@ -59,6 +61,8 @@ const BASE: LookFields = {
   headingStyle: "bar",
   topBar: "show",
   footerStyle: "columns",
+  filterStyle: "list",
+  filterPlace: "left",
   topBarContent: "both",
   topBarAlign: "spread",
   cardRatio: "4:3",
@@ -96,6 +100,8 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     headingStyle: theme.headingStyle,
     topBar: theme.topBar,
     footerStyle: theme.footerStyle,
+    filterStyle: theme.filterStyle,
+    filterPlace: theme.filterPlace,
     topBarContent: theme.topBarContent,
     topBarAlign: theme.topBarAlign,
     cardRatio: theme.cardRatio,
@@ -111,6 +117,7 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
 export const LOOKS: Look[] = [
   look("Modern", "Clean and light.", "Clean light", {}),
   look("Showroom", "Dark with bold headings.", "Dark showroom", {
+    filterStyle: "card",
     headingFont: "display",
     radius: "sm",
     cardStyle: "shadow",
@@ -143,6 +150,7 @@ export const LOOKS: Look[] = [
     spacing: "airy",
   }),
   look("Magazine", "Serif headings and lots of space.", "Cream", {
+    filterPlace: "right",
     headingFont: "serif",
     radius: "none",
     heroLayout: "halves",
@@ -154,6 +162,8 @@ export const LOOKS: Look[] = [
     spacing: "airy",
   }),
   look("Marketplace", "Search first, many cars per row.", "Clean light", {
+    filterStyle: "chips",
+    filterPlace: "top",
     radius: "sm",
     heroLayout: "search",
     cardLayout: "compact",
@@ -188,6 +198,7 @@ export const LOOKS: Look[] = [
     spacing: "airy",
   }),
   look("Family", "Warm colours and round buttons.", "Cream", {
+    filterStyle: "chips",
     font: "rounded",
     radius: "lg",
     heroLayout: "centered",
@@ -272,6 +283,7 @@ export const LOOKS: Look[] = [
     footerStyle: "centered",
   }),
   look("Executive", "Dark slate, sharp and businesslike.", "Slate", {
+    filterStyle: "boxes",
     radius: "sm",
     heroLayout: "halves",
     cardStyle: "flat",

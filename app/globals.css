@@ -49,6 +49,11 @@
 .spacing-airy {
   --section-y: 6rem;
 }
+/* the Branding preview points out the part that was just changed */
+.preview-lit {
+  outline: 3px solid oklch(0.62 0.19 255);
+  outline-offset: -3px;
+}
 .headings-plain [data-heading-bar] {
   display: none;
 }

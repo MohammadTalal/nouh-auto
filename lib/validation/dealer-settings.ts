@@ -37,6 +37,9 @@ export const LAYOUT_OPTIONS = {
   headingStyle: ["bar", "plain", "centered"],
   topBar: ["show", "hide"],
   footerStyle: ["columns", "centered"],
+  // the car filters on the inventory pages: how they look and where they sit
+  filterStyle: ["list", "card", "boxes", "chips"],
+  filterPlace: ["left", "right", "top"],
   // the thin bar above the menu: what it shows and where the text sits
   topBarContent: ["both", "address", "phone", "none"],
   topBarAlign: ["spread", "left", "center", "right"],
@@ -177,6 +180,8 @@ export const themeSchema = z.object({
   heroTint: z.enum(LAYOUT_OPTIONS.heroTint).default("dark").catch("dark"),
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle).default("bar").catch("bar"),
   topBar: z.enum(LAYOUT_OPTIONS.topBar).default("show").catch("show"),
+  filterStyle: z.enum(LAYOUT_OPTIONS.filterStyle).default("list").catch("list"),
+  filterPlace: z.enum(LAYOUT_OPTIONS.filterPlace).default("left").catch("left"),
   topBarContent: z
     .enum(LAYOUT_OPTIONS.topBarContent)
     .default("both")
