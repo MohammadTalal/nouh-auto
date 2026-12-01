@@ -165,6 +165,12 @@ const brandingSchema = z.object({
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle),
   topBar: z.enum(LAYOUT_OPTIONS.topBar),
   footerStyle: z.enum(LAYOUT_OPTIONS.footerStyle),
+  topBarContent: z.enum(LAYOUT_OPTIONS.topBarContent),
+  topBarAlign: z.enum(LAYOUT_OPTIONS.topBarAlign),
+  topBarText: z
+    .string()
+    .max(80, "The top bar message is too long (80 letters at most).")
+    .optional(),
   cardRatio: z.enum(LAYOUT_OPTIONS.cardRatio),
   heroPosition: z.enum(LAYOUT_OPTIONS.heroPosition),
   heroSearchOpacity: z
@@ -213,6 +219,7 @@ function parseBranding(form: FormData): Parsed<Theme> {
       headingFont: blank(read(form, "headingFont")),
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
+      topBarText: blank(read(form, "topBarText")),
       heroSearchOpacity:
         read(form, "heroSearchOpacity") === ""
           ? undefined

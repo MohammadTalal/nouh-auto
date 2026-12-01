@@ -915,6 +915,9 @@ type Theme = {
   headingStyle?: "bar" | "plain" | "centered"; // section headings
   topBar?: "show" | "hide"; // the address and phone bar above the menu
   footerStyle?: "columns" | "centered";
+  topBarContent?: "both" | "address" | "phone" | "none"; // what the top bar shows
+  topBarAlign?: "spread" | "left" | "center" | "right"; // where its text sits
+  topBarText?: string; // the dealer's own short message in the top bar
   cardRatio?: "4:3" | "16:9" | "1:1"; // car photo shape
   heroTintOpacity?: number; // 0 to 100: how solid the shade over the hero media is
   heroTextOpacity?: number; // 20 to 100: how solid the headline text over the hero is

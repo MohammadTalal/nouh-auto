@@ -20,6 +20,8 @@ export type LookFields = Pick<
   | "headingStyle"
   | "topBar"
   | "footerStyle"
+  | "topBarContent"
+  | "topBarAlign"
   | "cardRatio"
   | "heroPosition"
 > & {
@@ -55,6 +57,8 @@ const BASE: LookFields = {
   headingStyle: "bar",
   topBar: "show",
   footerStyle: "columns",
+  topBarContent: "both",
+  topBarAlign: "spread",
   cardRatio: "4:3",
   heroTintOpacity: null,
   heroTextOpacity: null,
@@ -88,6 +92,8 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     headingStyle: theme.headingStyle,
     topBar: theme.topBar,
     footerStyle: theme.footerStyle,
+    topBarContent: theme.topBarContent,
+    topBarAlign: theme.topBarAlign,
     cardRatio: theme.cardRatio,
     heroTintOpacity: theme.heroTintOpacity ?? null,
     heroTextOpacity: theme.heroTextOpacity ?? null,

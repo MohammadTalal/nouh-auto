@@ -5,31 +5,61 @@ import { telHref } from "@/lib/inventory/format";
 import { siteNavItems } from "@/lib/inventory/links";
 import { cn } from "@/lib/utils";
 
+const BAR_ALIGN = {
+  spread: "justify-between",
+  left: "justify-start",
+  center: "justify-center text-center",
+  right: "justify-end",
+} as const;
+
 // built only from the dealer's settings; no dealer text lives in code
 export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
   const items = siteNavItems(dealer);
   const place = [dealer.addressLine, dealer.city].filter(Boolean).join(", ");
+  // the thin bar above the menu: the dealer picks what it shows and where
+  const { theme } = dealer;
+  const barText = theme.topBarText;
+  const barPlace =
+    theme.topBarContent === "both" || theme.topBarContent === "address"
+      ? place
+      : "";
+  const barPhone =
+    theme.topBarContent === "both" || theme.topBarContent === "phone"
+      ? dealer.phone
+      : null;
+  const showBar =
+    theme.topBar === "show" && Boolean(barText || barPlace || barPhone);
   // on wide screens: logo in the middle, menu on a second row
   const centered = dealer.theme.headerStyle === "centered";
 
   return (
     <>
-      {dealer.theme.topBar === "show" && (place || dealer.phone) && (
+      {showBar && (
         <div className="bg-brand text-sm text-brand-foreground dark:border-b dark:bg-site-secondary dark:text-site-secondary-foreground">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5">
-            {place && (
+          <div
+            className={cn(
+              "mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-1.5",
+              BAR_ALIGN[theme.topBarAlign],
+            )}
+          >
+            {barText && <p className="min-w-0">{barText}</p>}
+            {barPlace && (
               <p className="flex min-w-0 items-center gap-1.5">
                 <MapPin aria-hidden className="size-4 shrink-0" />
-                <span className="truncate">{place}</span>
+                <span className="truncate">{barPlace}</span>
               </p>
             )}
-            {dealer.phone && (
+            {barPhone && (
               <a
-                href={telHref(dealer.phone)}
-                className="ml-auto hidden shrink-0 items-center gap-1.5 font-semibold sm:flex"
+                href={telHref(barPhone)}
+                className={cn(
+                  "shrink-0 items-center gap-1.5 font-semibold",
+                  // on a phone the Call button below already shows the number
+                  barText || barPlace ? "hidden sm:flex" : "flex",
+                )}
               >
                 <Phone aria-hidden className="size-4" />
-                {dealer.phone}
+                {barPhone}
               </a>
             )}
           </div>

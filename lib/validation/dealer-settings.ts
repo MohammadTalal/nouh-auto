@@ -36,6 +36,9 @@ export const LAYOUT_OPTIONS = {
   headingStyle: ["bar", "plain", "centered"],
   topBar: ["show", "hide"],
   footerStyle: ["columns", "centered"],
+  // the thin bar above the menu: what it shows and where the text sits
+  topBarContent: ["both", "address", "phone", "none"],
+  topBarAlign: ["spread", "left", "center", "right"],
   cardRatio: ["4:3", "16:9", "1:1"],
   // which part of the hero photo or video stays in view when it is cropped
   heroPosition: [
@@ -145,6 +148,16 @@ export const themeSchema = z.object({
   heroTint: z.enum(LAYOUT_OPTIONS.heroTint).default("dark").catch("dark"),
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle).default("bar").catch("bar"),
   topBar: z.enum(LAYOUT_OPTIONS.topBar).default("show").catch("show"),
+  topBarContent: z
+    .enum(LAYOUT_OPTIONS.topBarContent)
+    .default("both")
+    .catch("both"),
+  topBarAlign: z
+    .enum(LAYOUT_OPTIONS.topBarAlign)
+    .default("spread")
+    .catch("spread"),
+  // the dealer's own short message in the top bar
+  topBarText: z.string().trim().max(80).optional().catch(undefined),
   footerStyle: z
     .enum(LAYOUT_OPTIONS.footerStyle)
     .default("columns")

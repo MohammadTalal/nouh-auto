@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The top bar can be customised
+
+- At Talal's request the dealer chooses what the thin bar above the menu shows (address, phone, both or neither), where the text sits (spread, left, centre, right), and may add a short message of their own (80 letters at most). With nothing to show, the bar is hidden.
+- A ready-made theme does not change the dealer's own message.
+
 ## 2026-12-01: The map loads when the visitor scrolls to it
 
 - At Talal's request the map no longer waits for a click on "Show map". It loads by itself when it comes within about 200 px of the screen. The button stays as a fallback for a browser that cannot detect this.

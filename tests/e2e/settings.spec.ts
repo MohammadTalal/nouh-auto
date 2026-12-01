@@ -335,6 +335,43 @@ test("staff write their own highlights and fade the headline text", async ({
   await expect(row.getByText("Certified cars")).toHaveCount(0);
 });
 
+test("the top bar shows what the dealer chooses, where they choose", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/");
+  await expect(page.getByText("100 Example Street, Toronto")).toBeVisible();
+
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("What the top bar shows").selectOption("none");
+  await page.getByLabel("Where the top bar text sits").selectOption("center");
+  await page.getByLabel("Your own top bar message").fill("Open 7 days a week");
+  await save(page);
+  await page.goto("/");
+  await expect(page.getByText("Open 7 days a week")).toBeVisible();
+  await expect(page.getByText("100 Example Street, Toronto")).toHaveCount(0);
+  expect(
+    await page
+      .getByText("Open 7 days a week")
+      .evaluate((node) => getComputedStyle(node.parentElement!).justifyContent),
+  ).toBe("center");
+
+  // nothing to show: the bar goes away
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Your own top bar message").fill("");
+  await save(page);
+  await page.goto("/");
+  await expect(page.getByText("Open 7 days a week")).toHaveCount(0);
+
+  // put the seed bar back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("What the top bar shows").selectOption("both");
+  await page.getByLabel("Where the top bar text sits").selectOption("spread");
+  await save(page);
+  await page.goto("/");
+  await expect(page.getByText("100 Example Street, Toronto")).toBeVisible();
+});
+
 test("a ready-made video and photo can be chosen for the top of the home page", async ({
   page,
 }) => {

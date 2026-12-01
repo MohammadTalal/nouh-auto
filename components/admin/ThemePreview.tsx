@@ -29,6 +29,12 @@ const RATIOS: Record<Theme["cardRatio"], string> = {
   "16:9": "aspect-video",
   "1:1": "aspect-square",
 };
+const BAR_ALIGN: Record<Theme["topBarAlign"], string> = {
+  spread: "justify-between",
+  left: "justify-start",
+  center: "justify-center",
+  right: "justify-end",
+};
 const SPACING: Record<Theme["spacing"], string> = {
   compact: "py-3",
   normal: "py-5",
@@ -149,6 +155,15 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
   // like the site: a top photo sits behind the headline, except in two halves
   const stacked = hero === "full" || theme.headerStyle === "overlay";
   const photoTop = stacked || (heroUrl !== null && hero !== "halves");
+  const barItems = [
+    theme.topBarText,
+    theme.topBarContent === "both" || theme.topBarContent === "address"
+      ? "Your address"
+      : undefined,
+    theme.topBarContent === "both" || theme.topBarContent === "phone"
+      ? "Your phone"
+      : undefined,
+  ].filter((item): item is string => Boolean(item));
   const tint = theme.heroTintOpacity;
   const position = { objectPosition: theme.heroPosition.replace("-", " ") };
   const textStyle =
@@ -248,9 +263,16 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
         siteClasses({ ...theme, headerStyle: "standard" }, dark),
       )}
     >
-      {theme.topBar === "show" && (
-        <div className="bg-brand px-4 py-1 text-[0.65rem] text-brand-foreground dark:bg-site-secondary dark:text-site-secondary-foreground">
-          Address · Phone
+      {theme.topBar === "show" && barItems.length > 0 && (
+        <div
+          className={cn(
+            "flex flex-wrap gap-x-4 bg-brand px-4 py-1 text-[0.65rem] text-brand-foreground dark:bg-site-secondary dark:text-site-secondary-foreground",
+            BAR_ALIGN[theme.topBarAlign],
+          )}
+        >
+          {barItems.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
         </div>
       )}
       {theme.headerStyle !== "overlay" && menu}

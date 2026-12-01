@@ -77,6 +77,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
   const [custom, setCustom] = useState(
     theme.brandForeground ?? readableOn(theme.brand),
   );
+  const [barText, setBarText] = useState(theme.topBarText ?? "");
   const [look, setLook] = useState<LookFields>(
     lookFields(theme, isDarkColour(saved.background)),
   );
@@ -144,6 +145,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     heroTintOpacity: look.heroTintOpacity ?? undefined,
     heroTextOpacity: look.heroTextOpacity ?? undefined,
     heroSearchOpacity: look.heroSearchOpacity ?? undefined,
+    topBarText: barText.trim() || undefined,
     brand: valid.primary,
     brandForeground: foreground,
     secondary: valid.secondary,
@@ -649,6 +651,45 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 ["hide", "Hide it"],
               ]}
             />
+            <Choice
+              name="topBarContent"
+              label="What the top bar shows"
+              value={look.topBarContent}
+              onChange={(topBarContent) => setLook({ ...look, topBarContent })}
+              options={[
+                ["both", "Address and phone"],
+                ["address", "Address only"],
+                ["phone", "Phone only"],
+                ["none", "Only my own message"],
+              ]}
+            />
+            <Choice
+              name="topBarAlign"
+              label="Where the top bar text sits"
+              value={look.topBarAlign}
+              onChange={(topBarAlign) => setLook({ ...look, topBarAlign })}
+              options={[
+                ["spread", "Spread: left and right"],
+                ["left", "Left"],
+                ["center", "Centre"],
+                ["right", "Right"],
+              ]}
+            />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="topBarText">Your own top bar message</Label>
+              <Input
+                id="topBarText"
+                name="topBarText"
+                value={barText}
+                maxLength={80}
+                onChange={(event) => setBarText(event.target.value)}
+                className="h-11"
+              />
+              <p className="text-xs text-muted-foreground">
+                Optional, for example your opening days. Leave it empty for no
+                message. With nothing to show, the bar is hidden.
+              </p>
+            </div>
             <Choice
               name="footerStyle"
               label="Footer"
