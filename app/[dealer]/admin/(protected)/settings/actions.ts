@@ -12,6 +12,11 @@ import {
 } from "@/lib/db/admin-settings";
 import { isDealerAssetPath } from "@/lib/storage/paths";
 import { removeFiles } from "@/lib/storage/server";
+import {
+  isDealerVideoPath,
+  videoRef,
+  videoRefPath,
+} from "@/lib/storage/video-rules";
 import { sessionClient, type SessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import { themeSchema } from "@/lib/validation/dealer-settings";
@@ -79,6 +84,11 @@ export async function saveSettingsAction(
     const parsed = FORM_PARSERS.home(formData);
     if (!parsed.ok) return parsed;
     const value = parsed.data;
+    // an uploaded video must be one of this dealer's own files
+    const uploaded = videoRefPath(value.heroVideoUrl);
+    if (uploaded && !isDealerVideoPath(uploaded, dealer.id)) {
+      return { ok: false, error: TRY_AGAIN };
+    }
     saved = await adminUpdateDealer(supabase, dealer.id, {
       hero_headline: value.heroHeadline ?? null,
       hero_subheadline: value.heroSubheadline ?? null,
@@ -134,6 +144,26 @@ export async function saveAssetAction(
   if (!result.ok) return { ok: false, error: TRY_AGAIN };
   if (result.previous && result.previous !== path) {
     await removeFiles(supabase, "dealer-assets", [result.previous]);
+  }
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// deletes one of the dealer's uploaded videos; the home page stops using it
+export async function deleteHeroVideoAction(
+  path: string,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  if (!isDealerVideoPath(path, dealer.id)) {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  await removeFiles(supabase, "dealer-videos", [path]);
+  const settings = await adminGetSettings(supabase, dealer.id);
+  if (settings?.dealer.hero_video_url === videoRef(path)) {
+    await adminUpdateDealer(supabase, dealer.id, { hero_video_url: null });
   }
 
   updateTag(`dealer:${dealer.id}`);

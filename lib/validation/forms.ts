@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { isGoogleMapsUrl } from "./urls";
 import { libraryVideoId } from "@/lib/storage/library";
+import { videoRefPath } from "@/lib/storage/video-rules";
 import { isDarkColour } from "@/lib/theme/palette";
 import {
   CARD_STYLES,
@@ -245,6 +246,7 @@ const homeSchema = z.object({
     .refine(
       (value) =>
         Boolean(libraryVideoId(value)) ||
+        Boolean(videoRefPath(value)) ||
         (value.startsWith("https://") && URL.canParse(value)),
       "The video link must be a link that starts with https://",
     )

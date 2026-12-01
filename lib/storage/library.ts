@@ -1,6 +1,9 @@
 // The platform's own hero photos and videos, shipped in public/library.
 // Sources and licence: docs/library-credits.md.
 
+import { publicFileUrl } from "./urls";
+import { videoRefPath } from "./video-rules";
+
 export type LibraryItem = { id: string; label: string };
 
 export const HERO_PHOTOS: LibraryItem[] = [
@@ -15,10 +18,6 @@ export const HERO_PHOTOS: LibraryItem[] = [
 ];
 
 export const HERO_VIDEOS: LibraryItem[] = [
-  { id: "highway-aerial", label: "Highway from the air" },
-  { id: "sunset-drive", label: "Drive at sunset" },
-  { id: "hills-road", label: "Road through the hills" },
-  { id: "night-traffic", label: "City traffic at night" },
   { id: "dark-car", label: "Dark car, close up" },
   { id: "red-car-garage", label: "Red car in a garage" },
   { id: "sports-cars-hall", label: "Sports cars in a hall" },
@@ -42,7 +41,7 @@ export function looksLikeVideoFile(value: string): boolean {
   return /\.(mp4|webm|m4v|mov)$/i.test(new URL(value).pathname);
 }
 
-// A hero video the page may play: the dealer's own https link or a library
+// A hero video the page may play: the dealer's own https link, an uploaded video, or a library
 // video, which brings its own first frame as the poster.
 export function heroVideo(
   value: string | null,
@@ -50,5 +49,8 @@ export function heroVideo(
   if (!value) return null;
   const id = libraryVideoId(value);
   if (id) return { src: value, poster: `/library/videos/${id}.webp` };
+  // one of the dealer's own uploaded videos
+  const uploaded = publicFileUrl("dealer-videos", videoRefPath(value));
+  if (uploaded) return { src: uploaded, poster: null };
   return value.startsWith("https://") ? { src: value, poster: null } : null;
 }

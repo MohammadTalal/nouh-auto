@@ -994,7 +994,9 @@ Links: `financing_url`, `map_embed_url`, `hero_video_url`, `history_report_url`
 and every `socials` value must be `https` URLs. Check them on save and again
 before rendering, and skip a bad one. `map_embed_url` must be a Google Maps embed
 URL. `hero_video_url` is a link to a video file hosted elsewhere, played muted
-with the hero image as its poster. There is no video upload. One exception to
+with the hero image as its poster. A dealer may upload up to 7 of their own
+videos (MP4 or WebM, 20 MB each) to the public `dealer-videos` bucket; the one
+they pick is saved here as a `/dealer-videos/...` reference to that file. One exception to
 `https`: `hero_video_url` may be a `/library/videos/...` path from the platform's
 own hero library (`lib/storage/library.ts`, files in `public/library`). The Home
 page tab offers those videos and a set of ready-made hero photos; a chosen photo

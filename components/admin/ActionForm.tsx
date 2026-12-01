@@ -94,7 +94,7 @@ export function ActionForm({
           )}
           <span className="flex-1">
             {notice.bad
-              ? "Not saved. See the message next to the Save button."
+              ? "Something needs fixing. See the message next to the Save button."
               : "Your changes are saved and live on your site."}
           </span>
           {!notice.bad && (

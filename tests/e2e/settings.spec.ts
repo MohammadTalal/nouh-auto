@@ -338,21 +338,21 @@ test("a ready-made video and photo can be chosen for the top of the home page", 
 }) => {
   await login(page);
   await page.goto("/admin/settings?tab=home");
-  await page.getByRole("button", { name: "City traffic at night" }).click();
+  await page.getByRole("button", { name: "Sports cars in a hall" }).click();
   await save(page);
   await page.goto("/");
   const video = page.locator("section video");
   await expect(video).toHaveAttribute(
     "src",
-    "/library/videos/night-traffic.mp4",
+    "/library/videos/sports-cars-hall.mp4",
   );
   await expect(video).toHaveAttribute(
     "poster",
-    "/library/videos/night-traffic.webp",
+    "/library/videos/sports-cars-hall.webp",
   );
   // the file itself is served, not a dealer page
   const file = await page.evaluate(async () => {
-    const response = await fetch("/library/videos/night-traffic.mp4", {
+    const response = await fetch("/library/videos/sports-cars-hall.mp4", {
       method: "HEAD",
     });
     return [response.status, response.headers.get("content-type")];
@@ -376,6 +376,49 @@ test("a ready-made video and photo can be chosen for the top of the home page", 
   await page.goto("/admin/settings?tab=home");
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByAltText("Current hero image")).toHaveCount(0);
+});
+
+test("staff upload their own background video, use it and delete it", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=home");
+  await expect(page.getByText("0 of 7 uploaded.")).toBeVisible();
+  // the link option stays next to the upload
+  await expect(
+    page.getByRole("button", { name: "My own video link" }),
+  ).toBeVisible();
+
+  await page
+    .getByLabel("Choose a video to upload")
+    .setInputFiles("public/library/videos/red-car-garage.mp4");
+  await expect(page.getByText("Uploaded and selected.")).toBeVisible();
+  await expect(page.getByText("1 of 7 uploaded.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "My video 1", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await save(page);
+
+  await page.goto("/");
+  await expect(page.locator("section video")).toHaveAttribute(
+    "src",
+    /dealer-videos\/.*\/hero-\d+\.mp4$/,
+  );
+
+  // a file that is not a video is refused with a clear message
+  await page.goto("/admin/settings?tab=home");
+  await page.getByLabel("Choose a video to upload").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not a video"),
+  });
+  await expect(page.getByText("Use an MP4 or WebM video file.")).toBeVisible();
+
+  // deleting it takes it off the home page too
+  await page.getByRole("button", { name: "Delete my video 1" }).click();
+  await expect(page.getByText("0 of 7 uploaded.")).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("section video")).toHaveCount(0);
 });
 
 test("home sections can be switched off and reordered", async ({ page }) => {

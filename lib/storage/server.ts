@@ -1,6 +1,7 @@
 import "server-only";
 import type { SessionClient } from "@/lib/supabase/session";
 import type { Bucket } from "./urls";
+import { isDealerVideoPath } from "./video-rules";
 
 // deletes files as the logged-in user; storage policies limit it to their dealer
 export async function removeFiles(
@@ -24,4 +25,19 @@ export async function filesExist(
     .list(folder, { limit: 200 });
   const found = new Set((data ?? []).map((file) => file.name));
   return names.every((name) => found.has(name));
+}
+
+// the dealer's own background videos, newest first
+export async function listDealerVideos(
+  supabase: SessionClient,
+  dealerId: string,
+): Promise<string[]> {
+  const { data } = await supabase.storage
+    .from("dealer-videos")
+    .list(dealerId, { limit: 100 });
+  return (data ?? [])
+    .map((file) => `${dealerId}/${file.name}`)
+    .filter((path) => isDealerVideoPath(path, dealerId))
+    .sort()
+    .reverse();
 }

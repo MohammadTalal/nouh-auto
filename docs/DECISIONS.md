@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Dealers upload their own background videos
+
+- At Talal's request a dealer can upload up to 7 background videos on the Home page tab, pick one, and delete them. The "My own video link" option stays.
+- New public bucket `dealer-videos` (MP4 or WebM, 20 MB each) with the same per-dealer folder policies as the photo buckets. New migration `20261201010000_dealer_videos.sql`; it must be pushed to the cloud database before uploads work there. This changes SPEC 12, which said there is no video upload.
+- No table: the list is the files in the dealer's folder. The chosen video is saved in `hero_video_url` as a reference (`/dealer-videos/{dealer id}/hero-{time}.mp4`), like a library video, and the page builds the address from it. The save checks the file belongs to that dealer.
+- The limit of 7 is checked in the admin screen. The size and type limits are enforced by the bucket itself.
+- 20 MB each keeps one dealer under about 140 MB of the free plan's 1 GB. Video views also count toward the free plan's monthly transfer; check it before launch.
+- Four library videos were removed at Talal's request: highway from the air, drive at sunset, road through the hills, city traffic at night. A site that had one of them selected shows no video until another is chosen.
+- Saving in the admin now shows a clear banner at the top of the screen.
+
 ## 2026-12-01: Search box strength and hero photo position
 
 - At Talal's request: `heroSearchOpacity` (0 to 100) makes the box behind the home page search see-through. Only the box fades; the fields and the button stay solid so the search stays usable. Under 50 on a photo or video, the field labels turn white with a soft shadow so they can still be read.

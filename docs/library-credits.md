@@ -22,13 +22,9 @@ Do not add a file here without recording its source and licence.
 
 ## Videos
 
-| File               | Source                                                                                        | By                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `highway-aerial`   | https://www.pexels.com/video/highways-and-railways-use-for-transportation-and-travel-2836001/ | K                                                      |
-| `sunset-drive`     | https://www.pexels.com/video/scenic-highway-drive-at-sunset-40612791/                         | Allan González                                         |
-| `hills-road`       | https://www.pexels.com/video/aerial-shot-of-a-landscape-5872136/                              | Griffin Wooldridge                                     |
-| `night-traffic`    | https://www.pexels.com/video/cars-on-the-highway-at-night-7628845/                            | ArtHouse Studio                                        |
-| `dark-car`         | https://www.pexels.com/video/footage-of-sportive-car-6872081/                                 | Tima Miroshnichenko                                    |
-| `red-car-garage`   | https://www.pexels.com/video/red-bmw-car-inside-the-parking-garage-14481511/                  | Emre Vonal                                             |
-| `sports-cars-hall` | https://www.pexels.com/video/sports-cars-in-hall-14228182/                                    | Amar Preciado                                          |
-| `white-sports-car` | https://www.pexels.com/video/29498827/                                                        | not recorded: the page could not be read on 2026-12-01 |
+| File               | Source                                                                       | By                                                     |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `dark-car`         | https://www.pexels.com/video/footage-of-sportive-car-6872081/                | Tima Miroshnichenko                                    |
+| `red-car-garage`   | https://www.pexels.com/video/red-bmw-car-inside-the-parking-garage-14481511/ | Emre Vonal                                             |
+| `sports-cars-hall` | https://www.pexels.com/video/sports-cars-in-hall-14228182/                   | Amar Preciado                                          |
+| `white-sports-car` | https://www.pexels.com/video/29498827/                                       | not recorded: the page could not be read on 2026-12-01 |

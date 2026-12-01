@@ -189,6 +189,28 @@ describe("Dealer A user", () => {
     expect(result.error).not.toBeNull();
   });
 
+  it("can upload a video into its own folder but not into Dealer B's", async () => {
+    const video = { contentType: "video/mp4" };
+    const own = `${dealerA}/hero-${Date.now()}.mp4`;
+    const mine = await userA.storage
+      .from("dealer-videos")
+      .upload(own, Buffer.from("video"), video);
+    expect(mine.error).toBeNull();
+    await userA.storage.from("dealer-videos").remove([own]);
+
+    const theirs = await userA.storage
+      .from("dealer-videos")
+      .upload(`${dealerB}/hero-${Date.now()}.mp4`, Buffer.from("video"), video);
+    expect(theirs.error).not.toBeNull();
+    // and the bucket takes videos only
+    const image = await userA.storage
+      .from("dealer-videos")
+      .upload(`${dealerA}/hero-${Date.now()}.webp`, Buffer.from("x"), {
+        contentType: "image/webp",
+      });
+    expect(image.error).not.toBeNull();
+  });
+
   it("cannot delete a file in Dealer B's storage folder", async () => {
     await userA.storage.from("vehicle-photos").remove([photoPathB]);
     const { data } = await service.storage

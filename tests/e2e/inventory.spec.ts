@@ -110,7 +110,13 @@ test("staff edit a car, change the cover photo and duplicate it", async ({
 
   const tiles = page.getByRole("listitem").filter({ has: page.locator("img") });
   const second = await tiles.nth(1).locator("img").getAttribute("alt");
-  await tiles.nth(1).getByRole("button", { name: "Make cover" }).click();
+  // wait for the save to finish; a reload in the same instant would cancel it
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.request().method() === "POST" && response.ok(),
+    ),
+    tiles.nth(1).getByRole("button", { name: "Make cover" }).click(),
+  ]);
   await expect(tiles.nth(0).locator("img")).toHaveAttribute("alt", second!);
   await page.reload();
   await expect(tiles.nth(0).locator("img")).toHaveAttribute("alt", second!);

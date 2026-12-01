@@ -12,12 +12,14 @@ import { requireDealerMember } from "@/lib/auth/guards";
 import { adminGetSettings } from "@/lib/db/admin-settings";
 import { defaultHighlights } from "@/lib/inventory/highlights";
 import { heroVideo } from "@/lib/storage/library";
+import { listDealerVideos } from "@/lib/storage/server";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
 import { FEATURE_KEYS, SOCIAL_KEYS } from "@/lib/validation/forms";
 import {
+  deleteHeroVideoAction,
   saveAssetAction,
   saveSettingsAction,
   type SettingsKind,
@@ -79,6 +81,11 @@ export default async function AdminSettingsPage({
     parseDealerSettings(row);
   const tab = TABS.find(([key]) => key === query.tab)?.[0] ?? "profile";
   const save = saveSettingsAction.bind(null, tab);
+  // the dealer's own uploaded background videos, only needed on the Home page tab
+  const videos =
+    tab === "home"
+      ? await listDealerVideos(await sessionClient(), dealer.id)
+      : [];
   const asset = (kind: "logo" | "favicon" | "hero") =>
     saveAssetAction.bind(null, kind);
 
@@ -262,7 +269,12 @@ export default async function AdminSettingsPage({
               label="Line under the headline"
               defaultValue={row.hero_subheadline}
             />
-            <HeroVideoPicker value={row.hero_video_url} />
+            <HeroVideoPicker
+              value={row.hero_video_url}
+              dealerId={dealer.id}
+              uploads={videos}
+              remove={deleteHeroVideoAction}
+            />
             <AreaField
               name="aboutBlurb"
               label="About text"
