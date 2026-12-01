@@ -1,25 +1,36 @@
+import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
+import { AdminThemeSwitch } from "@/components/admin/AdminThemeSwitch";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { AdminNav } from "./AdminNav";
 
 type Props = {
   dealerName: string;
   newLeads: number;
+  dark: boolean;
   logoutAction: () => Promise<void>;
   children: React.ReactNode;
 };
 
-// the frame around every admin page; plain colours, never the dealer's brand
+// the frame around every admin page; the admin's own palette, never the dealer's brand
 export function AdminShell({
   dealerName,
   newLeads,
+  dark,
   logoutAction,
   children,
 }: Props) {
   return (
-    <div className="flex min-h-dvh flex-1 flex-col md:flex-row">
-      {/* on a computer the menu stays in place while the page scrolls, with Account and Log out at the bottom */}
-      <aside className="flex items-center justify-between border-b px-4 py-2 md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:flex-col md:items-stretch md:justify-start md:self-start md:overflow-y-auto md:border-r md:border-b-0 md:p-0">
+    <div
+      data-admin-shell
+      className={cn(
+        "flex min-h-dvh flex-1 flex-col bg-background text-foreground md:flex-row",
+        dark && "dark scheme-dark",
+      )}
+    >
+      {/* on a computer the menu stays in place while the page scrolls, with the switches at the bottom */}
+      <aside className="flex items-center justify-between gap-2 border-b px-4 py-2 md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:flex-col md:items-stretch md:justify-start md:self-start md:overflow-y-auto md:border-r md:border-b-0 md:p-0">
         <p className="truncate font-semibold md:border-b md:p-4">
           {dealerName}
         </p>
@@ -27,14 +38,21 @@ export function AdminShell({
           <AdminNav newLeads={newLeads} />
         </div>
         <div className="flex items-center gap-2 md:flex-col md:items-stretch md:border-t md:p-3">
+          <AdminThemeSwitch initialDark={dark} />
           <Link
             href="/admin/account"
-            className="flex min-h-11 items-center rounded-md px-2 text-sm underline"
+            className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm underline"
           >
+            <UserRound aria-hidden className="size-4" />
             My profile
           </Link>
           <form action={logoutAction}>
-            <Button type="submit" variant="outline" className="h-11 md:w-full">
+            <Button
+              type="submit"
+              variant="outline"
+              className="h-11 gap-2 md:w-full"
+            >
+              <LogOut aria-hidden className="size-4" />
               Log out
             </Button>
           </form>

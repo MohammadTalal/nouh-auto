@@ -45,7 +45,9 @@ export function ChangePasswordForm({ action }: Props) {
         <p
           role={state.ok ? "status" : "alert"}
           className={
-            state.ok ? "text-sm text-emerald-700" : "text-sm text-destructive"
+            state.ok
+              ? "text-sm text-emerald-700 dark:text-emerald-400"
+              : "text-sm text-destructive"
           }
         >
           {state.ok ? "Your password was changed." : state.error}

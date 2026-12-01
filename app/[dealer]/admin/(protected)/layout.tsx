@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { AdminShell } from "@/components/layout/AdminShell";
+import { ADMIN_THEME_COOKIE } from "@/lib/admin/colours";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { adminCountNewLeads } from "@/lib/db/leads";
 import { sessionClient } from "@/lib/supabase/session";
@@ -12,11 +14,14 @@ export default async function ProtectedLayout({
   const { dealer: slug } = await params;
   const { dealer } = await requireDealerMember(slug);
   const newLeads = await adminCountNewLeads(await sessionClient(), dealer.id);
+  // light or dark, as chosen with the switch on this device
+  const dark = (await cookies()).get(ADMIN_THEME_COOKIE)?.value === "dark";
 
   return (
     <AdminShell
       dealerName={dealer.name}
       newLeads={newLeads}
+      dark={dark}
       logoutAction={logout}
     >
       {children}

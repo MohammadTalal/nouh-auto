@@ -378,6 +378,8 @@ export function ThemePreview({
         "overflow-hidden rounded-xl border bg-background text-sm text-foreground xl:[zoom:1.3] 2xl:[zoom:1.5]",
         FONTS[theme.font],
         siteClasses({ ...theme, headerStyle: "standard", motion: "off" }, dark),
+        // stays in the site's own colours inside a dark admin
+        !dark && "light",
       )}
     >
       {theme.topBar === "show" && barItems.length > 0 && (

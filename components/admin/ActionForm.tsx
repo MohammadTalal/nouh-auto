@@ -99,7 +99,7 @@ export function ActionForm({
         {pending ? "Saving…" : submitLabel}
       </Button>
       {dirty && !pending && (
-        <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
+        <p className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
           <span aria-hidden className="size-2 rounded-full bg-amber-500" />
           Unsaved changes
         </p>
@@ -109,7 +109,9 @@ export function ActionForm({
         <p
           role={notice.bad ? "alert" : "status"}
           className={
-            notice.bad ? "text-sm text-destructive" : "text-sm text-emerald-700"
+            notice.bad
+              ? "text-sm text-destructive"
+              : "text-sm text-emerald-700 dark:text-emerald-400"
           }
         >
           {notice.text}

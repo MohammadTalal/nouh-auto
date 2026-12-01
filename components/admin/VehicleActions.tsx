@@ -122,7 +122,7 @@ export function VehicleActions({ vehicleId, status, actions }: Props) {
           className={
             message.bad
               ? "text-sm text-destructive"
-              : "text-sm text-emerald-700"
+              : "text-sm text-emerald-700 dark:text-emerald-400"
           }
         >
           {message.text}

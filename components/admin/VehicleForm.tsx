@@ -222,7 +222,7 @@ export function VehicleForm({ vehicle, actions }: Props) {
             className={
               vinNotice.bad
                 ? "text-sm text-destructive"
-                : "text-sm text-emerald-700"
+                : "text-sm text-emerald-700 dark:text-emerald-400"
             }
           >
             {vinNotice.text}
@@ -339,7 +339,7 @@ export function VehicleForm({ vehicle, actions }: Props) {
             className={
               notice.bad
                 ? "text-sm text-destructive"
-                : "text-sm text-emerald-700"
+                : "text-sm text-emerald-700 dark:text-emerald-400"
             }
           >
             {notice.text}

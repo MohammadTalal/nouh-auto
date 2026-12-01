@@ -157,7 +157,10 @@ export function CustomerForm({
             />
             {name === "licenceExpiry" &&
               isExpired(values.licenceExpiry, today) && (
-                <p role="status" className="text-sm text-amber-700">
+                <p
+                  role="status"
+                  className="text-sm text-amber-700 dark:text-amber-400"
+                >
                   This licence has expired. You can still save.
                 </p>
               )}
@@ -179,7 +182,7 @@ export function CustomerForm({
             className={
               message.bad
                 ? "text-sm text-destructive"
-                : "text-sm text-emerald-700"
+                : "text-sm text-emerald-700 dark:text-emerald-400"
             }
           >
             {message.text}

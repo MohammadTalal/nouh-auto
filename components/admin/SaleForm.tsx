@@ -609,7 +609,9 @@ export function SaleForm({
           </>
         )}
         {dirty && !message && (
-          <p className="text-sm text-amber-700">Unsaved changes</p>
+          <p className="text-sm text-amber-700 dark:text-amber-400">
+            Unsaved changes
+          </p>
         )}
         {message && (
           <p
@@ -617,7 +619,7 @@ export function SaleForm({
             className={
               message.bad
                 ? "text-sm text-destructive"
-                : "text-sm text-emerald-700"
+                : "text-sm text-emerald-700 dark:text-emerald-400"
             }
           >
             {message.text}

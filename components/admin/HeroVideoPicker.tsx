@@ -206,7 +206,9 @@ export function HeroVideoPicker({ value, dealerId, uploads, remove }: Props) {
         <p
           role={note.bad ? "alert" : "status"}
           className={
-            note.bad ? "text-sm text-destructive" : "text-sm text-emerald-700"
+            note.bad
+              ? "text-sm text-destructive"
+              : "text-sm text-emerald-700 dark:text-emerald-400"
           }
         >
           {note.text}

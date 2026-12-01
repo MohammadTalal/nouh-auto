@@ -1,17 +1,48 @@
 "use client";
 
-import { Car, Contact, FileText, Inbox, Settings, Users } from "lucide-react";
+import {
+  ChartColumn,
+  Car,
+  Contact,
+  FileText,
+  Inbox,
+  Settings,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { tone, type ToneName } from "@/lib/admin/colours";
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
-  { href: "/admin/inventory", label: "Inventory", icon: Car },
-  { href: "/admin/leads", label: "Leads", icon: Inbox },
-  { href: "/admin/customers", label: "Customers", icon: Contact },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
-  { href: "/admin/content", label: "Content", icon: FileText },
-  { href: "/admin/team", label: "Team", icon: Users },
+// each section has its own colour (SPEC 20.1)
+const ITEMS: Array<{
+  href: string;
+  label: string;
+  icon: typeof Car;
+  colour: ToneName;
+}> = [
+  { href: "/admin/inventory", label: "Inventory", icon: Car, colour: "blue" },
+  { href: "/admin/leads", label: "Leads", icon: Inbox, colour: "amber" },
+  {
+    href: "/admin/customers",
+    label: "Customers",
+    icon: Contact,
+    colour: "teal",
+  },
+  {
+    href: "/admin/analytics",
+    label: "Analytics",
+    icon: ChartColumn,
+    colour: "purple",
+  },
+  {
+    href: "/admin/settings",
+    label: "Settings",
+    icon: Settings,
+    colour: "gray",
+  },
+  { href: "/admin/content", label: "Content", icon: FileText, colour: "gray" },
+  { href: "/admin/team", label: "Team", icon: Users, colour: "gray" },
 ];
 
 // sidebar links on a computer, bottom tab bar on a phone
@@ -21,23 +52,24 @@ export function AdminNav({ newLeads }: { newLeads: number }) {
   return (
     <nav
       aria-label="Admin"
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-background md:static md:flex-col md:gap-1 md:border-t-0 md:p-3"
+      className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto border-t bg-background md:static md:flex-col md:gap-1 md:overflow-visible md:border-t-0 md:p-3"
     >
-      {ITEMS.map(({ href, label, icon: Icon }) => {
+      {ITEMS.map(({ href, label, icon: Icon, colour }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
+        const { text, soft } = tone(colour);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs md:h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
+              "relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 text-xs md:h-11 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
               active
-                ? "font-semibold text-foreground md:bg-muted"
-                : "text-muted-foreground hover:text-foreground",
+                ? cn("font-semibold", text, soft)
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <Icon className="size-5" aria-hidden />
+            <Icon aria-hidden className={cn("size-5", text)} />
             {label}
             {href === "/admin/leads" && newLeads > 0 && (
               <span className="absolute top-1 left-1/2 ml-2 rounded-full bg-foreground px-1.5 text-[11px] leading-4 font-semibold text-background md:static md:ml-auto md:px-2 md:py-0.5 md:text-xs">

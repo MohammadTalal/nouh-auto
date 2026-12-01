@@ -82,7 +82,10 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
         </Button>
       </div>
       {status === "read" && (
-        <p role="status" className="text-sm text-emerald-700">
+        <p
+          role="status"
+          className="text-sm text-emerald-700 dark:text-emerald-400"
+        >
           Licence read. Please check the details below.
         </p>
       )}
