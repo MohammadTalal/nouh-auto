@@ -70,11 +70,9 @@ test("the numbers match the database, the range changes them, and the CSV downlo
   expect(fills.filter((fill) => fill === "rgb(0, 0, 0)")).toEqual([]);
 
   // a chart's numbers are in a table too
-  const status = page
-    .locator("section")
-    .filter({
-      has: page.getByRole("heading", { name: "Inventory by status" }),
-    });
+  const status = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Inventory by status" }),
+  });
   await status.getByText("Show the numbers").click();
   await expect(status.getByRole("table")).toContainText("Available");
 

@@ -87,6 +87,18 @@ A final contract cannot be changed. To fix a mistake, make a new sale. **Custome
 
 The fixed paragraphs of the contract are in **Settings → Contract**. That wording is your legal responsibility.
 
+## See how you are doing
+
+Press **Analytics**. The top row shows cars in stock, cars sold, revenue, new leads and page views, each compared with the period before. Below are charts of sales, leads, the most viewed cars, how long cars take to sell, and your stock by status and body type.
+
+- Pick **Last 7 days**, **Last 30 days**, **Last 90 days** or **This year**, or choose your own dates and press **Custom range**.
+- Press **Show the numbers** under a chart to see its table, and **Download CSV** to open it in a spreadsheet.
+- Revenue is the selling price on final contracts, before tax and fees.
+
+## Light or dark
+
+Press **Dark mode** in the menu to switch the admin to dark, and again to go back. It is remembered on that phone or computer. Your public website does not change.
+
 ## Change your website
 
 - **Settings → Profile:** phone, address, map and social links.
