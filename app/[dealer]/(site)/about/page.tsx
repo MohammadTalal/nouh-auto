@@ -25,7 +25,11 @@ export default async function AboutPage({
   const { dealer: slug } = await params;
 
   return (
-    <InfoPage slug={slug} title={(dealer) => `About ${dealer.name}`}>
+    <InfoPage
+      slug={slug}
+      title={(dealer) => `About ${dealer.name}`}
+      isOn={(dealer) => dealer.features.about}
+    >
       {async (dealer) => {
         const page = await getPage(dealer.id, "about");
         const text = page?.contentMd || dealer.aboutBlurb;

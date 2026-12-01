@@ -381,13 +381,15 @@ export function AboutSection({ dealer }: { dealer: DealerPublic }) {
         <p className="max-w-3xl text-lg whitespace-pre-line">
           {dealer.aboutBlurb}
         </p>
-        <Link
-          prefetch={false}
-          href="/about"
-          className={cn(plainButton, "self-start")}
-        >
-          More about us
-        </Link>
+        {dealer.features.about && (
+          <Link
+            prefetch={false}
+            href="/about"
+            className={cn(plainButton, "self-start")}
+          >
+            More about us
+          </Link>
+        )}
       </div>
     </section>
   );

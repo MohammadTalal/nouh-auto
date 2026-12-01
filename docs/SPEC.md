@@ -920,6 +920,7 @@ type Features = {
   team: boolean;
   comingSoon: boolean;
   sold: boolean;
+  about: boolean;
 }; // all default to true
 
 type HomeSections = Array<{

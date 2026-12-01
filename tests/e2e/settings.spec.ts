@@ -99,7 +99,10 @@ test("colour, logo and a feature switch change the site with no deploy", async (
 
   await page.goto("/admin/settings?tab=features");
   await page.getByLabel("Reviews page").uncheck();
+  await page.getByLabel("About page").uncheck();
   await save(page);
+  await page.goto("/about");
+  await expect(page.getByText("We could not find that page")).toBeVisible();
   await page.goto("/reviews");
   await expect(page.getByText("We could not find that page")).toBeVisible();
   await page.goto("/");
@@ -113,6 +116,7 @@ test("colour, logo and a feature switch change the site with no deploy", async (
   // put everything back
   await page.goto("/admin/settings?tab=features");
   await page.getByLabel("Reviews page").check();
+  await page.getByLabel("About page").check();
   await save(page);
   await page.goto("/admin/settings?tab=branding");
   await page.getByLabel("Brand colour", { exact: true }).fill("#D9480F");

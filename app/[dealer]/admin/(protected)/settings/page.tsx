@@ -55,6 +55,7 @@ const FEATURE_LABELS: Record<(typeof FEATURE_KEYS)[number], string> = {
   team: "Our Team page",
   comingSoon: "Coming soon page",
   sold: "Sold cars page",
+  about: "About page",
 };
 
 const grid = "grid gap-4 sm:grid-cols-2";
@@ -270,7 +271,9 @@ export default async function AdminSettingsPage({
       {tab === "features" && (
         <ActionForm key={tab} formKey="features" action={save}>
           <fieldset className="grid sm:grid-cols-2">
-            <legend className="mb-2 font-medium">Show on the site</legend>
+            <legend className="mb-2 font-medium">
+              Pages and buttons to show on the site
+            </legend>
             {FEATURE_KEYS.map((key) => (
               <CheckField
                 key={key}

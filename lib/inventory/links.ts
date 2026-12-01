@@ -20,7 +20,7 @@ export function siteNavItems(dealer: DealerPublic): NavItem[] {
       label: "Payment calculator",
       show: features.calculator,
     },
-    { href: "/about", label: "About", show: true },
+    { href: "/about", label: "About", show: features.about },
     { href: "/team", label: "Our team", show: features.team },
     { href: "/reviews", label: "Reviews", show: features.reviews },
     { href: "/contact", label: "Contact", show: true },

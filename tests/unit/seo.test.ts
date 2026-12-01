@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DealerPublic, VehicleDetail } from "@/lib/db/models";
 import { canonicalInventoryPath, parseFilters } from "@/lib/inventory/filters";
+import { siteNavItems } from "@/lib/inventory/links";
 import { autoDealerLd, carLd } from "@/lib/seo/jsonld";
 import { buildMetadata, dealerOrigin } from "@/lib/seo/meta";
 import { shouldNoIndex } from "@/lib/tenant/host";
@@ -139,5 +140,42 @@ describe("indexing and price rules", () => {
       "specialPriceDollars",
       "callForPrice",
     ]);
+  });
+});
+
+describe("the public menu", () => {
+  const links = (features: Record<string, boolean>) =>
+    siteNavItems({
+      ...dealer,
+      features: { ...dealer.features, ...features },
+    }).map((item) => item.href);
+
+  it("shows every page by default", () => {
+    expect(links({})).toEqual([
+      "/inventory",
+      "/coming-soon",
+      "/sold",
+      "/book-a-test-drive",
+      "/trade-in",
+      "/payment-calculator",
+      "/about",
+      "/team",
+      "/reviews",
+      "/contact",
+    ]);
+  });
+
+  it("hides a page that is switched off, and always keeps inventory and contact", () => {
+    const hidden = links({
+      about: false,
+      team: false,
+      reviews: false,
+      sold: false,
+      comingSoon: false,
+      testDrive: false,
+      tradeIn: false,
+      calculator: false,
+    });
+    expect(hidden).toEqual(["/inventory", "/contact"]);
   });
 });

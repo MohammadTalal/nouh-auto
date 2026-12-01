@@ -43,6 +43,7 @@ export const featuresSchema = z.object({
   team: z.boolean().default(true),
   comingSoon: z.boolean().default(true),
   sold: z.boolean().default(true),
+  about: z.boolean().default(true),
 });
 
 export const HOME_SECTION_KEYS = [

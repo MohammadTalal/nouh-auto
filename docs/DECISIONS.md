@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: About page switch
+
+- New feature switch `about` (default on), at Talal's request to let the dealer hide secondary pages. Off: `/about` returns not found and leaves the menu, footer and sitemap. SPEC section 3 listed About as always shown; this changes that.
+- Contact, Privacy and Terms stay always on. Contact is where the ask-a-question buttons lead, and the forms must link to the privacy policy (SPEC 17).
+
 ## 2026-11-30: Dark site style
 
 - Talal still disliked the redesigned home page (colours, plainness, fonts, order) and chose a dark, premium look.

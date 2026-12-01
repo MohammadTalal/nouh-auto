@@ -31,6 +31,7 @@ const FEATURE_KEYS = [
   "team",
   "comingSoon",
   "sold",
+  "about",
 ] as const;
 
 const read = (form: FormData, key: string) => {
