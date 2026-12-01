@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
+import { ContractTextFields } from "@/components/admin/ContractTextFields";
 import { FooterBadges } from "@/components/admin/FooterBadges";
 import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
@@ -18,6 +19,7 @@ import { isDealerAssetPath } from "@/lib/storage/paths";
 import { listDealerSlides, listDealerVideos } from "@/lib/storage/server";
 import { DEFAULT_SLIDE_SECONDS } from "@/lib/storage/slides";
 import { publicFileUrl } from "@/lib/storage/urls";
+import { resolveContractText } from "@/lib/sales/contract-text";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
@@ -40,6 +42,7 @@ const TABS: Array<[SettingsKind, string]> = [
   ["home", "Home page"],
   ["features", "Features"],
   ["leadEmails", "Lead emails"],
+  ["contract", "Contract"],
 ];
 
 const DAYS = [
@@ -426,6 +429,23 @@ export default async function AdminSettingsPage({
             label="Emails that receive new leads"
             defaultValue={settings.leadEmails.join("\n")}
             hint="One per line. Shoppers never see these."
+          />
+        </ActionForm>
+      )}
+
+      {tab === "contract" && (
+        <ActionForm key={tab} stickySave formKey="contract" action={save}>
+          <p className="text-sm text-muted-foreground">
+            The fixed paragraphs printed on your sales contract. The labels and
+            boxes cannot be changed. A contract that is already final keeps the
+            wording it was made with.
+          </p>
+          <p className="text-sm font-medium">
+            This wording is your legal responsibility. Have it checked before
+            you change it.
+          </p>
+          <ContractTextFields
+            initial={resolveContractText(row.contract_text)}
           />
         </ActionForm>
       )}

@@ -11,6 +11,7 @@ import {
   type AssetColumn,
 } from "@/lib/db/admin-settings";
 import { isDealerAssetPath } from "@/lib/storage/paths";
+import { changedBlocks } from "@/lib/sales/contract-text";
 import { removeFiles } from "@/lib/storage/server";
 import { slidePhotoPath, slidePhotoRef } from "@/lib/storage/slides";
 import {
@@ -27,7 +28,13 @@ import {
 import { FORM_PARSERS } from "@/lib/validation/forms";
 
 export type SettingsKind =
-  "profile" | "hours" | "branding" | "home" | "features" | "leadEmails";
+  | "profile"
+  | "hours"
+  | "branding"
+  | "home"
+  | "features"
+  | "leadEmails"
+  | "contract";
 
 const TRY_AGAIN = "Could not save. Please try again.";
 const ASSET_COLUMNS: Record<"logo" | "favicon" | "hero", AssetColumn> = {
@@ -142,6 +149,13 @@ export async function saveSettingsAction(
     const parsed = FORM_PARSERS.leadEmails(formData);
     if (!parsed.ok) return parsed;
     saved = await adminUpdateLeadEmails(supabase, dealer.id, parsed.data);
+  } else if (kind === "contract") {
+    // the fixed paragraphs of the sales contract; only changed ones are stored
+    const parsed = FORM_PARSERS.contract(formData);
+    if (!parsed.ok) return parsed;
+    saved = await adminUpdateDealer(supabase, dealer.id, {
+      contract_text: changedBlocks(parsed.data),
+    });
   }
 
   if (!saved) return { ok: false, error: TRY_AGAIN };

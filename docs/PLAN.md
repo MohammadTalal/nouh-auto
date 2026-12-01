@@ -105,7 +105,7 @@ Goal: staff keep customers, read a driver's licence with the phone's camera, and
 - [x] **2B.7 Customers** Sidebar item, list with search, add (photo, then the form to check), edit, the private photo through a signed URL, soft delete with the second confirm (§24.4). All storage through `lib/storage`.
 - [x] **2B.8 Money** `lib/finance`: one pure function for every contract line (§24.6). Unit tests, with the 6,000.00 case.
 - [x] **2B.9 Sale form** "New sale" from a customer, pick a car that has a VIN, the sections in the sample's order, prefilled values, live totals, save as draft. One Zod schema (§24.5).
-- [ ] **2B.10 Contract text** The default paragraphs from the sample with the spelling fixed; a Contract tab in Settings to edit them per dealer (§24.9).
+- [x] **2B.10 Contract text** The default paragraphs from the sample with the spelling fixed; a Contract tab in Settings to edit them per dealer (§24.9).
 - [ ] **2B.11 Finalize** The snapshot, the lock, and "Mark this car as sold" (§24.7).
 - [ ] **2B.12 Printed contract** Two Letter pages that match the sample's page 1 and page 2, signatures and initials left blank, "Print / Save as PDF" (§24.8).
 - [ ] **2B.13 Tests and guide** Browser test of the whole path. A short part in `docs/dealer-guide.md`.

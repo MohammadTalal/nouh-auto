@@ -1,6 +1,10 @@
 // One parser per admin form, used in the browser and again on the server (rule 8).
 import { z } from "zod";
 import { isGoogleMapsUrl } from "./urls";
+import {
+  contractTextSchema,
+  type ContractText,
+} from "@/lib/sales/contract-text";
 import { libraryVideoId } from "@/lib/storage/library";
 import {
   DEFAULT_SLIDE_SECONDS,
@@ -414,6 +418,11 @@ function parseLeadEmails(form: FormData): Parsed<string[]> {
   );
 }
 
+// the Contract tab: every fixed paragraph of the sales contract
+function parseContract(form: FormData): Parsed<ContractText> {
+  return finish(contractTextSchema.safeParse(Object.fromEntries(form)));
+}
+
 const reviewSchema = z.object({
   author: text(80).min(1, "Enter the reviewer's name."),
   rating: z
@@ -481,6 +490,7 @@ export const FORM_PARSERS = {
   home: parseHome,
   features: parseFeatures,
   leadEmails: parseLeadEmails,
+  contract: parseContract,
   review: parseReview,
   team: parseTeam,
   page: parsePage,
