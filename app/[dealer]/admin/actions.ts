@@ -2,12 +2,15 @@
 
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
+import { hashInviteToken } from "@/lib/auth/invite-token";
 import { getDealerBySlug } from "@/lib/db/dealers";
+import { redeemInvite } from "@/lib/db/invites";
 import { adminGetDealerRole } from "@/lib/db/members";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import { requireDealerMember } from "@/lib/auth/guards";
 import {
+  acceptInviteSchema,
   changePasswordSchema,
   loginSchema,
   resetCompleteSchema,
@@ -109,4 +112,46 @@ export async function completePasswordReset(
     return { ok: false, error: "Could not save the new password. Try again." };
   }
   redirect("/admin");
+}
+
+const INVITE_ERRORS = {
+  invalid:
+    "This invitation no longer works. Ask the person who invited you for a new one.",
+  existing:
+    "This email already has an account. Enter that account's password to join, or reset it from the sign-in page first.",
+  failed: "Could not set up your account. Please try again.",
+};
+
+// Uses an invitation link: sets up the account, adds it to this dealer and signs
+// in. Like login, it is reached before there is a session, so it has no guard;
+// the secret in the link is what is checked.
+export async function acceptInvite(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = acceptInviteSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return {
+      ok: false,
+      error: issue.path[0] === "token" ? INVITE_ERRORS.invalid : issue.message,
+    };
+  }
+  const dealer = await getDealerBySlug(await currentDealerSlug());
+  if (!dealer) return { ok: false, error: INVITE_ERRORS.invalid };
+
+  const { token, password } = parsed.data;
+  const result = await redeemInvite({
+    dealerId: dealer.id,
+    tokenHash: hashInviteToken(token),
+    password,
+  });
+  if (!result.ok) return { ok: false, error: INVITE_ERRORS[result.reason] };
+
+  const supabase = await sessionClient();
+  const signedIn = await supabase.auth.signInWithPassword({
+    email: result.email,
+    password,
+  });
+  redirect(signedIn.error ? "/admin/login" : "/admin/inventory");
 }

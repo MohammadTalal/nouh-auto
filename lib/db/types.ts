@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dealer_invites": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"dealer_id": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"dealer_id": string,"email": string,"expires_at": string,"id"?: string,"invited_by"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"dealer_id"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dealer_invites_dealer_id_fkey"
+      columns: ["dealer_id"]
+isOneToOne: false
+      referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dealer_private": {
                   Row: {
                     "dealer_id": string,"internal_notes": string | null,"lead_emails": (string)[],"updated_at": string
@@ -275,8 +295,18 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "increment_vehicle_view":
+            "dealer_team":
+{ Args: { "target_dealer": string }; Returns: {
+              "email": string,"joined_at": string,"role": Database["public"]['Enums']["dealer_role"],"user_id": string
+            }[]
+                           },
+"increment_vehicle_view":
 { Args: { "p_vehicle_id": string }; Returns: undefined
+                           },
+"invite_lookup":
+{ Args: { "secret_hash": string }; Returns: {
+              "dealer_id": string,"email": string
+            }[]
                            }
           }
           Enums: {

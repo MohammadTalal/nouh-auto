@@ -9,6 +9,8 @@ const PUBLIC_ACTIONS = new Set([
   "logout",
   "requestPasswordReset",
   "completePasswordReset",
+  // the invited person has no account yet; the link's secret is what is checked
+  "acceptInvite",
   "submitLeadAction",
 ]);
 

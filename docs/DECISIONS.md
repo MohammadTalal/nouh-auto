@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Team invitations
+
+- At Talal's request a member can invite people to their dealer's admin from a new Team page. The invited person opens a private link, chooses a password and becomes staff. The page also lists who has access and lets a member remove staff or withdraw an invitation.
+- **Rule 6 changed:** the accept-invitation action now uses the secret key. Public sign-up is switched off (PLAN 7.5), so an account for someone with no session can only be made with it. The key is used only after the invitation's secret has been matched to an open invitation for the dealer on that hostname. The alternative, switching public sign-up back on, would let anyone make an account.
+- New table `dealer_invites` with row level security, and migration `20261201020000_dealer_invites.sql`. It must be pushed to the cloud database. Only a hash of the link's secret is stored; the link works once and for 7 days.
+- An invitation never changes a password. If the invited email already has an account, the person must enter that account's own password to join. Otherwise whoever holds the link could take over an account that belongs to someone at another dealer.
+- The link is shown to the inviter once, with a Copy button, as well as emailed. Email needs Resend (PLAN 5.3 and 7.8), which is not set up yet; until then the inviter sends the link by hand.
+- The link is built from the request's host only when that host is one of the dealer's own, so a forged Host header cannot put another site's address in an email.
+- Staff can be removed by any member; owners cannot be removed and nobody can remove themselves (a database policy, not only the screen). Everyone still has the same rights in the admin: different permissions stay out of scope (SPEC 21).
+- Two database functions: `dealer_team` (members with their emails, for members of that dealer only) and `invite_lookup` (the dealer and email of an open invitation, for whoever holds the secret's hash).
+
 ## 2026-12-01: "Unsaved changes" beside Save
 
 - At Talal's request every settings form shows "Unsaved changes" next to its Save button as soon as a value differs from what was last saved, whether it was typed, picked from a list or set by a click on a theme or tile. Putting the old value back clears it. Things that save by themselves (uploads) do not count.

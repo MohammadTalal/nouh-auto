@@ -107,16 +107,18 @@ A page whose feature is off returns 404 and is left out of the menu and sitemap.
 
 Dealer admin, on the dealer's domain:
 
-| URL                                                                     | Page                                                             |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `/admin`                                                                | Redirect to `/admin/inventory`                                   |
-| `/admin/login`, `/admin/reset-password`                                 | Auth                                                             |
-| `/admin/inventory`                                                      | Table of all cars                                                |
-| `/admin/inventory/new`                                                  | Add car                                                          |
-| `/admin/inventory/[id]`                                                 | Edit car, photos, status                                         |
-| `/admin/leads`, `/admin/leads/[id]`                                     | Leads                                                            |
-| `/admin/settings`                                                       | Tabs: Profile, Hours, Branding, Home page, Features, Lead emails |
-| `/admin/content/reviews`, `/admin/content/team`, `/admin/content/pages` | Content                                                          |
+| URL                                                                     | Page                                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `/admin`                                                                | Redirect to `/admin/inventory`                                        |
+| `/admin/login`, `/admin/reset-password`                                 | Auth                                                                  |
+| `/admin/inventory`                                                      | Table of all cars                                                     |
+| `/admin/inventory/new`                                                  | Add car                                                               |
+| `/admin/inventory/[id]`                                                 | Edit car, photos, status                                              |
+| `/admin/leads`, `/admin/leads/[id]`                                     | Leads                                                                 |
+| `/admin/settings`                                                       | Tabs: Profile, Hours, Branding, Home page, Features, Lead emails      |
+| `/admin/team`                                                           | Who has access, invite by email, remove staff, withdraw an invitation |
+| `/admin/invite/{secret}`                                                | No session needed: the invited person chooses a password              |
+| `/admin/content/reviews`, `/admin/content/team`, `/admin/content/pages` | Content                                                               |
 
 Settings tabs: Profile holds contact details, address, socials and the
 registration note. Features holds the switches, the financing link, the
@@ -745,6 +747,20 @@ exact file URL. That is accepted for v1.
   - `requireDealerMember(dealerSlug)` returns `{ userId, dealer, role }` or redirects to `/admin/login`.
   - `requirePlatformAdmin()` returns `{ userId }` or redirects to `/platform/login`.
 - Every server action calls a guard on its first line.
+
+**Team invitations.** A member invites a person by email on `/admin/team`.
+The invitation is a row in `dealer_invites` (dealer, lower-case email, a hash
+of a random secret, who invited, expiry after 7 days, when it was used). The
+secret is only in the link `/admin/invite/{secret}`, which is emailed and also
+shown once to the inviter. That page needs no session: for a link that is still
+open it shows the dealer's name and the invited email and asks for a password.
+The accept action then creates the account with the secret key (CLAUDE.md
+rule 6), adds it to `dealer_users` as `staff`, marks the invitation used and
+signs the person in. If the email already has an account, the password typed
+must be that account's own: an invitation never changes a password. A link
+works once and only on its own dealer's hostname. `/admin/team` also lists the
+team (`dealer_team` function), lets a member withdraw an open invitation and
+remove staff. The database refuses to remove an owner or oneself.
 
 **[HUMAN]** in the Supabase dashboard: turn off public sign-ups, and change the
 "Reset password" email template to show the code (`{{ .Token }}`). Also set the

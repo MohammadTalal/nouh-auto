@@ -126,10 +126,11 @@ docs/                    SPEC.md, PLAN.md, DECISIONS.md, design/
    calls the guard too: a guard in a layout does not stop the page rendering.
 5. **Queries live in `lib/db` only.** Pages call `lib/db`; components get data as
    props and never fetch. One exception: the view counter (SPEC §16).
-6. **The secret key is used only in:** the lead-submit action, `/platform`
-   actions (after `requirePlatformAdmin()`), `supabase/seed.ts`, test set-up
-   in `tests/`, and one-off scripts in `scripts/` that Talal runs by hand.
-   Nowhere else.
+6. **The secret key is used only in:** the lead-submit action, the
+   accept-invitation action (after it has matched the invitation's secret),
+   `/platform` actions (after `requirePlatformAdmin()`), `supabase/seed.ts`,
+   test set-up in `tests/`, and one-off scripts in `scripts/` that Talal runs
+   by hand. Nowhere else.
 7. **Every cache entry carries the dealer.** Tags and keys include the dealer id.
    Never cache by path alone. Never cache anything that reads cookies.
 8. **One Zod schema per form**, used in the browser and again on the server.

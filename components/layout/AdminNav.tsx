@@ -1,6 +1,6 @@
 "use client";
 
-import { Car, FileText, Inbox, Settings } from "lucide-react";
+import { Car, FileText, Inbox, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/content", label: "Content", icon: FileText },
+  { href: "/admin/team", label: "Team", icon: Users },
 ];
 
 // sidebar links on a computer, bottom tab bar on a phone

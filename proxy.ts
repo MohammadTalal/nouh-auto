@@ -54,6 +54,7 @@ export async function proxy(request: NextRequest) {
   const { response, signedIn } = await refreshSession(request, rewrite);
   const isAuthPage =
     isUnder(pathname, "/admin/login") ||
+    isUnder(pathname, "/admin/invite") ||
     isUnder(pathname, "/admin/reset-password");
   if (!signedIn && !isAuthPage) {
     // early redirect only; the guard in lib/auth still decides access

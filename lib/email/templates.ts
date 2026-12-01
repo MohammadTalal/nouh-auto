@@ -53,3 +53,18 @@ export function shopperConfirmationEmail(
     text: `Hi ${shopperName},\n\n${body}\n\n${dealerName}`,
   };
 }
+
+// the email an invited team member gets: one link, and how long it works
+export function inviteEmail(
+  dealerName: string,
+  link: string,
+  days: number,
+): EmailContent {
+  const intro = `You were invited to manage the website of ${dealerName}.`;
+  const rest = `Open the link to choose your password. It works once, for ${days} days. If you did not expect this, you can ignore this email.`;
+  return {
+    subject: oneLine(`You are invited to ${dealerName}`),
+    html: `<p>${escapeHtml(intro)}</p><p><a href="${escapeHtml(link)}">Accept the invitation</a></p><p>${escapeHtml(rest)}</p>`,
+    text: [intro, `Accept the invitation: ${link}`, rest].join("\n\n"),
+  };
+}
