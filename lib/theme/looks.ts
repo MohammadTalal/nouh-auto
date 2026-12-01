@@ -430,3 +430,33 @@ export const LOOKS: Look[] = [
     spacing: "compact",
   }),
 ];
+
+// the themes in groups, so a long list is easier to read
+const GROUPS: Array<{ title: string; note: string; palettes: string[] }> = [
+  {
+    title: "Light and clean",
+    note: "White pages.",
+    palettes: ["Clean light"],
+  },
+  {
+    title: "Soft and warm",
+    note: "Tinted or cream pages.",
+    palettes: ["Soft tint", "Cream"],
+  },
+  {
+    title: "Dark",
+    note: "Dark pages.",
+    palettes: ["Dark showroom", "Midnight", "Slate"],
+  },
+  {
+    title: "Bold colour",
+    note: "Black buttons or a page in your colour.",
+    palettes: ["Black and brand", "Colour block"],
+  },
+];
+
+export const LOOK_GROUPS = GROUPS.map(({ title, note, palettes }) => ({
+  title,
+  note,
+  looks: LOOKS.filter((item) => palettes.includes(item.palette)),
+}));

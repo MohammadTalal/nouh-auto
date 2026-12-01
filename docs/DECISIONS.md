@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: The Branding choices are grouped
+
+- At Talal's request the ready-made themes are shown in four groups by the kind of colours they use (light and clean, soft and warm, dark, bold colour), and the Look settings are in six named sections by the part of the site they change. Each section can be closed; all start open so nothing is hidden.
+
 ## 2026-12-01: Filter styles, and the preview follows the last change
 
 - At Talal's request the car filters get four looks (plain list, inside a card, each group in its own box, round chips) and three places (left, right, above the cars). On a phone the filters still open as a full-screen sheet; the look applies there too.

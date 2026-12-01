@@ -1,12 +1,13 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readLogoColours } from "@/lib/theme/logo";
 import {
+  LOOK_GROUPS,
   lookFields,
-  LOOKS,
   type Look,
   type LookFields,
 } from "@/lib/theme/looks";
@@ -173,21 +174,29 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
             One click sets the colours, fonts and layout. You can change any
             part after.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-2">
-            {LOOKS.map((item) => (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => applyLook(item)}
-                className={choiceClass}
-              >
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {item.note}
-                </span>
-              </button>
-            ))}
-          </div>
+          {LOOK_GROUPS.map((group) => (
+            <div key={group.title} className="flex flex-col gap-2">
+              <p className="text-sm">
+                <span className="font-semibold">{group.title}</span>{" "}
+                <span className="text-muted-foreground">{group.note}</span>
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-2">
+                {group.looks.map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => applyLook(item)}
+                    className={choiceClass}
+                  >
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {item.note}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">
@@ -324,458 +333,530 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
           )}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="font-medium">Look</legend>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-            <Choice
-              name="font"
-              label="Text font"
-              value={look.font}
-              onChange={(font) => setLook({ ...look, font })}
-              options={[
-                ["sans", "Modern (sans)"],
-                ["serif", "Classic (serif)"],
-                ["rounded", "Friendly (rounded)"],
-              ]}
-            />
-            <Choice
-              name="headingFont"
-              label="Heading font"
-              value={look.headingFont}
-              onChange={(headingFont) => setLook({ ...look, headingFont })}
-              options={[
-                ["match", "Same as the text"],
-                ["sans", "Modern (sans)"],
-                ["serif", "Classic (serif)"],
-                ["rounded", "Friendly (rounded)"],
-                ["display", "Bold capitals"],
-              ]}
-            />
-            <Choice
-              name="radius"
-              label="Corners"
-              value={look.radius}
-              onChange={(radius) => setLook({ ...look, radius })}
-              options={[
-                ["none", "Square"],
-                ["sm", "Slightly round"],
-                ["md", "Round"],
-                ["lg", "Very round"],
-              ]}
-            />
-            <Choice
-              name="heroLayout"
-              label="Top section of the home page"
-              value={look.heroLayout}
-              onChange={(heroLayout) => setLook({ ...look, heroLayout })}
-              options={[
-                ["split", "Headline on the left"],
-                ["centered", "Centred headline"],
-                ["compact", "Small and simple"],
-                ["full", "Full screen, centred"],
-                ["halves", "Two halves: text and photo"],
-                ["search", "Small, with a wide search"],
-              ]}
-            />
-            <Choice
-              name="cardStyle"
-              label="Car cards"
-              value={look.cardStyle}
-              onChange={(cardStyle) => setLook({ ...look, cardStyle })}
-              options={[
-                ["outline", "Thin border"],
-                ["shadow", "Soft shadow"],
-                ["flat", "Flat, no border"],
-              ]}
-            />
-            <Choice
-              name="cardLayout"
-              label="Car card layout"
-              value={look.cardLayout}
-              onChange={(cardLayout) => setLook({ ...look, cardLayout })}
-              options={[
-                ["standard", "Photo on top, all buttons"],
-                ["overlay", "Large photo with the name on it"],
-                ["compact", "Small, one button"],
-                ["list", "Wide rows, photo on the left"],
-              ]}
-            />
-            <Choice
-              name="columns"
-              label="Cars per row (wide screens)"
-              value={look.columns}
-              onChange={(columns) => setLook({ ...look, columns })}
-              options={[
-                ["2", "2"],
-                ["3", "3"],
-                ["4", "4"],
-              ]}
-            />
-            <Choice
-              name="headerStyle"
-              label="Menu"
-              value={look.headerStyle}
-              onChange={(headerStyle) => setLook({ ...look, headerStyle })}
-              options={[
-                ["standard", "Logo left, menu right"],
-                ["centered", "Logo in the middle"],
-                ["overlay", "See-through over the top photo"],
-              ]}
-            />
-            <Choice
-              name="buttonShape"
-              label="Button shape"
-              value={look.buttonShape}
-              onChange={(buttonShape) => setLook({ ...look, buttonShape })}
-              options={[
-                ["match", "Same as the corners"],
-                ["pill", "Fully round (pill)"],
-              ]}
-            />
-            <Choice
-              name="buttonStyle"
-              label="Main buttons"
-              value={look.buttonStyle}
-              onChange={(buttonStyle) => setLook({ ...look, buttonStyle })}
-              options={[
-                ["filled", "Filled with the primary colour"],
-                ["outline", "Outline only"],
-              ]}
-            />
-            <Choice
-              name="sectionStyle"
-              label="Sections"
-              value={look.sectionStyle}
-              onChange={(sectionStyle) => setLook({ ...look, sectionStyle })}
-              options={[
-                ["bands", "Some with a tinted band"],
-                ["plain", "All plain"],
-                ["slanted", "Slanted edges"],
-              ]}
-            />
-            <Choice
-              name="spacing"
-              label="Spacing"
-              value={look.spacing}
-              onChange={(spacing) => setLook({ ...look, spacing })}
-              options={[
-                ["normal", "Normal"],
-                ["compact", "Compact"],
-                ["airy", "Airy"],
-              ]}
-            />
-            <Choice
-              name="heroTint"
-              label="Colour over the top photo"
-              value={look.heroTint}
-              onChange={(heroTint) => setLook({ ...look, heroTint })}
-              options={[
-                ["dark", "Dark shade"],
-                ["brand", "Your primary colour"],
-              ]}
-            />
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="heroTintOpacity">
-                Strength of that colour
-                {look.heroTintOpacity !== null && ` (${look.heroTintOpacity}%)`}
-              </Label>
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={look.heroTintOpacity === null}
-                  onChange={(event) =>
-                    setLook({
-                      ...look,
-                      heroTintOpacity: event.target.checked
-                        ? null
-                        : look.heroTint === "brand"
-                          ? 85
-                          : 60,
-                    })
-                  }
-                />
-                Automatic strength
-              </label>
-              {look.heroTintOpacity !== null && (
-                <>
-                  <input
-                    id="heroTintOpacity"
-                    name="heroTintOpacity"
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={look.heroTintOpacity}
-                    onChange={(event) =>
-                      setLook({
-                        ...look,
-                        heroTintOpacity: Number(event.target.value),
-                      })
-                    }
-                    className="h-11 w-full"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Lower shows more of the photo or video. Keep it high enough
-                    to read the headline.
-                  </p>
-                </>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="heroTextOpacity">
-                Headline text over the top photo
-                {look.heroTextOpacity !== null && ` (${look.heroTextOpacity}%)`}
-              </Label>
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={look.heroTextOpacity === null}
-                  onChange={(event) =>
-                    setLook({
-                      ...look,
-                      heroTextOpacity: event.target.checked ? null : 80,
-                    })
-                  }
-                />
-                Fully solid text
-              </label>
-              {look.heroTextOpacity !== null && (
-                <>
-                  <input
-                    id="heroTextOpacity"
-                    name="heroTextOpacity"
-                    type="range"
-                    min={20}
-                    max={100}
-                    step={5}
-                    value={look.heroTextOpacity}
-                    onChange={(event) =>
-                      setLook({
-                        ...look,
-                        heroTextOpacity: Number(event.target.value),
-                      })
-                    }
-                    className="h-11 w-full"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Lower makes the headline more see-through. Very low is hard
-                    to read. The search box stays solid.
-                  </p>
-                </>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="heroSearchOpacity">
-                Search box over the top photo
-                {look.heroSearchOpacity !== null &&
-                  ` (${look.heroSearchOpacity}%)`}
-              </Label>
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={look.heroSearchOpacity === null}
-                  onChange={(event) =>
-                    setLook({
-                      ...look,
-                      heroSearchOpacity: event.target.checked ? null : 70,
-                    })
-                  }
-                />
-                Fully solid search box
-              </label>
-              {look.heroSearchOpacity !== null && (
-                <>
-                  <input
-                    id="heroSearchOpacity"
-                    name="heroSearchOpacity"
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={look.heroSearchOpacity}
-                    onChange={(event) =>
-                      setLook({
-                        ...look,
-                        heroSearchOpacity: Number(event.target.value),
-                      })
-                    }
-                    className="h-11 w-full"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Lower makes the box behind the search more see-through. The
-                    fields and the button stay solid.
-                  </p>
-                </>
-              )}
-            </div>
-            <Choice
-              name="heroTextPosition"
-              label="Where the headline sits"
-              value={look.heroTextPosition}
-              onChange={(heroTextPosition) =>
-                setLook({ ...look, heroTextPosition })
-              }
-              options={[
-                ["auto", "Automatic (follows the top section)"],
-                ["top-left", "On the picture: top left"],
-                ["top", "On the picture: top"],
-                ["top-right", "On the picture: top right"],
-                ["left", "On the picture: left"],
-                ["center", "On the picture: centre"],
-                ["right", "On the picture: right"],
-                ["bottom-left", "On the picture: bottom left"],
-                ["bottom", "On the picture: bottom"],
-                ["bottom-right", "On the picture: bottom right"],
-                ["below", "Under the picture"],
-              ]}
-            />
-            <Choice
-              name="heroSearchPosition"
-              label="Where the search box sits"
-              value={look.heroSearchPosition}
-              onChange={(heroSearchPosition) =>
-                setLook({ ...look, heroSearchPosition })
-              }
-              options={[
-                ["auto", "Automatic (with the headline)"],
-                ["top-left", "On the picture: top left"],
-                ["top", "On the picture: top"],
-                ["top-right", "On the picture: top right"],
-                ["left", "On the picture: left"],
-                ["center", "On the picture: centre"],
-                ["right", "On the picture: right"],
-                ["bottom-left", "On the picture: bottom left"],
-                ["bottom", "On the picture: bottom"],
-                ["bottom-right", "On the picture: bottom right"],
-                ["below", "Under the picture"],
-              ]}
-            />
-            <Choice
-              name="heroPosition"
-              label="Part of the top photo to keep in view"
-              value={look.heroPosition}
-              onChange={(heroPosition) => setLook({ ...look, heroPosition })}
-              options={[
-                ["center", "Centre"],
-                ["top", "Top"],
-                ["bottom", "Bottom"],
-                ["left", "Left"],
-                ["right", "Right"],
-                ["top-left", "Top left"],
-                ["top-right", "Top right"],
-                ["bottom-left", "Bottom left"],
-                ["bottom-right", "Bottom right"],
-              ]}
-            />
-            <Choice
-              name="cardRatio"
-              label="Car photo shape"
-              value={look.cardRatio}
-              onChange={(cardRatio) => setLook({ ...look, cardRatio })}
-              options={[
-                ["4:3", "Standard (4:3)"],
-                ["16:9", "Wide (16:9)"],
-                ["1:1", "Square"],
-              ]}
-            />
-            <Choice
-              name="headingStyle"
-              label="Section headings"
-              value={look.headingStyle}
-              onChange={(headingStyle) => setLook({ ...look, headingStyle })}
-              options={[
-                ["bar", "Left, with a colour bar"],
-                ["plain", "Left, no bar"],
-                ["centered", "Centred"],
-              ]}
-            />
-            <Choice
-              name="topBar"
-              label="Thin bar above the menu"
-              value={look.topBar}
-              onChange={(topBar) => setLook({ ...look, topBar })}
-              options={[
-                ["show", "Show the address and phone"],
-                ["hide", "Hide it"],
-              ]}
-            />
-            <Choice
-              name="topBarContent"
-              label="What the top bar shows"
-              value={look.topBarContent}
-              onChange={(topBarContent) => setLook({ ...look, topBarContent })}
-              options={[
-                ["both", "Address and phone"],
-                ["address", "Address only"],
-                ["phone", "Phone only"],
-                ["none", "Only my own message"],
-              ]}
-            />
-            <Choice
-              name="topBarAlign"
-              label="Where the top bar text sits"
-              value={look.topBarAlign}
-              onChange={(topBarAlign) => setLook({ ...look, topBarAlign })}
-              options={[
-                ["spread", "Spread: left and right"],
-                ["left", "Left"],
-                ["center", "Centre"],
-                ["right", "Right"],
-              ]}
-            />
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="topBarText">Your own top bar message</Label>
-              <Input
-                id="topBarText"
-                name="topBarText"
-                value={barText}
-                maxLength={80}
-                onChange={(event) => setBarText(event.target.value)}
-                className="h-11"
+        <div className="flex flex-col gap-3">
+          <p className="font-medium">Look</p>
+          <p className="text-sm text-muted-foreground">
+            Grouped by the part of the site. Click a heading to close or open
+            its group.
+          </p>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Fonts and shapes"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
               />
-              <p className="text-xs text-muted-foreground">
-                Optional, for example your opening days. Leave it empty for no
-                message. With nothing to show, the bar is hidden.
-              </p>
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="font"
+                label="Text font"
+                value={look.font}
+                onChange={(font) => setLook({ ...look, font })}
+                options={[
+                  ["sans", "Modern (sans)"],
+                  ["serif", "Classic (serif)"],
+                  ["rounded", "Friendly (rounded)"],
+                ]}
+              />
+              <Choice
+                name="headingFont"
+                label="Heading font"
+                value={look.headingFont}
+                onChange={(headingFont) => setLook({ ...look, headingFont })}
+                options={[
+                  ["match", "Same as the text"],
+                  ["sans", "Modern (sans)"],
+                  ["serif", "Classic (serif)"],
+                  ["rounded", "Friendly (rounded)"],
+                  ["display", "Bold capitals"],
+                ]}
+              />
+              <Choice
+                name="radius"
+                label="Corners"
+                value={look.radius}
+                onChange={(radius) => setLook({ ...look, radius })}
+                options={[
+                  ["none", "Square"],
+                  ["sm", "Slightly round"],
+                  ["md", "Round"],
+                  ["lg", "Very round"],
+                ]}
+              />
+              <Choice
+                name="buttonShape"
+                label="Button shape"
+                value={look.buttonShape}
+                onChange={(buttonShape) => setLook({ ...look, buttonShape })}
+                options={[
+                  ["match", "Same as the corners"],
+                  ["pill", "Fully round (pill)"],
+                ]}
+              />
+              <Choice
+                name="buttonStyle"
+                label="Main buttons"
+                value={look.buttonStyle}
+                onChange={(buttonStyle) => setLook({ ...look, buttonStyle })}
+                options={[
+                  ["filled", "Filled with the primary colour"],
+                  ["outline", "Outline only"],
+                ]}
+              />
+              <Choice
+                name="spacing"
+                label="Spacing"
+                value={look.spacing}
+                onChange={(spacing) => setLook({ ...look, spacing })}
+                options={[
+                  ["normal", "Normal"],
+                  ["compact", "Compact"],
+                  ["airy", "Airy"],
+                ]}
+              />
             </div>
-            <Choice
-              name="filterStyle"
-              label="Car filters: look"
-              value={look.filterStyle}
-              onChange={(filterStyle) => setLook({ ...look, filterStyle })}
-              options={[
-                ["list", "Plain list with tick boxes"],
-                ["card", "Inside a card"],
-                ["boxes", "Each group in its own box"],
-                ["chips", "Round buttons (chips)"],
-              ]}
-            />
-            <Choice
-              name="filterPlace"
-              label="Car filters: place"
-              value={look.filterPlace}
-              onChange={(filterPlace) => setLook({ ...look, filterPlace })}
-              options={[
-                ["left", "Left of the cars"],
-                ["right", "Right of the cars"],
-                ["top", "Above the cars"],
-              ]}
-            />
-            <Choice
-              name="footerStyle"
-              label="Footer"
-              value={look.footerStyle}
-              onChange={(footerStyle) => setLook({ ...look, footerStyle })}
-              options={[
-                ["columns", "Two columns"],
-                ["centered", "Centred"],
-              ]}
-            />
-          </div>
-        </fieldset>
+          </details>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Top bar and menu"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="topBar"
+                label="Thin bar above the menu"
+                value={look.topBar}
+                onChange={(topBar) => setLook({ ...look, topBar })}
+                options={[
+                  ["show", "Show the address and phone"],
+                  ["hide", "Hide it"],
+                ]}
+              />
+              <Choice
+                name="topBarContent"
+                label="What the top bar shows"
+                value={look.topBarContent}
+                onChange={(topBarContent) =>
+                  setLook({ ...look, topBarContent })
+                }
+                options={[
+                  ["both", "Address and phone"],
+                  ["address", "Address only"],
+                  ["phone", "Phone only"],
+                  ["none", "Only my own message"],
+                ]}
+              />
+              <Choice
+                name="topBarAlign"
+                label="Where the top bar text sits"
+                value={look.topBarAlign}
+                onChange={(topBarAlign) => setLook({ ...look, topBarAlign })}
+                options={[
+                  ["spread", "Spread: left and right"],
+                  ["left", "Left"],
+                  ["center", "Centre"],
+                  ["right", "Right"],
+                ]}
+              />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="topBarText">Your own top bar message</Label>
+                <Input
+                  id="topBarText"
+                  name="topBarText"
+                  value={barText}
+                  maxLength={80}
+                  onChange={(event) => setBarText(event.target.value)}
+                  className="h-11"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Optional, for example your opening days. Leave it empty for no
+                  message. With nothing to show, the bar is hidden.
+                </p>
+              </div>
+              <Choice
+                name="headerStyle"
+                label="Menu"
+                value={look.headerStyle}
+                onChange={(headerStyle) => setLook({ ...look, headerStyle })}
+                options={[
+                  ["standard", "Logo left, menu right"],
+                  ["centered", "Logo in the middle"],
+                  ["overlay", "See-through over the top photo"],
+                ]}
+              />
+            </div>
+          </details>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Top of the home page"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="heroLayout"
+                label="Top section of the home page"
+                value={look.heroLayout}
+                onChange={(heroLayout) => setLook({ ...look, heroLayout })}
+                options={[
+                  ["split", "Headline on the left"],
+                  ["centered", "Centred headline"],
+                  ["compact", "Small and simple"],
+                  ["full", "Full screen, centred"],
+                  ["halves", "Two halves: text and photo"],
+                  ["search", "Small, with a wide search"],
+                ]}
+              />
+              <Choice
+                name="heroTextPosition"
+                label="Where the headline sits"
+                value={look.heroTextPosition}
+                onChange={(heroTextPosition) =>
+                  setLook({ ...look, heroTextPosition })
+                }
+                options={[
+                  ["auto", "Automatic (follows the top section)"],
+                  ["top-left", "On the picture: top left"],
+                  ["top", "On the picture: top"],
+                  ["top-right", "On the picture: top right"],
+                  ["left", "On the picture: left"],
+                  ["center", "On the picture: centre"],
+                  ["right", "On the picture: right"],
+                  ["bottom-left", "On the picture: bottom left"],
+                  ["bottom", "On the picture: bottom"],
+                  ["bottom-right", "On the picture: bottom right"],
+                  ["below", "Under the picture"],
+                ]}
+              />
+              <Choice
+                name="heroSearchPosition"
+                label="Where the search box sits"
+                value={look.heroSearchPosition}
+                onChange={(heroSearchPosition) =>
+                  setLook({ ...look, heroSearchPosition })
+                }
+                options={[
+                  ["auto", "Automatic (with the headline)"],
+                  ["top-left", "On the picture: top left"],
+                  ["top", "On the picture: top"],
+                  ["top-right", "On the picture: top right"],
+                  ["left", "On the picture: left"],
+                  ["center", "On the picture: centre"],
+                  ["right", "On the picture: right"],
+                  ["bottom-left", "On the picture: bottom left"],
+                  ["bottom", "On the picture: bottom"],
+                  ["bottom-right", "On the picture: bottom right"],
+                  ["below", "Under the picture"],
+                ]}
+              />
+              <Choice
+                name="heroPosition"
+                label="Part of the top photo to keep in view"
+                value={look.heroPosition}
+                onChange={(heroPosition) => setLook({ ...look, heroPosition })}
+                options={[
+                  ["center", "Centre"],
+                  ["top", "Top"],
+                  ["bottom", "Bottom"],
+                  ["left", "Left"],
+                  ["right", "Right"],
+                  ["top-left", "Top left"],
+                  ["top-right", "Top right"],
+                  ["bottom-left", "Bottom left"],
+                  ["bottom-right", "Bottom right"],
+                ]}
+              />
+              <Choice
+                name="heroTint"
+                label="Colour over the top photo"
+                value={look.heroTint}
+                onChange={(heroTint) => setLook({ ...look, heroTint })}
+                options={[
+                  ["dark", "Dark shade"],
+                  ["brand", "Your primary colour"],
+                ]}
+              />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="heroTintOpacity">
+                  Strength of that colour
+                  {look.heroTintOpacity !== null &&
+                    ` (${look.heroTintOpacity}%)`}
+                </Label>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={look.heroTintOpacity === null}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroTintOpacity: event.target.checked
+                          ? null
+                          : look.heroTint === "brand"
+                            ? 85
+                            : 60,
+                      })
+                    }
+                  />
+                  Automatic strength
+                </label>
+                {look.heroTintOpacity !== null && (
+                  <>
+                    <input
+                      id="heroTintOpacity"
+                      name="heroTintOpacity"
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={look.heroTintOpacity}
+                      onChange={(event) =>
+                        setLook({
+                          ...look,
+                          heroTintOpacity: Number(event.target.value),
+                        })
+                      }
+                      className="h-11 w-full"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Lower shows more of the photo or video. Keep it high
+                      enough to read the headline.
+                    </p>
+                  </>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="heroTextOpacity">
+                  Headline text over the top photo
+                  {look.heroTextOpacity !== null &&
+                    ` (${look.heroTextOpacity}%)`}
+                </Label>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={look.heroTextOpacity === null}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroTextOpacity: event.target.checked ? null : 80,
+                      })
+                    }
+                  />
+                  Fully solid text
+                </label>
+                {look.heroTextOpacity !== null && (
+                  <>
+                    <input
+                      id="heroTextOpacity"
+                      name="heroTextOpacity"
+                      type="range"
+                      min={20}
+                      max={100}
+                      step={5}
+                      value={look.heroTextOpacity}
+                      onChange={(event) =>
+                        setLook({
+                          ...look,
+                          heroTextOpacity: Number(event.target.value),
+                        })
+                      }
+                      className="h-11 w-full"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Lower makes the headline more see-through. Very low is
+                      hard to read. The search box stays solid.
+                    </p>
+                  </>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="heroSearchOpacity">
+                  Search box over the top photo
+                  {look.heroSearchOpacity !== null &&
+                    ` (${look.heroSearchOpacity}%)`}
+                </Label>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={look.heroSearchOpacity === null}
+                    onChange={(event) =>
+                      setLook({
+                        ...look,
+                        heroSearchOpacity: event.target.checked ? null : 70,
+                      })
+                    }
+                  />
+                  Fully solid search box
+                </label>
+                {look.heroSearchOpacity !== null && (
+                  <>
+                    <input
+                      id="heroSearchOpacity"
+                      name="heroSearchOpacity"
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={look.heroSearchOpacity}
+                      onChange={(event) =>
+                        setLook({
+                          ...look,
+                          heroSearchOpacity: Number(event.target.value),
+                        })
+                      }
+                      className="h-11 w-full"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Lower makes the box behind the search more see-through.
+                      The fields and the button stay solid.
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          </details>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Car cards"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="cardStyle"
+                label="Car cards"
+                value={look.cardStyle}
+                onChange={(cardStyle) => setLook({ ...look, cardStyle })}
+                options={[
+                  ["outline", "Thin border"],
+                  ["shadow", "Soft shadow"],
+                  ["flat", "Flat, no border"],
+                ]}
+              />
+              <Choice
+                name="cardLayout"
+                label="Car card layout"
+                value={look.cardLayout}
+                onChange={(cardLayout) => setLook({ ...look, cardLayout })}
+                options={[
+                  ["standard", "Photo on top, all buttons"],
+                  ["overlay", "Large photo with the name on it"],
+                  ["compact", "Small, one button"],
+                  ["list", "Wide rows, photo on the left"],
+                ]}
+              />
+              <Choice
+                name="cardRatio"
+                label="Car photo shape"
+                value={look.cardRatio}
+                onChange={(cardRatio) => setLook({ ...look, cardRatio })}
+                options={[
+                  ["4:3", "Standard (4:3)"],
+                  ["16:9", "Wide (16:9)"],
+                  ["1:1", "Square"],
+                ]}
+              />
+              <Choice
+                name="columns"
+                label="Cars per row (wide screens)"
+                value={look.columns}
+                onChange={(columns) => setLook({ ...look, columns })}
+                options={[
+                  ["2", "2"],
+                  ["3", "3"],
+                  ["4", "4"],
+                ]}
+              />
+            </div>
+          </details>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Car filters"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="filterStyle"
+                label="Car filters: look"
+                value={look.filterStyle}
+                onChange={(filterStyle) => setLook({ ...look, filterStyle })}
+                options={[
+                  ["list", "Plain list with tick boxes"],
+                  ["card", "Inside a card"],
+                  ["boxes", "Each group in its own box"],
+                  ["chips", "Round buttons (chips)"],
+                ]}
+              />
+              <Choice
+                name="filterPlace"
+                label="Car filters: place"
+                value={look.filterPlace}
+                onChange={(filterPlace) => setLook({ ...look, filterPlace })}
+                options={[
+                  ["left", "Left of the cars"],
+                  ["right", "Right of the cars"],
+                  ["top", "Above the cars"],
+                ]}
+              />
+            </div>
+          </details>
+          <details open className="group rounded-lg border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+              {"Sections and footer"}
+              <ChevronDown
+                aria-hidden
+                className="size-5 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-4 border-t p-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Choice
+                name="sectionStyle"
+                label="Sections"
+                value={look.sectionStyle}
+                onChange={(sectionStyle) => setLook({ ...look, sectionStyle })}
+                options={[
+                  ["bands", "Some with a tinted band"],
+                  ["plain", "All plain"],
+                  ["slanted", "Slanted edges"],
+                ]}
+              />
+              <Choice
+                name="headingStyle"
+                label="Section headings"
+                value={look.headingStyle}
+                onChange={(headingStyle) => setLook({ ...look, headingStyle })}
+                options={[
+                  ["bar", "Left, with a colour bar"],
+                  ["plain", "Left, no bar"],
+                  ["centered", "Centred"],
+                ]}
+              />
+              <Choice
+                name="footerStyle"
+                label="Footer"
+                value={look.footerStyle}
+                onChange={(footerStyle) => setLook({ ...look, footerStyle })}
+                options={[
+                  ["columns", "Two columns"],
+                  ["centered", "Centred"],
+                ]}
+              />
+            </div>
+          </details>
+        </div>
       </div>
 
       <div
