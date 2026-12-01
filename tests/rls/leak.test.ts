@@ -25,6 +25,9 @@ const TABLE_KEYS = {
   reviews: "id",
   team_members: "id",
   pages: "id",
+  dealer_invites: "id",
+  customers: "id",
+  sales: "id",
 } as const;
 
 let service: Client;
