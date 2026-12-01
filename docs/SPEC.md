@@ -902,8 +902,15 @@ type Theme = {
   background?: string; // behind every page; a dark one makes the site dark
   neutral?: string; // text; borders, cards and muted tones are mixed from it
   headingFont?: "match" | "sans" | "serif" | "rounded" | "display";
-  heroLayout?: "split" | "centered" | "compact"; // top section of the home page
-  cardStyle?: "outline" | "shadow" | "flat"; // car cards
+  heroLayout?: "split" | "centered" | "compact" | "full" | "halves" | "search";
+  cardStyle?: "outline" | "shadow" | "flat"; // car card surface
+  cardLayout?: "standard" | "overlay" | "compact" | "list";
+  columns?: "2" | "3" | "4"; // cars per row on wide screens
+  headerStyle?: "standard" | "centered" | "overlay"; // overlay: see-through over the hero media
+  buttonShape?: "match" | "pill";
+  buttonStyle?: "filled" | "outline";
+  sectionStyle?: "bands" | "plain" | "slanted";
+  spacing?: "normal" | "compact" | "airy";
 };
 
 type Hours = Array<{

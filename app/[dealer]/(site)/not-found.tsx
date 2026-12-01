@@ -10,7 +10,7 @@ export default function SiteNotFound() {
       <Link
         prefetch={false}
         href="/inventory"
-        className="flex min-h-11 items-center rounded-md bg-brand px-5 font-medium text-brand-foreground"
+        className="btn-primary flex min-h-11 items-center rounded-md bg-brand px-5 font-medium text-brand-foreground"
       >
         Browse our inventory
       </Link>

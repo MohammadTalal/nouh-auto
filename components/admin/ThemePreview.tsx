@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { siteClasses } from "@/lib/theme/layout";
 import {
   paletteVars,
   RADIUS_REM,
@@ -17,6 +18,16 @@ const CARDS: Record<Theme["cardStyle"], string> = {
   outline: "border bg-card",
   shadow: "bg-card shadow-md ring-1 ring-foreground/5",
   flat: "bg-muted",
+};
+const COLUMNS: Record<Theme["columns"], string> = {
+  "2": "grid-cols-2",
+  "3": "grid-cols-3",
+  "4": "grid-cols-4",
+};
+const SPACING: Record<Theme["spacing"], string> = {
+  compact: "py-3",
+  normal: "py-5",
+  airy: "py-9",
 };
 
 // a small picture of one palette, shown on each suggestion
@@ -51,6 +62,63 @@ export function PaletteThumb({ palette }: { palette: Palette }) {
   );
 }
 
+// a grey block that stands in for a car photo
+function Photo({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "block bg-[linear-gradient(135deg,var(--muted),var(--border))]",
+        className,
+      )}
+    />
+  );
+}
+
+function SampleCard({ theme }: { theme: Theme }) {
+  const layout = theme.cardLayout;
+  const title = <h3 className="text-xs font-semibold">2021 Sample Car</h3>;
+  return (
+    <div
+      className={cn(
+        "flex overflow-hidden rounded-lg",
+        layout === "list" ? "flex-row" : "flex-col",
+        CARDS[theme.cardStyle],
+      )}
+    >
+      <span className={cn("relative", layout === "list" && "w-2/5")}>
+        <Photo
+          className={layout === "list" ? "h-full min-h-16" : "aspect-[4/3]"}
+        />
+        {layout === "overlay" && (
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-5 text-white">
+            {title}
+          </span>
+        )}
+      </span>
+      <span
+        className={cn(
+          "flex flex-1 flex-col",
+          layout === "compact" ? "gap-1 p-1.5" : "gap-1.5 p-2",
+        )}
+      >
+        {layout !== "overlay" && title}
+        <span className="text-xs font-bold">$19,995</span>
+        <span className="flex gap-1">
+          <span className="btn-primary flex-1 rounded-md bg-brand px-2 py-1 text-center text-[0.65rem] font-semibold text-brand-foreground">
+            View
+          </span>
+          {(layout === "standard" || layout === "list") && (
+            <span className="btn-plain flex-1 rounded-md border bg-background px-2 py-1 text-center text-[0.65rem]">
+              Test drive
+            </span>
+          )}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 type Props = {
   theme: Theme;
   foreground: string;
@@ -60,15 +128,81 @@ type Props = {
 // a small copy of the public site, drawn with the colours and look being edited
 export function ThemePreview({ theme, foreground, logoUrl }: Props) {
   const { vars, dark } = paletteVars(theme);
-  const heading = theme.headingFont ?? (dark ? "display" : "match");
   const style = {
     ...vars,
     "--brand": theme.brand,
     "--brand-foreground": foreground,
     "--radius": RADIUS_REM[theme.radius],
   } as CSSProperties;
-  const centered = theme.heroLayout === "centered";
-  const compact = theme.heroLayout === "compact";
+  const hero = theme.heroLayout;
+  const centred = hero === "centered" || hero === "full";
+  const small = hero === "compact" || hero === "search";
+  // the full-screen top and the see-through menu are shown over a dark photo
+  const photoTop = hero === "full" || theme.headerStyle === "overlay";
+  const cards = theme.cardLayout === "list" ? 2 : Number(theme.columns);
+
+  const menu = (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-3 px-4 py-2",
+        theme.headerStyle === "centered" && "flex-col gap-1",
+        theme.headerStyle === "overlay"
+          ? "text-white"
+          : "border-b bg-background text-foreground",
+      )}
+    >
+      {logoUrl ? (
+        <img
+          src={logoUrl}
+          alt=""
+          width={120}
+          height={32}
+          className="h-8 w-auto"
+        />
+      ) : (
+        <span className="font-bold">Your dealership</span>
+      )}
+      <span className="flex gap-3 text-xs">
+        <span>Inventory</span>
+        <span>Financing</span>
+        <span>Contact</span>
+      </span>
+      {theme.headerStyle !== "centered" && (
+        <span className="btn-primary rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-brand-foreground">
+          Call us
+        </span>
+      )}
+    </div>
+  );
+
+  const headline = (
+    <div
+      className={cn(
+        "flex flex-1 flex-col gap-2 px-4",
+        small ? "py-4" : hero === "full" ? "py-14" : "py-7",
+        centred && "items-center text-center",
+      )}
+    >
+      <h2
+        className={cn(
+          "leading-tight font-bold",
+          small ? "text-xl" : hero === "full" ? "text-4xl" : "text-3xl",
+        )}
+      >
+        Find your next car
+      </h2>
+      <p className="opacity-90">Quality used cars at fair prices.</p>
+      {hero === "search" && (
+        <span className="mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground">
+          <span className="flex-1 rounded border px-2 py-1">Any make</span>
+          <span className="flex-1 rounded border px-2 py-1">Any price</span>
+          <span className="btn-primary rounded bg-brand px-3 py-1 font-semibold text-brand-foreground">
+            Search
+          </span>
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -78,51 +212,28 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
       className={cn(
         "overflow-hidden rounded-xl border bg-background text-sm text-foreground",
         FONTS[theme.font],
-        heading !== "match" && `heading-${heading}`,
-        dark && "dark style-dark",
+        siteClasses({ ...theme, headerStyle: "standard" }, dark),
       )}
     >
-      <div className="flex items-center justify-between gap-3 border-b bg-background px-4 py-2">
-        {logoUrl ? (
-          <img
-            src={logoUrl}
-            alt=""
-            width={120}
-            height={32}
-            className="h-8 w-auto"
-          />
-        ) : (
-          <span className="font-bold">Your dealership</span>
-        )}
-        <span className="hidden gap-3 text-xs sm:flex">
-          <span>Inventory</span>
-          <span>Financing</span>
-          <span>Contact</span>
-        </span>
-        <span className="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-brand-foreground">
-          Call us
-        </span>
-      </div>
-
+      {theme.headerStyle !== "overlay" && menu}
       <div
         className={cn(
-          "flex flex-col gap-2 bg-brand px-4 text-brand-foreground dark:bg-background dark:text-foreground",
-          compact ? "py-4" : "py-7",
-          centered && "items-center text-center",
+          "flex",
+          photoTop
+            ? "flex-col bg-neutral-800 text-white"
+            : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
         )}
       >
-        <h2
-          className={cn(
-            "leading-tight font-bold",
-            compact ? "text-xl" : "text-3xl",
-          )}
-        >
-          Find your next car
-        </h2>
-        <p className="opacity-90">Quality used cars at fair prices.</p>
+        {theme.headerStyle === "overlay" && menu}
+        {headline}
+        {(hero === "halves" || hero === "split") && (
+          <Photo
+            className={hero === "halves" ? "w-1/2" : "m-4 w-2/5 rounded-lg"}
+          />
+        )}
       </div>
 
-      <div className="flex flex-col gap-3 p-4">
+      <div className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}>
         <h2 className="text-lg font-semibold">
           <span
             aria-hidden
@@ -132,23 +243,31 @@ export function ThemePreview({ theme, foreground, logoUrl }: Props) {
         </h2>
         <div
           className={cn(
-            "flex max-w-xs flex-col gap-2 overflow-hidden rounded-lg p-3",
-            CARDS[theme.cardStyle],
+            "grid gap-2",
+            theme.cardLayout === "list"
+              ? "grid-cols-2"
+              : COLUMNS[theme.columns],
           )}
         >
-          <h3 className="font-semibold">2021 Sample Car</h3>
-          <p className="text-xs text-muted-foreground">45,000 km · Automatic</p>
-          <p className="text-lg font-bold">$19,995</p>
-          <div className="flex gap-2">
-            <span className="flex-1 rounded-md bg-brand px-3 py-2 text-center text-xs font-semibold text-brand-foreground">
-              View details
-            </span>
-            <span className="flex-1 rounded-md border bg-background px-3 py-2 text-center text-xs">
-              Test drive
-            </span>
-          </div>
+          {Array.from({ length: cards }, (_, index) => (
+            <SampleCard key={index} theme={theme} />
+          ))}
         </div>
       </div>
+
+      {theme.sectionStyle !== "plain" && (
+        <div
+          className={cn(
+            "bg-muted px-4 text-xs",
+            SPACING[theme.spacing],
+            theme.sectionStyle === "slanted" &&
+              "[clip-path:polygon(0_12px,100%_0,100%_calc(100%-12px),0_100%)]",
+          )}
+        >
+          <p className="font-semibold">About us</p>
+          <p className="text-muted-foreground">A coloured band.</p>
+        </div>
+      )}
 
       <div className="border-t-4 border-brand bg-site-secondary px-4 py-3 text-xs text-site-secondary-foreground">
         <p className="font-semibold">Footer</p>

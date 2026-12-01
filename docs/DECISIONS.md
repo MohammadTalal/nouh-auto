@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Ten more themes and layout controls
+
+- At Talal's request there are now 15 ready-made themes (10 new: Cinema, Magazine, Marketplace, Luxury, Sport, Minimal, Family, Local, Split, Showcase) and one more suggested palette (Cream).
+- New theme keys, each also its own setting on the Branding tab: `headerStyle`, `cardLayout`, `columns`, `buttonShape`, `buttonStyle`, `sectionStyle`, `spacing`, and three more `heroLayout` values (full, halves, search). No migration.
+- Most choices are one class on the site wrapper with the rules in `globals.css` (`lib/theme/layout.ts`), so pages and components did not each need a variant. Site buttons carry `btn-primary` or `btn-plain` so those rules can find them.
+- Theme enums now fall back to their default when a stored value is unknown, so an older deploy never drops the whole theme because of a newer value.
+- The see-through menu uses CSS `:has()` and only applies on a page whose top section has a photo or video. Elsewhere the menu is the normal one.
+- The price stays under the photo in every card layout, with its disclosure text (SPEC 17). Only the car's name goes on the photo.
+- A theme does not reorder home sections; that stays on the Home page tab.
+
 ## 2026-11-30: Hero photo and video library
 
 - At Talal's request the Home page tab offers 8 ready-made hero photos and 5 short looping background videos, like the moving background on the dealer's current site. Talal asked me to choose them.

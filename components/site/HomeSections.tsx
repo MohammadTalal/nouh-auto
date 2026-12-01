@@ -21,6 +21,7 @@ import { formatPrice, telHref } from "@/lib/inventory/format";
 import { financingHref, vehicleTitle } from "@/lib/inventory/links";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
+import { carGridClass } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import { HoursTable } from "./HoursTable";
@@ -29,13 +30,14 @@ import { ReviewList } from "./ReviewList";
 
 const brandButton = cn(
   buttonVariants(),
-  "h-12 bg-brand px-6 text-base font-semibold text-brand-foreground hover:bg-brand/90",
+  "btn-primary h-12 bg-brand px-6 text-base font-semibold text-brand-foreground hover:bg-brand/90",
 );
 const plainButton = cn(
   buttonVariants({ variant: "outline" }),
-  "h-12 bg-background px-6 text-base text-foreground",
+  "btn-plain h-12 bg-background px-6 text-base text-foreground",
 );
-const section = "mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-14";
+const section =
+  "mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-(--section-y)";
 const selectClass =
   "h-12 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground";
 
@@ -97,7 +99,7 @@ function Showcase({ vehicle }: { vehicle: VehicleCardData }) {
   );
 }
 
-// headline and quick search, with a hero photo behind it or a featured car beside it
+// headline and quick search; the dealer's theme picks one of six layouts
 export function HeroSection({
   dealer,
   facets,
@@ -108,51 +110,64 @@ export function HeroSection({
   showcase: VehicleCardData | null;
 }) {
   const video = heroVideo(dealer.heroVideoUrl);
-  const hasMedia = Boolean(video || dealer.heroImageUrl);
   const place = cityLine(dealer);
   const total = facets?.total ?? 0;
   const layout = dealer.theme.heroLayout;
-  const centered = layout === "centered";
-  const compact = layout === "compact";
+  const centered = layout === "centered" || layout === "full";
+  const small = layout === "compact" || layout === "search";
+  const cover = showcase?.cover ?? null;
   // only the split layout shows a car beside the headline
-  const car = layout === "split" && showcase?.cover ? showcase : null;
+  const car = layout === "split" && cover ? showcase : null;
+  // two halves: the photo or video sits beside the text, not behind it
+  const side =
+    layout === "halves" && Boolean(video || dealer.heroImageUrl || cover);
+  const hasMedia = !side && Boolean(video || dealer.heroImageUrl);
+
+  const media = (className: string) =>
+    video ? (
+      <video
+        src={video.src}
+        poster={dealer.heroImageUrl ?? video.poster ?? undefined}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden
+        className={className}
+      />
+    ) : dealer.heroImageUrl ? (
+      <img
+        src={dealer.heroImageUrl}
+        alt=""
+        width={1920}
+        height={1080}
+        fetchPriority="high"
+        className={className}
+      />
+    ) : null;
 
   return (
     <section
+      data-hero
+      data-hero-media={hasMedia ? "" : undefined}
       className={cn(
         "relative isolate overflow-hidden",
         hasMedia
           ? "bg-black text-white"
           : "bg-brand text-brand-foreground dark:bg-background dark:text-foreground",
+        side && "grid lg:grid-cols-2",
       )}
     >
-      {video ? (
-        <video
-          src={video.src}
-          poster={dealer.heroImageUrl ?? video.poster ?? undefined}
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden
-          className="absolute inset-0 -z-10 size-full object-cover"
-        />
-      ) : (
-        dealer.heroImageUrl && (
-          <img
-            src={dealer.heroImageUrl}
-            alt=""
-            width={1920}
-            height={1080}
-            fetchPriority="high"
-            className="absolute inset-0 -z-10 size-full object-cover"
-          />
-        )
-      )}
+      {hasMedia && media("absolute inset-0 -z-10 size-full object-cover")}
       {hasMedia ? (
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/60 to-black/30"
+          className={cn(
+            "absolute inset-0 -z-10",
+            centered
+              ? "bg-black/60"
+              : "bg-gradient-to-r from-black/85 via-black/60 to-black/30",
+          )}
         />
       ) : (
         // a soft glow in the dealer's colour, only in the dark style
@@ -163,9 +178,12 @@ export function HeroSection({
       )}
 
       <div
+        data-hero-inner
         className={cn(
-          "mx-auto grid w-full max-w-7xl items-center gap-10 px-4",
-          compact ? "py-8 sm:py-12" : "py-12 sm:py-20",
+          "mx-auto grid w-full items-center gap-10 px-4",
+          side ? "max-w-3xl lg:px-10" : "max-w-7xl",
+          small ? "py-8 sm:py-12" : "py-12 sm:py-20",
+          layout === "full" && "min-h-[80svh] content-center",
           car && "lg:grid-cols-[1.05fr_1fr]",
         )}
       >
@@ -186,8 +204,14 @@ export function HeroSection({
           )}
           <h1
             className={cn(
-              "max-w-3xl leading-[1.05] font-bold",
-              compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl",
+              "leading-[1.05] font-bold",
+              small
+                ? "max-w-3xl text-4xl sm:text-5xl"
+                : layout === "full"
+                  ? "max-w-5xl text-5xl sm:text-8xl"
+                  : side
+                    ? "max-w-3xl text-4xl sm:text-6xl"
+                    : "max-w-3xl text-5xl sm:text-7xl",
             )}
           >
             {dealer.heroHeadline ?? dealer.name}
@@ -204,7 +228,12 @@ export function HeroSection({
               method="get"
               role="search"
               aria-label="Find a car"
-              className="mt-2 grid w-full max-w-3xl gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl sm:grid-cols-3 dark:bg-card dark:ring-1 dark:ring-white/10"
+              className={cn(
+                "mt-2 grid w-full gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl dark:bg-card dark:ring-1 dark:ring-white/10",
+                layout === "search"
+                  ? "sm:grid-cols-2 lg:grid-cols-4"
+                  : "max-w-3xl sm:grid-cols-3",
+              )}
             >
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Make
@@ -241,7 +270,10 @@ export function HeroSection({
               </label>
               <button
                 type="submit"
-                className={cn(brandButton, "sm:col-span-3")}
+                className={cn(
+                  brandButton,
+                  layout === "search" ? "self-end" : "sm:col-span-3",
+                )}
               >
                 <Search aria-hidden className="size-5" />
                 Search {total} {total === 1 ? "car" : "cars"}
@@ -261,6 +293,22 @@ export function HeroSection({
 
         {car && <Showcase vehicle={car} />}
       </div>
+
+      {side && (
+        <div className="relative min-h-64 lg:min-h-[34rem]">
+          {media("absolute inset-0 size-full object-cover") ??
+            (cover && (
+              <img
+                src={cover.fullUrl}
+                alt={cover.alt}
+                width={cover.width}
+                height={cover.height}
+                fetchPriority="high"
+                className="absolute inset-0 size-full object-cover"
+              />
+            ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -301,7 +349,7 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
   ].filter((item) => item.show);
 
   return (
-    <section className="border-y bg-muted/50 dark:bg-card">
+    <section data-band className="border-y bg-muted/50 dark:bg-card">
       <ul className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
         {items.map(({ icon: Icon, title, text, href }) => (
           <li key={title}>
@@ -378,7 +426,7 @@ export function FeaturedSection({
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={cn("grid gap-6", carGridClass(dealer.theme))}>
         {vehicles.map((vehicle) => (
           <li key={vehicle.id} className="flex [&>article]:flex-1">
             <VehicleCard vehicle={vehicle} dealer={dealer} />
@@ -392,7 +440,7 @@ export function FeaturedSection({
 export function AboutSection({ dealer }: { dealer: DealerPublic }) {
   if (!dealer.aboutBlurb) return null;
   return (
-    <section className="border-y bg-muted/50 dark:bg-card">
+    <section data-band className="border-y bg-muted/50 dark:bg-card">
       <div className={section}>
         <Heading>About {dealer.name}</Heading>
         <p className="max-w-3xl text-lg whitespace-pre-line">
@@ -467,7 +515,7 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
 export function ContactSection({ dealer }: { dealer: DealerPublic }) {
   return (
     <section className="bg-brand text-brand-foreground dark:border-t dark:bg-card dark:text-foreground">
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-5 px-4 py-14 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-5 px-4 py-(--section-y) md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <h2 className="text-3xl font-semibold sm:text-4xl">
             Have a question?

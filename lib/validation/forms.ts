@@ -7,6 +7,8 @@ import {
   CARD_STYLES,
   HEADING_FONTS,
   HERO_LAYOUTS,
+  LAYOUT_KEYS,
+  LAYOUT_OPTIONS,
   HOME_SECTION_KEYS,
   homeSectionsSchema,
   type Features,
@@ -149,6 +151,13 @@ const brandingSchema = z.object({
   headingFont: z.enum(HEADING_FONTS).optional(),
   heroLayout: z.enum(HERO_LAYOUTS),
   cardStyle: z.enum(CARD_STYLES),
+  headerStyle: z.enum(LAYOUT_OPTIONS.headerStyle),
+  cardLayout: z.enum(LAYOUT_OPTIONS.cardLayout),
+  columns: z.enum(LAYOUT_OPTIONS.columns),
+  buttonShape: z.enum(LAYOUT_OPTIONS.buttonShape),
+  buttonStyle: z.enum(LAYOUT_OPTIONS.buttonStyle),
+  sectionStyle: z.enum(LAYOUT_OPTIONS.sectionStyle),
+  spacing: z.enum(LAYOUT_OPTIONS.spacing),
 });
 
 function parseBranding(form: FormData): Parsed<Theme> {
@@ -177,6 +186,13 @@ function parseBranding(form: FormData): Parsed<Theme> {
       headingFont: blank(read(form, "headingFont")),
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
+      // a field the form did not send keeps its default
+      ...Object.fromEntries(
+        LAYOUT_KEYS.map((key) => [
+          key,
+          read(form, key) || LAYOUT_OPTIONS[key][0],
+        ]),
+      ),
     }),
   );
 }

@@ -193,7 +193,7 @@ export function FilterPanel({ facets, value, basePath }: Props) {
 
         <Button
           type="button"
-          className="mt-3 h-11 w-full bg-brand text-brand-foreground md:hidden"
+          className="btn-primary mt-3 h-11 w-full bg-brand text-brand-foreground md:hidden"
           onClick={() => {
             applyNumbers();
             setOpen(false);

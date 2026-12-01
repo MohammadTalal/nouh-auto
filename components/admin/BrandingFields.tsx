@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readLogoColours } from "@/lib/theme/logo";
-import { LOOKS, type Look } from "@/lib/theme/looks";
+import {
+  lookFields,
+  LOOKS,
+  type Look,
+  type LookFields,
+} from "@/lib/theme/looks";
 import {
   contrast,
   isDarkColour,
@@ -57,11 +62,6 @@ const ROLES: Array<{ key: Role; name: string; label: string; hint: string }> = [
   },
 ];
 
-type LookFields = Pick<
-  Look,
-  "font" | "headingFont" | "radius" | "heroLayout" | "cardStyle"
->;
-
 type Props = { theme: Theme; logoUrl: string | null };
 
 // palettes suggested from the logo, five colours to fine-tune, and a live preview
@@ -72,15 +72,9 @@ export function BrandingFields({ theme, logoUrl }: Props) {
   const [custom, setCustom] = useState(
     theme.brandForeground ?? readableOn(theme.brand),
   );
-  const [look, setLook] = useState<LookFields>({
-    font: theme.font,
-    headingFont:
-      theme.headingFont ??
-      (isDarkColour(saved.background) ? "display" : "match"),
-    radius: theme.radius,
-    heroLayout: theme.heroLayout,
-    cardStyle: theme.cardStyle,
-  });
+  const [look, setLook] = useState<LookFields>(
+    lookFields(theme, isDarkColour(saved.background)),
+  );
   const [logoColours, setLogoColours] = useState<string[]>([]);
   const [seed, setSeed] = useState<string | null>(null);
 
@@ -130,13 +124,11 @@ export function BrandingFields({ theme, logoUrl }: Props) {
     setColours({ primary, secondary, accent, background, neutral });
 
   const applyLook = (item: Look) => {
-    setLook({
-      font: item.font,
-      headingFont: item.headingFont,
-      radius: item.radius,
-      heroLayout: item.heroLayout,
-      cardStyle: item.cardStyle,
-    });
+    setLook(
+      Object.fromEntries(
+        Object.keys(look).map((key) => [key, item[key as keyof LookFields]]),
+      ) as LookFields,
+    );
     const match = suggestions.find((entry) => entry.name === item.palette);
     if (match) applyPalette(match);
   };
@@ -358,6 +350,9 @@ export function BrandingFields({ theme, logoUrl }: Props) {
               ["split", "Headline with a car photo beside it"],
               ["centered", "Centred headline"],
               ["compact", "Small and simple"],
+              ["full", "Full screen, centred"],
+              ["halves", "Two halves: text and photo"],
+              ["search", "Small, with a wide search"],
             ]}
           />
           <Choice
@@ -369,6 +364,82 @@ export function BrandingFields({ theme, logoUrl }: Props) {
               ["outline", "Thin border"],
               ["shadow", "Soft shadow"],
               ["flat", "Flat, no border"],
+            ]}
+          />
+          <Choice
+            name="cardLayout"
+            label="Car card layout"
+            value={look.cardLayout}
+            onChange={(cardLayout) => setLook({ ...look, cardLayout })}
+            options={[
+              ["standard", "Photo on top, all buttons"],
+              ["overlay", "Large photo with the name on it"],
+              ["compact", "Small, one button"],
+              ["list", "Wide rows, photo on the left"],
+            ]}
+          />
+          <Choice
+            name="columns"
+            label="Cars per row (wide screens)"
+            value={look.columns}
+            onChange={(columns) => setLook({ ...look, columns })}
+            options={[
+              ["2", "2"],
+              ["3", "3"],
+              ["4", "4"],
+            ]}
+          />
+          <Choice
+            name="headerStyle"
+            label="Menu"
+            value={look.headerStyle}
+            onChange={(headerStyle) => setLook({ ...look, headerStyle })}
+            options={[
+              ["standard", "Logo left, menu right"],
+              ["centered", "Logo in the middle"],
+              ["overlay", "See-through over the top photo"],
+            ]}
+          />
+          <Choice
+            name="buttonShape"
+            label="Button shape"
+            value={look.buttonShape}
+            onChange={(buttonShape) => setLook({ ...look, buttonShape })}
+            options={[
+              ["match", "Same as the corners"],
+              ["pill", "Fully round (pill)"],
+            ]}
+          />
+          <Choice
+            name="buttonStyle"
+            label="Main buttons"
+            value={look.buttonStyle}
+            onChange={(buttonStyle) => setLook({ ...look, buttonStyle })}
+            options={[
+              ["filled", "Filled with the primary colour"],
+              ["outline", "Outline only"],
+            ]}
+          />
+          <Choice
+            name="sectionStyle"
+            label="Sections"
+            value={look.sectionStyle}
+            onChange={(sectionStyle) => setLook({ ...look, sectionStyle })}
+            options={[
+              ["bands", "Some with a tinted band"],
+              ["plain", "All plain"],
+              ["slanted", "Slanted edges"],
+            ]}
+          />
+          <Choice
+            name="spacing"
+            label="Spacing"
+            value={look.spacing}
+            onChange={(spacing) => setLook({ ...look, spacing })}
+            options={[
+              ["normal", "Normal"],
+              ["compact", "Compact"],
+              ["airy", "Airy"],
             ]}
           />
         </div>

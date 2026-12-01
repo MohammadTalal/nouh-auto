@@ -56,6 +56,7 @@ export default async function ContactPage({
                     href={telHref(dealer.phone)}
                     className={cn(
                       buttonVariants({ variant: "outline" }),
+                      "btn-plain",
                       "h-12 px-6 text-base",
                     )}
                   >
@@ -67,6 +68,7 @@ export default async function ContactPage({
                     href={`mailto:${dealer.email}`}
                     className={cn(
                       buttonVariants({ variant: "outline" }),
+                      "btn-plain",
                       "h-12 px-6 text-base",
                     )}
                   >

@@ -5,6 +5,8 @@ import { Pagination } from "@/components/inventory/Pagination";
 import { SortSelect } from "@/components/inventory/SortSelect";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { getDealerBySlug } from "@/lib/db/dealers";
+import { carGridClass } from "@/lib/theme/layout";
+import { cn } from "@/lib/utils";
 import { getFacets, listVehicles } from "@/lib/db/vehicles";
 import { dealerOrigin } from "@/lib/seo/meta";
 import {
@@ -114,7 +116,12 @@ export async function InventoryListing({
                 </Link>
               </div>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul
+                className={cn(
+                  "grid gap-4",
+                  carGridClass(dealer.theme, "narrow"),
+                )}
+              >
                 {items.map((vehicle) => (
                   <li key={vehicle.id} className="flex">
                     <div className="flex w-full flex-col [&>article]:flex-1">

@@ -22,6 +22,7 @@ type Props = {
   headingLevel?: 2 | 3;
 };
 
+// one car in a list; the dealer's theme picks the surface and the layout
 export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const title = vehicleTitle(vehicle);
@@ -34,15 +35,39 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
   ].filter(Boolean);
   const available = vehicle.status === "available";
   const financing = financingHref(dealer);
+  const layout = dealer.theme.cardLayout;
+  const overlay = layout === "overlay";
+  const list = layout === "list";
+  // the compact and photo-led cards keep one button
+  const allButtons = layout === "standard" || list;
+
+  const heading = (
+    <Heading
+      className={cn(
+        "leading-snug font-semibold",
+        layout === "compact" ? "text-base" : "text-lg",
+        overlay && "text-xl",
+      )}
+    >
+      <Link
+        prefetch={false}
+        href={href}
+        className="pointer-events-auto hover:underline"
+      >
+        {title}
+      </Link>
+    </Heading>
+  );
 
   return (
     <article
       className={cn(
-        "flex flex-col overflow-hidden rounded-lg",
+        "flex overflow-hidden rounded-lg",
+        list ? "flex-col sm:flex-row" : "flex-col",
         CARD_STYLES[dealer.theme.cardStyle],
       )}
     >
-      <div className="relative">
+      <div className={cn("relative", list && "sm:w-2/5 sm:shrink-0")}>
         {!available && (
           <span className="absolute top-2 left-2 z-10">
             <StatusBadge status={vehicle.status} />
@@ -51,7 +76,7 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
         <Link
           prefetch={false}
           href={href}
-          className="block"
+          className={cn("block", list && "sm:h-full")}
           tabIndex={-1}
           aria-hidden
         >
@@ -62,22 +87,37 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
               width={480}
               height={360}
               loading="lazy"
-              className="aspect-[4/3] w-full object-cover"
+              className={cn(
+                "w-full object-cover",
+                overlay ? "aspect-[3/2]" : "aspect-[4/3]",
+                list && "sm:aspect-auto sm:h-full",
+              )}
             />
           ) : (
-            <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground brightness-95">
+            <span
+              className={cn(
+                "flex aspect-[4/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground brightness-95",
+                list && "sm:aspect-auto sm:h-full",
+              )}
+            >
               Photos coming soon
             </span>
           )}
         </Link>
+        {overlay && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 pt-14 text-white">
+            {heading}
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <Heading className="text-lg leading-snug font-semibold">
-          <Link prefetch={false} href={href} className="hover:underline">
-            {title}
-          </Link>
-        </Heading>
+      <div
+        className={cn(
+          "flex flex-1 flex-col",
+          layout === "compact" ? "gap-2 p-3" : "gap-3 p-4",
+        )}
+      >
+        {!overlay && heading}
         {specs.length > 0 && (
           <p className="text-sm text-muted-foreground">{specs.join(" · ")}</p>
         )}
@@ -89,29 +129,29 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
             href={href}
             className={cn(
               buttonVariants(),
-              "h-11 flex-1 bg-brand px-4 text-brand-foreground hover:bg-brand/90",
+              "btn-primary h-11 flex-1 bg-brand px-4 text-brand-foreground hover:bg-brand/90",
             )}
           >
             View details
           </Link>
-          {available && dealer.features.testDrive && (
+          {allButtons && available && dealer.features.testDrive && (
             <Link
               prefetch={false}
               href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-11 flex-1 px-4",
+                "btn-plain h-11 flex-1 px-4",
               )}
             >
               Book a test drive
             </Link>
           )}
-          {available && dealer.features.financing && (
+          {allButtons && available && dealer.features.financing && (
             <a
               href={financing}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-11 flex-1 px-4",
+                "btn-plain h-11 flex-1 px-4",
               )}
               {...(financing.startsWith("https://")
                 ? { target: "_blank", rel: "noopener noreferrer" }

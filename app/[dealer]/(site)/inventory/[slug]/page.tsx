@@ -23,10 +23,11 @@ import { submitLeadAction } from "../../lead-action";
 
 const brandButton = cn(
   buttonVariants(),
-  "h-12 bg-brand px-5 text-base text-brand-foreground hover:bg-brand/90",
+  "btn-primary h-12 bg-brand px-5 text-base text-brand-foreground hover:bg-brand/90",
 );
 const plainButton = cn(
   buttonVariants({ variant: "outline" }),
+  "btn-plain",
   "h-12 px-5 text-base",
 );
 

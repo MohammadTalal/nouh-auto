@@ -174,6 +174,45 @@ test("a suggested palette is previewed, saved and shown on the site", async ({
   await expect(page.locator(".style-dark")).toHaveCount(0);
 });
 
+test("a ready-made theme changes the layout of the site", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Marketplace/ }).click();
+  await expect(page.getByLabel("Cars per row (wide screens)")).toHaveValue("4");
+  await expect(page.getByLabel("Car card layout")).toHaveValue("compact");
+  await save(page);
+
+  await page.goto("/");
+  await expect(page.locator(".spacing-compact")).toHaveCount(1);
+  const card = page.getByRole("article").first();
+  await expect(card.getByRole("link", { name: "View details" })).toBeVisible();
+  await expect(
+    card.getByRole("link", { name: "Book a test drive" }),
+  ).toHaveCount(0);
+
+  // every choice can still be changed one by one
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Button shape").selectOption("pill");
+  await page.getByLabel("Menu").selectOption("centered");
+  await save(page);
+  await page.goto("/inventory");
+  await expect(page.locator(".buttons-pill")).toHaveCount(1);
+
+  // put the seed look back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Modern/ }).click();
+  await page.getByLabel("Primary colour", { exact: true }).fill("#D9480F");
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator(".spacing-compact, .buttons-pill")).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("article")
+      .first()
+      .getByRole("link", { name: "Book a test drive" }),
+  ).toBeVisible();
+});
+
 test("a ready-made video and photo can be chosen for the top of the home page", async ({
   page,
 }) => {

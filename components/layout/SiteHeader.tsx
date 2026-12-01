@@ -3,11 +3,14 @@ import Link from "next/link";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
 import { siteNavItems } from "@/lib/inventory/links";
+import { cn } from "@/lib/utils";
 
 // built only from the dealer's settings; no dealer text lives in code
 export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
   const items = siteNavItems(dealer);
   const place = [dealer.addressLine, dealer.city].filter(Boolean).join(", ");
+  // on wide screens: logo in the middle, menu on a second row
+  const centered = dealer.theme.headerStyle === "centered";
 
   return (
     <>
@@ -34,11 +37,20 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
       )}
 
       <header className="sticky top-0 z-30 border-b bg-background shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
+        <div
+          className={cn(
+            "mx-auto flex max-w-7xl items-center gap-4 px-4 py-2",
+            centered && "xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-y-1",
+          )}
+        >
           <Link
             prefetch={false}
             href="/"
-            className="flex min-h-11 items-center gap-2 font-semibold"
+            className={cn(
+              "flex min-h-11 items-center gap-2 font-semibold",
+              centered &&
+                "xl:col-start-2 xl:row-start-1 xl:justify-self-center",
+            )}
           >
             {dealer.logoUrl ? (
               <img
@@ -55,7 +67,14 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
             )}
           </Link>
 
-          <nav aria-label="Main" className="ml-auto hidden xl:flex">
+          <nav
+            aria-label="Main"
+            className={cn(
+              "ml-auto hidden xl:flex",
+              centered &&
+                "xl:col-span-3 xl:row-start-2 xl:ml-0 xl:justify-center",
+            )}
+          >
             {items.map((item) => (
               <Link
                 prefetch={false}
@@ -71,10 +90,15 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
           {dealer.phone && (
             <a
               href={telHref(dealer.phone)}
-              className="ml-auto flex min-h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold whitespace-nowrap text-brand-foreground xl:ml-2"
+              className={cn(
+                "btn-primary ml-auto flex min-h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold whitespace-nowrap text-brand-foreground xl:ml-2",
+                centered && "xl:col-start-3 xl:row-start-1 xl:justify-self-end",
+              )}
             >
               <Phone aria-hidden className="size-4" />
-              <span className="sr-only sm:not-sr-only">{dealer.phone}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {dealer.phone}
+              </span>
               <span className="sm:hidden">Call</span>
             </a>
           )}
@@ -88,7 +112,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
             </summary>
             <nav
               aria-label="Main, phone"
-              className="absolute right-0 mt-2 flex w-60 flex-col rounded-lg border bg-background p-2 shadow-lg"
+              className="absolute right-0 mt-2 flex w-60 flex-col rounded-lg border bg-background p-2 text-foreground shadow-lg"
             >
               {items.map((item) => (
                 <Link

@@ -27,6 +27,7 @@ export function PriceBlock({ vehicle, dealer, size }: Props) {
         href={telHref(dealer.phone)}
         className={cn(
           buttonVariants({ variant: "outline" }),
+          "btn-plain",
           "h-11 self-start px-4",
         )}
       >

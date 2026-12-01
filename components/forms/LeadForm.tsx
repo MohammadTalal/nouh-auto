@@ -243,7 +243,7 @@ export function LeadForm({ mode, dealer, vehicle, vehicles, action }: Props) {
       <Button
         type="submit"
         disabled={pending}
-        className="h-12 self-start bg-brand px-6 text-base text-brand-foreground hover:bg-brand/90"
+        className="btn-primary h-12 self-start bg-brand px-6 text-base text-brand-foreground hover:bg-brand/90"
       >
         {pending ? "Sending…" : SUBMIT[mode]}
       </Button>

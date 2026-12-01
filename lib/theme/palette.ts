@@ -243,6 +243,13 @@ export function suggestPalettes(logoColours: string[]): SuggestedPalette[] {
       secondary: hslToHex([hue, rich * 0.75, 0.24]),
       accent: second,
     }),
+    finish("Cream", "Warm off-white pages with your logo colour.", {
+      background: hslToHex([40, 0.45, 0.96]),
+      neutral: hslToHex([30, 0.2, 0.13]),
+      primary: main,
+      secondary: hslToHex([hue, rich * 0.6, 0.2]),
+      accent: second,
+    }),
     finish(
       "Dark showroom",
       "Near-black pages; your logo colour glows on top.",

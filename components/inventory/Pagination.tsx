@@ -18,7 +18,11 @@ export function Pagination({ page, pageSize, total, hrefFor }: Props) {
       <Link
         prefetch={false}
         href={hrefFor(target)}
-        className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "btn-plain",
+          "h-11 px-4",
+        )}
       >
         {label}
       </Link>
@@ -27,6 +31,7 @@ export function Pagination({ page, pageSize, total, hrefFor }: Props) {
         aria-disabled
         className={cn(
           buttonVariants({ variant: "outline" }),
+          "btn-plain",
           "h-11 px-4 opacity-40",
         )}
       >

@@ -42,6 +42,57 @@
     sans-serif;
 }
 
+/* Layout choices from Settings, Branding. Each is a class on the site wrapper. */
+.spacing-compact {
+  --section-y: 2.25rem;
+}
+.spacing-airy {
+  --section-y: 6rem;
+}
+.buttons-pill :is(.btn-primary, .btn-plain) {
+  border-radius: 9999px;
+}
+.buttons-outline .btn-primary {
+  border: 2px solid var(--brand);
+  background: transparent;
+  color: var(--foreground);
+}
+.buttons-outline .btn-primary:hover {
+  background: var(--brand);
+  color: var(--brand-foreground);
+}
+.sections-plain [data-band] {
+  border-width: 0;
+  background: transparent;
+}
+.sections-slanted [data-band] {
+  border-width: 0;
+  background: var(--muted);
+  padding-block: 3vw;
+  clip-path: polygon(0 3vw, 100% 0, 100% calc(100% - 3vw), 0 100%);
+}
+.sections-slanted [data-hero] {
+  padding-bottom: 4vw;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
+}
+/* a see-through menu over the top photo or video; only where there is one */
+.header-overlay:has([data-hero-media]) > header {
+  position: relative;
+  height: 4.5rem;
+  margin-bottom: -4.5rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: white;
+}
+.header-overlay:has([data-hero-media]) > header .btn-primary {
+  color: var(--brand-foreground);
+  background: var(--brand);
+}
+.header-overlay:has([data-hero-media]) [data-hero-inner] {
+  padding-top: 7.5rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -98,6 +149,7 @@
   --site-secondary-foreground: oklch(0.985 0 0);
   --site-accent: oklch(0.205 0 0);
   --site-accent-foreground: oklch(0.985 0 0);
+  --section-y: 3.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

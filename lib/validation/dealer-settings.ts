@@ -15,7 +15,27 @@ export const HEADING_FONTS = [
   "rounded",
   "display",
 ] as const;
-export const HERO_LAYOUTS = ["split", "centered", "compact"] as const;
+export const HERO_LAYOUTS = [
+  "split",
+  "centered",
+  "compact",
+  "full",
+  "halves",
+  "search",
+] as const;
+// layout choices; the first value of each is the default
+export const LAYOUT_OPTIONS = {
+  headerStyle: ["standard", "centered", "overlay"],
+  cardLayout: ["standard", "overlay", "compact", "list"],
+  columns: ["3", "2", "4"],
+  buttonShape: ["match", "pill"],
+  buttonStyle: ["filled", "outline"],
+  sectionStyle: ["bands", "plain", "slanted"],
+  spacing: ["normal", "compact", "airy"],
+} as const;
+export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
+  keyof typeof LAYOUT_OPTIONS
+>;
 export const CARD_STYLES = ["outline", "shadow", "flat"] as const;
 
 export const themeSchema = z.object({
@@ -31,8 +51,31 @@ export const themeSchema = z.object({
   neutral: hexColor.optional(),
   // unset: bold capitals in the dark style, the body font otherwise
   headingFont: z.enum(HEADING_FONTS).optional(),
-  heroLayout: z.enum(HERO_LAYOUTS).default("split"),
-  cardStyle: z.enum(CARD_STYLES).default("outline"),
+  // a value this version does not know falls back to the default
+  heroLayout: z.enum(HERO_LAYOUTS).default("split").catch("split"),
+  cardStyle: z.enum(CARD_STYLES).default("outline").catch("outline"),
+  headerStyle: z
+    .enum(LAYOUT_OPTIONS.headerStyle)
+    .default("standard")
+    .catch("standard"),
+  cardLayout: z
+    .enum(LAYOUT_OPTIONS.cardLayout)
+    .default("standard")
+    .catch("standard"),
+  columns: z.enum(LAYOUT_OPTIONS.columns).default("3").catch("3"),
+  buttonShape: z
+    .enum(LAYOUT_OPTIONS.buttonShape)
+    .default("match")
+    .catch("match"),
+  buttonStyle: z
+    .enum(LAYOUT_OPTIONS.buttonStyle)
+    .default("filled")
+    .catch("filled"),
+  sectionStyle: z
+    .enum(LAYOUT_OPTIONS.sectionStyle)
+    .default("bands")
+    .catch("bands"),
+  spacing: z.enum(LAYOUT_OPTIONS.spacing).default("normal").catch("normal"),
 });
 
 export const hoursSchema = z.array(
