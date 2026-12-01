@@ -1,3 +1,5 @@
+import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
+import { FileText, Users } from "lucide-react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { ContentNav } from "@/components/admin/ContentNav";
@@ -57,7 +59,9 @@ export default async function AdminTeamPage({
 
   return (
     <main className="flex max-w-3xl flex-col gap-6 p-4">
-      <h1 className="text-xl font-semibold">Content</h1>
+      <PageTitle icon={FileText} section="settings">
+        Content
+      </PageTitle>
       <ContentNav current="team" />
 
       <section className="flex flex-col gap-3 rounded-lg border p-4">
@@ -73,9 +77,7 @@ export default async function AdminTeamPage({
       </section>
 
       {team.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No team members yet.
-        </p>
+        <EmptyState icon={Users} title="No team members yet." />
       ) : (
         <ul className="flex flex-col gap-3">
           {team.map((member, index) => (

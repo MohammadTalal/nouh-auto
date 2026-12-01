@@ -1,5 +1,7 @@
 "use client";
 
+import { ImagePlus } from "lucide-react";
+import { EmptyState } from "@/components/admin/AdminParts";
 import {
   closestCenter,
   DndContext,
@@ -247,9 +249,9 @@ export function PhotoUploader({ vehicleId, dealerId, photos, actions }: Props) {
       )}
 
       {items.length === 0 && uploads.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No photos yet. Cars with photos sell faster.
-        </p>
+        <EmptyState icon={ImagePlus} title="No photos yet.">
+          Cars with photos sell faster.
+        </EmptyState>
       ) : (
         <DndContext
           sensors={sensors}

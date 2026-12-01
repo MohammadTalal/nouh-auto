@@ -1,3 +1,5 @@
+import { Car, SearchX } from "lucide-react";
+import { EmptyState } from "@/components/admin/AdminParts";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,20 +96,18 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
       </form>
 
       {rows.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="font-medium">
-            {filtered ? "No cars match your search." : "No cars yet."}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {filtered ? (
-              <Link href="/admin/inventory" className="underline">
-                Clear the search
-              </Link>
-            ) : (
-              "Add your first car to get started."
-            )}
-          </p>
-        </div>
+        <EmptyState
+          icon={filtered ? SearchX : Car}
+          title={filtered ? "No cars match your search." : "No cars yet."}
+        >
+          {filtered ? (
+            <Link href="/admin/inventory" className="underline">
+              Clear the search
+            </Link>
+          ) : (
+            "Add your first car to get started."
+          )}
+        </EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">

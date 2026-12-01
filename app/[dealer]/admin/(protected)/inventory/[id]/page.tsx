@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Car } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
@@ -35,7 +37,9 @@ export default async function EditVehiclePage({
           Back to inventory
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold">{vehicle.title}</h1>
+          <PageTitle icon={Car} section="inventory">
+            {vehicle.title}
+          </PageTitle>
           <StatusBadge status={vehicle.status} />
         </div>
         <VehicleActions

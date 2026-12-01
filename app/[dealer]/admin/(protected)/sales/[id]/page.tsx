@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { FileText, Receipt } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SaleForm } from "@/components/admin/SaleForm";
@@ -42,9 +44,9 @@ export default async function AdminSalePage({
         <Link href="/admin/sales" className="text-sm underline">
           Back to sales
         </Link>
-        <h1 className="text-xl font-semibold">
+        <PageTitle icon={Receipt} section="customers">
           Sale: {vehicleTitle(contract.vehicle)}
-        </h1>
+        </PageTitle>
         <p className="text-sm">
           <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">
             Final
@@ -82,6 +84,7 @@ export default async function AdminSalePage({
           href={contractLink}
           className={cn(buttonVariants(), "btn-primary h-11 self-start px-6")}
         >
+          <FileText aria-hidden className="size-4" />
           Open the contract
         </Link>
       </main>
@@ -104,9 +107,9 @@ export default async function AdminSalePage({
       >
         Back to {parties.purchaser.name}
       </Link>
-      <h1 className="text-xl font-semibold">
+      <PageTitle icon={Receipt} section="customers">
         Sale: {vehicleTitle(parties.vehicle) || "car removed"}
-      </h1>
+      </PageTitle>
       <p className="text-sm text-muted-foreground">
         Draft. Nothing is final until you finalize the contract.{" "}
         <Link href={contractLink} className="underline">

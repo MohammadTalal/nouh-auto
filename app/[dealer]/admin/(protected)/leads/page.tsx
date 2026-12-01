@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Inbox } from "lucide-react";
 import { z } from "zod";
 import { LeadTable } from "@/components/admin/LeadTable";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -21,7 +23,9 @@ export default async function AdminLeadsPage({
 
   return (
     <main className="flex max-w-4xl flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Leads</h1>
+      <PageTitle icon={Inbox} section="leads">
+        Leads
+      </PageTitle>
       <LeadTable rows={rows} filters={filters} timeZone={dealer.timezone} />
     </main>
   );

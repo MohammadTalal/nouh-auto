@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Users } from "lucide-react";
 import { InviteForm } from "@/components/admin/InviteForm";
 import { Button } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -29,7 +31,9 @@ export default async function AdminTeamPage({
 
   return (
     <main className="flex max-w-3xl flex-col gap-8 p-4">
-      <h1 className="text-xl font-semibold">Team</h1>
+      <PageTitle icon={Users} section="settings">
+        Team
+      </PageTitle>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Invite someone</h2>

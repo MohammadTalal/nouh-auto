@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadActions } from "@/components/admin/LeadActions";
@@ -51,7 +53,9 @@ export default async function AdminLeadPage({
         Back to leads
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{lead.name}</h1>
+        <PageTitle icon={Inbox} section="leads">
+          {lead.name}
+        </PageTitle>
         <LeadStatusBadge status={lead.status} />
       </div>
       <p className="text-sm text-muted-foreground">

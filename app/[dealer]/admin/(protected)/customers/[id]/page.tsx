@@ -1,3 +1,5 @@
+import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
+import { FilePlus2, Receipt, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDangerZone } from "@/components/admin/CustomerDangerZone";
@@ -49,9 +51,9 @@ export default async function AdminCustomerPage({
         <Link href="/admin/customers" className="text-sm underline">
           Back to customers
         </Link>
-        <h1 className="text-xl font-semibold">
+        <PageTitle icon={UserRound} section="customers">
           {customer.firstName} {customer.lastName}
-        </h1>
+        </PageTitle>
       </div>
 
       {query.photo === "failed" && (
@@ -72,13 +74,14 @@ export default async function AdminCustomerPage({
           <h2 className="font-medium">Sales</h2>
           <Link
             href={`/admin/customers/${customerId}/sales/new`}
-            className={cn(buttonVariants(), "btn-primary h-11 px-4")}
+            className={cn(buttonVariants(), "btn-primary h-11 gap-2 px-4")}
           >
+            <FilePlus2 aria-hidden className="size-4" />
             New sale
           </Link>
         </div>
         {sales.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No sales yet.</p>
+          <EmptyState icon={Receipt} title="No sales yet." />
         ) : (
           <SaleList rows={sales} showCustomer={false} />
         )}

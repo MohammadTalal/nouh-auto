@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { FileText } from "lucide-react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ContentNav } from "@/components/admin/ContentNav";
 import { AreaField, TextField } from "@/components/admin/fields";
@@ -21,7 +23,9 @@ export default async function AdminPagesPage({
 
   return (
     <main className="flex max-w-3xl flex-col gap-6 p-4">
-      <h1 className="text-xl font-semibold">Content</h1>
+      <PageTitle icon={FileText} section="settings">
+        Content
+      </PageTitle>
       <ContentNav current="pages" />
       <p className="text-sm text-muted-foreground">
         You can use Markdown: # for a heading, - for a list, **bold**. The

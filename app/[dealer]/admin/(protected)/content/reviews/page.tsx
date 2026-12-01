@@ -1,3 +1,5 @@
+import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
+import { FileText, Star } from "lucide-react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ContentNav } from "@/components/admin/ContentNav";
 import { AreaField, TextField } from "@/components/admin/fields";
@@ -64,7 +66,9 @@ export default async function AdminReviewsPage({
 
   return (
     <main className="flex max-w-3xl flex-col gap-6 p-4">
-      <h1 className="text-xl font-semibold">Content</h1>
+      <PageTitle icon={FileText} section="settings">
+        Content
+      </PageTitle>
       <ContentNav current="reviews" />
       <p className="text-sm text-muted-foreground">
         Only add real reviews from real customers.
@@ -83,9 +87,7 @@ export default async function AdminReviewsPage({
       </section>
 
       {reviews.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No reviews yet.
-        </p>
+        <EmptyState icon={Star} title="No reviews yet." />
       ) : (
         <ul className="flex flex-col gap-3">
           {reviews.map((review, index) => (

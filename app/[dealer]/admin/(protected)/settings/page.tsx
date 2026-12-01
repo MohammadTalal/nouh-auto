@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
@@ -112,7 +114,9 @@ export default async function AdminSettingsPage({
         tab === "branding" ? "max-w-[110rem]" : "max-w-3xl",
       )}
     >
-      <h1 className="text-xl font-semibold">Settings</h1>
+      <PageTitle icon={Settings} section="settings">
+        Settings
+      </PageTitle>
       {/* the tabs stay at the top of a long page; one row, it scrolls sideways on a phone */}
       <nav
         aria-label="Settings"

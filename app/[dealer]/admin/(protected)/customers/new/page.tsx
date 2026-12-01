@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { CustomerForm } from "@/components/admin/CustomerForm";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -17,7 +19,9 @@ export default async function AdminNewCustomerPage({
       <Link href="/admin/customers" className="text-sm underline">
         Back to customers
       </Link>
-      <h1 className="text-xl font-semibold">Add a customer</h1>
+      <PageTitle icon={UserPlus} section="customers">
+        Add a customer
+      </PageTitle>
       <CustomerForm
         dealerId={dealer.id}
         customerId={null}

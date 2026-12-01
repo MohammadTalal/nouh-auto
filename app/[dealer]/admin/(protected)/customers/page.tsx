@@ -1,3 +1,5 @@
+import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
+import { Contact, Receipt, SearchX, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,17 +30,24 @@ export default async function AdminCustomersPage({
   return (
     <main className="flex max-w-4xl flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-xl font-semibold">Customers</h1>
+        <PageTitle icon={Contact} section="customers" className="mr-auto">
+          Customers
+        </PageTitle>
         <Link
           href="/admin/sales"
-          className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-11 gap-2 px-4",
+          )}
         >
+          <Receipt aria-hidden className="size-4" />
           All sales
         </Link>
         <Link
           href="/admin/customers/new"
-          className={cn(buttonVariants(), "btn-primary h-11 px-4")}
+          className={cn(buttonVariants(), "btn-primary h-11 gap-2 px-4")}
         >
+          <UserPlus aria-hidden className="size-4" />
           Add a customer
         </Link>
       </div>
@@ -59,9 +68,12 @@ export default async function AdminCustomersPage({
       </form>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {search ? "No customer matches that search." : "No customers yet."}
-        </p>
+        <EmptyState
+          icon={search ? SearchX : Contact}
+          title={
+            search ? "No customer matches that search." : "No customers yet."
+          }
+        />
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border">
           {rows.map((row) => (

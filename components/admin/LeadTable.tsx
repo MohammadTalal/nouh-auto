@@ -1,3 +1,5 @@
+import { Inbox, SearchX } from "lucide-react";
+import { EmptyState } from "@/components/admin/AdminParts";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import type { AdminLead, LeadStatus, LeadType } from "@/lib/db/leads";
@@ -103,20 +105,18 @@ export function LeadTable({
       </form>
 
       {rows.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="font-medium">
-            {filtered ? "No leads match these filters." : "No leads yet."}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {filtered ? (
-              <Link href="/admin/leads" className="underline">
-                Show all leads
-              </Link>
-            ) : (
-              "Messages from your website will show up here."
-            )}
-          </p>
-        </div>
+        <EmptyState
+          icon={filtered ? SearchX : Inbox}
+          title={filtered ? "No leads match these filters." : "No leads yet."}
+        >
+          {filtered ? (
+            <Link href="/admin/leads" className="underline">
+              Show all leads
+            </Link>
+          ) : (
+            "Messages from your website will show up here."
+          )}
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((lead) => (

@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { Car, Plus } from "lucide-react";
 import Link from "next/link";
 import { z } from "zod";
 import { VehicleTable } from "@/components/admin/VehicleTable";
@@ -35,11 +37,14 @@ export default async function AdminInventoryPage({
   return (
     <main className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Inventory</h1>
+        <PageTitle icon={Car} section="inventory">
+          Inventory
+        </PageTitle>
         <Link
           href="/admin/inventory/new"
-          className={cn(buttonVariants(), "h-11 px-4")}
+          className={cn(buttonVariants(), "h-11 gap-2 px-4")}
         >
+          <Plus aria-hidden className="size-4" />
           Add car
         </Link>
       </div>

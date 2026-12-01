@@ -1,5 +1,7 @@
 "use client";
 
+import { Send } from "lucide-react";
+
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,7 @@ export function InviteForm({ action }: Props) {
           />
         </div>
         <Button type="submit" disabled={pending} className="h-11 px-6">
+          <Send aria-hidden className="size-4" />
           {pending ? "Sending…" : "Send invitation"}
         </Button>
       </form>

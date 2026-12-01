@@ -1,3 +1,5 @@
+import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
+import { Car } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -28,13 +30,15 @@ export default async function AdminNewSalePage({
       <Link href={`/admin/customers/${id}`} className="text-sm underline">
         Back to {customer.firstName} {customer.lastName}
       </Link>
-      <h1 className="text-xl font-semibold">New sale: pick the car</h1>
+      <PageTitle icon={Car} section="customers">
+        New sale: pick the car
+      </PageTitle>
       <p className="text-sm text-muted-foreground">
         Only cars with a VIN are listed. To add a VIN, edit the car in
         Inventory.
       </p>
       {cars.length === 0 ? (
-        <p className="text-sm">No car with a VIN yet.</p>
+        <EmptyState icon={Car} title="No car with a VIN yet." />
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border">
           {cars.map((car) => (

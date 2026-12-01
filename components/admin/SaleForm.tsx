@@ -1,5 +1,7 @@
 "use client";
 
+import { FileCheck2 } from "lucide-react";
+
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -574,6 +576,7 @@ export function SaleForm({
             setFinalizing(true);
           }}
         >
+          <FileCheck2 aria-hidden className="size-4" />
           Finalize…
         </Button>
         {!confirmDelete ? (

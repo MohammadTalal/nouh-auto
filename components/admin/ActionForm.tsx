@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -96,6 +96,7 @@ export function ActionForm({
       )}
     >
       <Button type="submit" className="h-11 px-6" disabled={pending}>
+        <Save aria-hidden className="size-4" />
         {pending ? "Saving…" : submitLabel}
       </Button>
       {dirty && !pending && (

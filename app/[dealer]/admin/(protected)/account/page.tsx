@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/admin/AdminParts";
+import { UserRound } from "lucide-react";
 import { ChangePasswordForm } from "@/components/admin/ChangePasswordForm";
 import { MyProfileForm } from "@/components/admin/MyProfileForm";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -19,7 +21,9 @@ export default async function AdminAccountPage({
 
   return (
     <main className="flex flex-col gap-8 p-4">
-      <h1 className="text-xl font-semibold">My profile</h1>
+      <PageTitle icon={UserRound} section="settings">
+        My profile
+      </PageTitle>
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Name on sales contracts</h2>
         <MyProfileForm
