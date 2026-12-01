@@ -4,6 +4,8 @@ import { HoursTable } from "@/components/site/HoursTable";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
 import { siteNavItems } from "@/lib/inventory/links";
+import { PLATFORM_CREDIT } from "@/lib/site/platform";
+import { currentYear } from "@/lib/site/year";
 import { isDealerAssetPath } from "@/lib/storage/paths";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { cn } from "@/lib/utils";
@@ -49,8 +51,9 @@ function Heading({ children }: { children: React.ReactNode }) {
 }
 
 // built only from the dealer's settings: layout, colour and what it shows are their choice
-export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
+export async function SiteFooter({ dealer }: { dealer: DealerPublic }) {
   const { theme } = dealer;
+  const year = await currentYear();
   const style = theme.footerStyle;
   const centered = style === "centered";
   const address = [
@@ -275,6 +278,41 @@ export function SiteFooter({ dealer }: { dealer: DealerPublic }) {
               {dealer.registrationNote}
             </p>
           )}
+
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-x-2 border-t border-site-secondary-foreground/15 pt-2 text-sm text-site-secondary-foreground/75",
+              centered ? "justify-center text-center" : "justify-center",
+            )}
+          >
+            <span>
+              © {year} {dealer.name}. All rights reserved.
+            </span>
+            {[
+              { href: "/privacy", label: "Privacy Policy" },
+              { href: "/terms", label: "Terms & Conditions" },
+              { href: "/sitemap.xml", label: "Site Map" },
+            ].map((item) => (
+              <span key={item.href} className="flex items-center gap-x-2">
+                <Link
+                  prefetch={false}
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center hover:underline"
+                >
+                  {item.label}
+                </Link>
+                <span aria-hidden>|</span>
+              </span>
+            ))}
+            <a
+              href={PLATFORM_CREDIT.url}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-11 items-center hover:underline"
+            >
+              Powered by {PLATFORM_CREDIT.name}
+            </a>
+          </div>
         </div>
       </footer>
     </>

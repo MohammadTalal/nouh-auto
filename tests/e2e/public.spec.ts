@@ -207,3 +207,29 @@ test("the home page quick search opens the filtered inventory", async ({
   await expect(page.getByText("Clear pricing")).toBeVisible();
   await expect(page.getByText("Trade-ins welcome")).toBeVisible();
 });
+
+test("the footer ends with the copyright, the legal links and the platform credit", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText(
+    `© ${new Date().getFullYear()} North Star Auto. All rights reserved.`,
+  );
+  await expect(
+    footer.getByRole("link", { name: "Privacy Policy" }),
+  ).toHaveAttribute("href", "/privacy");
+  await expect(
+    footer.getByRole("link", { name: "Terms & Conditions" }),
+  ).toHaveAttribute("href", "/terms");
+  await expect(footer.getByRole("link", { name: "Site Map" })).toHaveAttribute(
+    "href",
+    "/sitemap.xml",
+  );
+  const credit = footer.getByRole("link", { name: "Powered by Abo Ayman" });
+  await expect(credit).toHaveAttribute(
+    "href",
+    "https://talalshamout-portfolio.netlify.app/",
+  );
+  await expect(credit).toHaveAttribute("target", "_blank");
+});

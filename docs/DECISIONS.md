@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: a platform credit in every site's footer
+
+What: the footer ends with "© {year} {dealer name}. All rights reserved.", links to Privacy Policy, Terms & Conditions and Site Map (`/sitemap.xml`), and "Powered by Abo Ayman" linking to Talal's portfolio. The credit lives in `lib/site/platform.ts`.
+Why: Talal asked for it. The credit belongs to the platform, the same for every dealer, so it is not a dealer detail under rule 1. The dealer's name comes from its row.
+
 ## 2026-12-01: the two financing lines of the contract
 
 What: "Net amount to be financed" and "Cost of borrowing %" are boxes on the sale form that start empty. The contract prints what staff types, or a blank line.
