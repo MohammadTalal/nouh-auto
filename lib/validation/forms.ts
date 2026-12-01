@@ -174,6 +174,16 @@ const brandingSchema = z.object({
   buttonShape: z.enum(LAYOUT_OPTIONS.buttonShape),
   buttonStyle: z.enum(LAYOUT_OPTIONS.buttonStyle),
   sectionStyle: z.enum(LAYOUT_OPTIONS.sectionStyle),
+  sectionBackground: z.enum(LAYOUT_OPTIONS.sectionBackground),
+  sectionColourA: z
+    .string()
+    .regex(hex, "Pick a valid first section colour.")
+    .optional(),
+  sectionColourB: z
+    .string()
+    .regex(hex, "Pick a valid second section colour.")
+    .optional(),
+  motion: z.enum(LAYOUT_OPTIONS.motion),
   spacing: z.enum(LAYOUT_OPTIONS.spacing),
   heroTint: z.enum(LAYOUT_OPTIONS.heroTint),
   headingStyle: z.enum(LAYOUT_OPTIONS.headingStyle),
@@ -245,6 +255,8 @@ function parseBranding(form: FormData): Parsed<Theme> {
       heroLayout: read(form, "heroLayout") || "split",
       cardStyle: read(form, "cardStyle") || "outline",
       topBarText: blank(read(form, "topBarText")),
+      sectionColourA: blank(read(form, "sectionColourA")),
+      sectionColourB: blank(read(form, "sectionColourB")),
       heroSearchOpacity:
         read(form, "heroSearchOpacity") === ""
           ? undefined

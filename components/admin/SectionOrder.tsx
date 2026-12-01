@@ -20,6 +20,11 @@ const LABELS: Record<HomeSections[number]["key"], string> = {
 export function SectionOrder({ sections }: { sections: HomeSections }) {
   const [items, setItems] = useState(sections);
 
+  const change = (key: string, patch: Partial<HomeSections[number]>) =>
+    setItems(
+      items.map((item) => (item.key === key ? { ...item, ...patch } : item)),
+    );
+
   const move = (index: number, step: -1 | 1) => {
     const next = [...items];
     [next[index], next[index + step]] = [next[index + step], next[index]];
@@ -33,7 +38,7 @@ export function SectionOrder({ sections }: { sections: HomeSections }) {
       {items.map((section, index) => (
         <div
           key={section.key}
-          className="flex items-center gap-2 rounded-lg border p-2"
+          className="flex flex-wrap items-center gap-2 rounded-lg border p-2"
         >
           <label className="flex min-h-11 flex-1 items-center gap-3 text-sm">
             <input
@@ -41,13 +46,7 @@ export function SectionOrder({ sections }: { sections: HomeSections }) {
               className="size-5"
               checked={section.enabled}
               onChange={(event) =>
-                setItems(
-                  items.map((item) =>
-                    item.key === section.key
-                      ? { ...item, enabled: event.target.checked }
-                      : item,
-                  ),
-                )
+                change(section.key, { enabled: event.target.checked })
               }
             />
             {LABELS[section.key]}
@@ -72,6 +71,35 @@ export function SectionOrder({ sections }: { sections: HomeSections }) {
           >
             <ArrowDown aria-hidden />
           </Button>
+          {/* the top section has its own photo, so it has no background colour */}
+          {section.key !== "hero" && (
+            <div className="flex w-full flex-wrap items-center gap-3 pl-8 text-sm">
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={Boolean(section.background)}
+                  onChange={(event) =>
+                    change(section.key, {
+                      background: event.target.checked ? "#1f2937" : undefined,
+                    })
+                  }
+                />
+                Own background colour
+              </label>
+              {section.background && (
+                <input
+                  type="color"
+                  aria-label={`Background colour of ${LABELS[section.key]}`}
+                  value={section.background}
+                  onChange={(event) =>
+                    change(section.key, { background: event.target.value })
+                  }
+                  className="h-11 w-14 rounded border"
+                />
+              )}
+            </div>
+          )}
         </div>
       ))}
     </fieldset>

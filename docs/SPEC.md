@@ -939,6 +939,10 @@ type Theme = {
   footerHours?: "hide" | "show";
   footerSocials?: "text" | "buttons" | "hide";
   footerAddressBar?: "hide" | "show"; // the address strip: right above the map when the page shows one, else above the footer
+  sectionBackground?: "theme" | "single" | "alternate"; // home sections below the hero: the theme's own, one colour, or two in turns
+  sectionColourA?: string; // hex; the first (or only) section colour
+  sectionColourB?: string; // hex; the second colour for "alternate"
+  motion?: "off" | "subtle" | "lively"; // subtle: fade and slide in on scroll, lift on hover; lively: also a slow hero zoom and a moving featured strip
   footerBadges?: Array<{ path: string; name: string }>; // up to 6 uploaded badges; name is the alt text
   filterStyle?: "list" | "card" | "boxes" | "chips"; // the car filters on the inventory pages
   filterPlace?: "left" | "right" | "top";
@@ -1012,7 +1016,15 @@ type HomeSections = Array<{
     | "location"
     | "contact";
   enabled: boolean;
+  background?: string; // hex; this section's own background, over the pattern (not the hero)
 }>; // order in the array is the order on the page
+
+Section backgrounds and motion: text, cards and borders on a section colour
+are worked out from that colour (`lib/theme/sections.ts`), so text stays
+readable. Motion uses CSS and one IntersectionObserver
+(`components/site/MotionReveal.tsx`); only transform and opacity move. It
+runs only on the public site, never in the admin or its preview, and not at
+all for a visitor whose device asks for reduced motion.
 ```
 
 Theming: `app/[dealer]/layout.tsx` sets CSS variables (`--brand`,

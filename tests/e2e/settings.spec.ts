@@ -1080,3 +1080,168 @@ test("the address strip sits right above the map, and only once", async ({
   await page.goto("/");
   await expect(page.getByText(/^We are located at /)).toHaveCount(0);
 });
+
+// the background colour of each shown home section below the top one
+const sectionColours = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("main > [data-section-bg]")].map(
+      (node) => getComputedStyle(node).backgroundColor,
+    ),
+  );
+
+test("home sections take one colour, two in turns, or their own", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Section backgrounds").selectOption("alternate");
+  await page
+    .getByRole("textbox", { name: "First section colour", exact: true })
+    .fill("#000000");
+  await page
+    .getByRole("textbox", { name: "Second section colour", exact: true })
+    .fill("#808080");
+  await save(page);
+
+  await page.goto("/");
+  const colours = await sectionColours(page);
+  expect(colours.length).toBeGreaterThan(3);
+  expect(colours.slice(0, 4)).toEqual([
+    "rgb(0, 0, 0)",
+    "rgb(128, 128, 128)",
+    "rgb(0, 0, 0)",
+    "rgb(128, 128, 128)",
+  ]);
+  // the text on the black section is light, so it can be read
+  const textOnBlack = await page.evaluate(
+    () =>
+      getComputedStyle(document.querySelector("main > [data-section-bg]")!)
+        .color,
+  );
+  expect(textOnBlack).toBe("rgb(255, 255, 255)");
+
+  // one section with its own colour
+  await page.goto("/admin/settings?tab=home");
+  await expect(async () => {
+    await page
+      .getByRole("group", { name: "Home page sections" })
+      .locator("div")
+      .filter({ hasText: /^Featured cars/ })
+      .getByLabel("Own background colour")
+      .check({ timeout: 3000 });
+    await expect(
+      page.getByLabel(/^Background colour of Featured cars/),
+    ).toBeVisible({ timeout: 3000 });
+  }).toPass();
+  await page.getByLabel(/^Background colour of Featured cars/).fill("#123456");
+  await save(page);
+  await page.goto("/");
+  const featured = page
+    .locator("main > [data-section-bg]")
+    .filter({ has: page.getByRole("heading", { name: "Featured cars" }) });
+  await expect(featured).toHaveCSS("background-color", "rgb(18, 52, 86)");
+
+  // back to the theme's own look
+  await page.goto("/admin/settings?tab=home");
+  await expect(async () => {
+    await page
+      .getByLabel(/^Background colour of Featured cars/)
+      .locator("..")
+      .getByLabel("Own background colour")
+      .uncheck({ timeout: 3000 });
+    await expect(
+      page.getByLabel(/^Background colour of Featured cars/),
+    ).toHaveCount(0, { timeout: 3000 });
+  }).toPass();
+  await save(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Section backgrounds").selectOption("theme");
+  await save(page);
+  await page.goto("/");
+  expect(await sectionColours(page)).toEqual([]);
+});
+
+test("motion: subtle and lively move the site, never the admin, never with reduced motion", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Motion").selectOption("lively");
+  await save(page);
+  // the preview in the admin does not move
+  await expect(page.locator(".motion-lively")).toHaveCount(0);
+
+  await page.goto("/");
+  const site = page.locator(".motion-lively");
+  await expect(site).toHaveCount(1);
+  await expect(site).toHaveClass(/reveal-ready/);
+  // a section further down waits, then fades in when it is scrolled to
+  const about = page
+    .locator("main > section")
+    .filter({ has: page.getByRole("heading", { name: /^About/ }) });
+  await expect(about).toHaveAttribute("data-reveal", "");
+  await expect(about).not.toHaveAttribute("data-shown");
+  await expect(about).toHaveCSS("opacity", "0");
+  await about.scrollIntoViewIfNeeded();
+  await expect(about).toHaveAttribute("data-shown", "");
+  await expect(about).toHaveCSS("opacity", "1");
+  // the slow zoom on the top photo, and the moving featured strip
+  // the seed dealer may have no top photo; then there is nothing to zoom
+  const heroMedia = page.locator("[data-hero-media] :is(img, video)").first();
+  if ((await heroMedia.count()) > 0) {
+    await expect(heroMedia).toHaveCSS("animation-name", "hero-zoom");
+  }
+  const track = page.locator("[data-marquee-track]");
+  await expect(track).toHaveCSS("animation-name", "marquee");
+  await page.locator("[data-marquee]").hover();
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+  // the second copy is for the loop only: hidden from screen readers and the keyboard
+  const copies = page.locator("[data-marquee-copy]");
+  expect(await copies.count()).toBeGreaterThan(0);
+  await expect(copies.first()).toHaveAttribute("aria-hidden", "true");
+
+  // a visitor who asked for reduced motion sees a still site
+  const still = await browser.newContext({ reducedMotion: "reduce" });
+  const visitor = await still.newPage();
+  await visitor.goto("/");
+  const stillMedia = visitor
+    .locator("[data-hero-media] :is(img, video)")
+    .first();
+  if ((await stillMedia.count()) > 0) {
+    await expect(stillMedia).toHaveCSS("animation-name", "none");
+  }
+  await expect(visitor.locator("[data-marquee-track]")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(visitor.locator("[data-marquee-copy]").first()).toBeHidden();
+  const hidden = await visitor.evaluate(() =>
+    [...document.querySelectorAll("main > *")].filter(
+      (node) => getComputedStyle(node).opacity !== "1",
+    ),
+  );
+  expect(hidden).toHaveLength(0);
+  await still.close();
+
+  // the admin pages never move
+  await page.goto("/admin/inventory");
+  await expect(page.locator(".reveal-ready, [data-reveal]")).toHaveCount(0);
+
+  // subtle: no zoom, no moving strip
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Motion").selectOption("subtle");
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator(".motion-subtle")).toHaveCount(1);
+  await expect(page.locator("[data-marquee]")).toHaveCount(0);
+  if ((await heroMedia.count()) > 0) {
+    await expect(heroMedia).toHaveCSS("animation-name", "none");
+  }
+
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByLabel("Motion").selectOption("off");
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator("[data-reveal]")).toHaveCount(0);
+});

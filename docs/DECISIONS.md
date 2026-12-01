@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: section backgrounds and motion
+
+What: new theme keys `sectionBackground`, `sectionColourA`, `sectionColourB` and `motion`, and an optional `background` on each home section. They live in the existing JSON columns, so there is no migration.
+Why: Talal asked for them. The hero is left out of the colours because it has its own photo. Motion is CSS plus one IntersectionObserver, with no animation library; only transform and opacity move. A content block that is already on screen when the page loads is shown at once, so nothing on the first screen waits for the script.
+Lighthouse was not run locally: the local numbers were wrong before (see 2026-11-30). Check with PageSpeed on the Netlify branch address with Motion set to Lively.
+
 ## 2026-12-01: a platform credit in every site's footer
 
 What: the footer ends with "© {year} {dealer name}. All rights reserved.", links to Privacy Policy, Terms & Conditions and Site Map (`/sitemap.xml`), and "Powered by Abo Ayman" linking to Talal's portfolio. The credit lives in `lib/site/platform.ts`.

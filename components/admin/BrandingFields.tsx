@@ -80,6 +80,13 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     theme.brandForeground ?? readableOn(theme.brand),
   );
   const [barText, setBarText] = useState(theme.topBarText ?? "");
+  // section colours and motion stay as they are when a ready-made theme is picked
+  const [sections, setSections] = useState({
+    sectionBackground: theme.sectionBackground,
+    sectionColourA: theme.sectionColourA ?? "#111111",
+    sectionColourB: theme.sectionColourB ?? "#2a2a2a",
+  });
+  const [motion, setMotion] = useState(theme.motion);
   const [focus, setFocus] = useState<PreviewFocus | null>(null);
   const [look, setLook] = useState<LookFields>(
     lookFields(theme, isDarkColour(saved.background)),
@@ -149,6 +156,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
     heroTextOpacity: look.heroTextOpacity ?? undefined,
     heroSearchOpacity: look.heroSearchOpacity ?? undefined,
     topBarText: barText.trim() || undefined,
+    ...sections,
+    motion,
     brand: valid.primary,
     brandForeground: foreground,
     secondary: valid.secondary,
@@ -833,6 +842,100 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   ["slanted", "Slanted edges"],
                 ]}
               />
+              <Choice
+                name="sectionBackground"
+                label="Section backgrounds"
+                value={sections.sectionBackground}
+                onChange={(sectionBackground) =>
+                  setSections({ ...sections, sectionBackground })
+                }
+                options={[
+                  ["theme", "The theme's own"],
+                  ["single", "One colour"],
+                  ["alternate", "Two colours, taking turns"],
+                ]}
+              />
+              {sections.sectionBackground !== "theme" &&
+                (
+                  [
+                    ["sectionColourA", "First section colour"],
+                    ...(sections.sectionBackground === "alternate"
+                      ? [["sectionColourB", "Second section colour"]]
+                      : []),
+                  ] as Array<["sectionColourA" | "sectionColourB", string]>
+                ).map(([key, label]) => (
+                  <div key={key} className="flex flex-col gap-1.5">
+                    <Label htmlFor={key}>{label}</Label>
+                    <div className="flex gap-2">
+                      <input
+                        type="color"
+                        aria-label={`Pick the ${label.toLowerCase()}`}
+                        value={sections[key]}
+                        onChange={(event) =>
+                          setSections({
+                            ...sections,
+                            [key]: event.target.value,
+                          })
+                        }
+                        className="h-11 w-14 rounded border"
+                      />
+                      <Input
+                        id={key}
+                        value={sections[key]}
+                        onChange={(event) =>
+                          setSections({
+                            ...sections,
+                            [key]: event.target.value,
+                          })
+                        }
+                        className="h-11"
+                      />
+                    </div>
+                  </div>
+                ))}
+              {sections.sectionBackground !== "theme" && (
+                <p className="text-xs text-muted-foreground sm:col-span-2 xl:col-span-1">
+                  The text colour switches by itself so it stays easy to read. A
+                  section can have its own colour in Settings, Home page.
+                </p>
+              )}
+              {/* sent with the form even while the colour boxes are hidden */}
+              <input
+                type="hidden"
+                name="sectionColourA"
+                value={
+                  sections.sectionBackground === "theme"
+                    ? (theme.sectionColourA ?? "")
+                    : sections.sectionColourA
+                }
+              />
+              <input
+                type="hidden"
+                name="sectionColourB"
+                value={
+                  sections.sectionBackground === "alternate"
+                    ? sections.sectionColourB
+                    : (theme.sectionColourB ?? "")
+                }
+              />
+              <Choice
+                name="motion"
+                label="Motion"
+                value={motion}
+                onChange={setMotion}
+                options={[
+                  ["off", "Off"],
+                  ["subtle", "Subtle: fade in on scroll, lift on hover"],
+                  [
+                    "lively",
+                    "Lively: also a slow zoom and moving featured cars",
+                  ],
+                ]}
+              />
+              <p className="text-xs text-muted-foreground sm:col-span-2 xl:col-span-1">
+                Visitors who turned motion down on their phone or computer
+                always see a still site.
+              </p>
               <Choice
                 name="headingStyle"
                 label="Section headings"

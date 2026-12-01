@@ -255,3 +255,73 @@
   > [data-address-bar="footer"] {
   display: none;
 }
+
+/* a section on its own background (Settings, Branding or Home page): its band
+   does not paint a second colour over it */
+[data-section-bg] [data-band] {
+  border-width: 0;
+  background: transparent;
+  clip-path: none;
+}
+
+/* Motion (Settings, Branding). Only transform and opacity move, only on the
+   public site, and never for a visitor whose device asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.motion-subtle, .motion-lively) [data-reveal] {
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s ease-out;
+  }
+  .reveal-ready [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  /* buttons and car cards lift a little under the pointer */
+  :is(.motion-subtle, .motion-lively) :is(.btn-primary, .btn-plain, article) {
+    transition-property: color, background-color, border-color, translate;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+  }
+  :is(.motion-subtle, .motion-lively) :is(.btn-primary, .btn-plain):hover {
+    translate: 0 -2px;
+  }
+  :is(.motion-subtle, .motion-lively) main article:hover {
+    translate: 0 -4px;
+  }
+  /* lively: a slow zoom on the top photo or video */
+  .motion-lively [data-hero-media] :is(img, video) {
+    animation: hero-zoom 24s ease-in-out infinite alternate;
+  }
+  /* lively: the featured cars move by themselves and stop under the pointer */
+  .motion-lively [data-marquee] {
+    overflow: hidden;
+  }
+  .motion-lively [data-marquee-track] {
+    animation: marquee var(--marquee-seconds, 40s) linear infinite;
+  }
+  .motion-lively [data-marquee]:is(:hover, :focus-within) [data-marquee-track] {
+    animation-play-state: paused;
+  }
+}
+/* without motion the strip is a row to swipe, with no second copy */
+@media (prefers-reduced-motion: reduce) {
+  [data-marquee-copy] {
+    display: none;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

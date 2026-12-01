@@ -10,6 +10,7 @@ type Layout = Pick<
   | "spacing"
   | "headingStyle"
   | "headingFont"
+  | "motion"
 >;
 
 // classes for the wrapper around the public site (rules in globals.css)
@@ -24,6 +25,7 @@ export function siteClasses(theme: Layout, dark: boolean): string {
     theme.sectionStyle !== "bands" && `sections-${theme.sectionStyle}`,
     theme.spacing !== "normal" && `spacing-${theme.spacing}`,
     theme.headingStyle !== "bar" && `headings-${theme.headingStyle}`,
+    theme.motion !== "off" && `motion-${theme.motion}`,
   ]
     .filter(Boolean)
     .join(" ");

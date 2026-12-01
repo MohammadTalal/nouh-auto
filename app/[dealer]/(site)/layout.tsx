@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { MotionReveal } from "@/components/site/MotionReveal";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { siteClasses } from "@/lib/theme/layout";
 import { paletteVars } from "@/lib/theme/palette";
@@ -46,6 +47,7 @@ export default async function SiteLayout({
         {children}
       </div>
       <SiteFooter dealer={dealer} />
+      {theme.motion !== "off" && <MotionReveal />}
     </div>
   );
 }

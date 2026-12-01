@@ -15,6 +15,7 @@ import {
   type Palette,
 } from "@/lib/theme/palette";
 import type { PreviewPart } from "@/lib/theme/preview-parts";
+import { sectionSurface } from "@/lib/theme/sections";
 import { cn } from "@/lib/utils";
 import type { Theme } from "@/lib/validation/dealer-settings";
 
@@ -202,6 +203,19 @@ export function ThemePreview({
   }, [focus]);
 
   const { vars, dark } = paletteVars(theme);
+  // the section colours from Settings, in the order the sections show below
+  const surface = (place: number) => {
+    const found = sectionSurface(theme, place);
+    return found
+      ? {
+          style: found.vars as CSSProperties,
+          className: cn(
+            "bg-background text-foreground",
+            found.dark ? "dark" : "light",
+          ),
+        }
+      : { style: undefined, className: "" };
+  };
   const style = {
     ...vars,
     "--brand": theme.brand,
@@ -363,7 +377,7 @@ export function ThemePreview({
       className={cn(
         "overflow-hidden rounded-xl border bg-background text-sm text-foreground xl:[zoom:1.3] 2xl:[zoom:1.5]",
         FONTS[theme.font],
-        siteClasses({ ...theme, headerStyle: "standard" }, dark),
+        siteClasses({ ...theme, headerStyle: "standard", motion: "off" }, dark),
       )}
     >
       {theme.topBar === "show" && barItems.length > 0 && (
@@ -437,7 +451,12 @@ export function ThemePreview({
 
       <div
         data-part="cards"
-        className={cn("flex flex-col gap-3 px-4", SPACING[theme.spacing])}
+        style={surface(0).style}
+        className={cn(
+          "flex flex-col gap-3 px-4",
+          SPACING[theme.spacing],
+          surface(0).className,
+        )}
       >
         <h2 data-heading className="text-lg font-semibold">
           <span
@@ -464,8 +483,10 @@ export function ThemePreview({
       {theme.sectionStyle !== "plain" && (
         <div
           data-part="band"
+          style={surface(1).style}
           className={cn(
             "bg-muted px-4 text-xs",
+            surface(1).className,
             SPACING[theme.spacing],
             theme.sectionStyle === "slanted" &&
               "[clip-path:polygon(0_12px,100%_0,100%_calc(100%-12px),0_100%)]",
@@ -507,7 +528,11 @@ export function ThemePreview({
         return (
           <div
             data-part="visit"
-            className="flex flex-col gap-2 border-t px-4 py-4 text-xs"
+            style={surface(2).style}
+            className={cn(
+              "flex flex-col gap-2 border-t px-4 py-4 text-xs",
+              surface(2).className,
+            )}
           >
             <p className="font-semibold">Visit us</p>
             <div

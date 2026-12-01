@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { SectionBackground } from "@/components/site/SectionBackground";
+import { sectionSurfaces } from "@/lib/theme/sections";
 import {
   AboutSection,
   BodyStylesSection,
@@ -51,36 +53,40 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
     keys.includes("reviews") ? listReviews(dealer.id) : [],
   ]);
 
+  const section = (key: (typeof keys)[number]) => {
+    switch (key) {
+      case "hero":
+        return <HeroSection key={key} dealer={dealer} facets={facets} />;
+      case "highlights":
+        return <HighlightsSection key={key} dealer={dealer} />;
+      case "bodyStyles":
+        return <BodyStylesSection key={key} bodies={facets?.bodies ?? []} />;
+      case "featured":
+        return (
+          <FeaturedSection key={key} vehicles={featured} dealer={dealer} />
+        );
+      case "about":
+        return <AboutSection key={key} dealer={dealer} />;
+      case "reviews":
+        return <ReviewsSection key={key} reviews={reviews} dealer={dealer} />;
+      case "location":
+        return <LocationSection key={key} dealer={dealer} />;
+      case "contact":
+        return <ContactSection key={key} dealer={dealer} />;
+    }
+  };
+
   return (
     <main className="flex flex-1 flex-col">
       <JsonLd data={autoDealerLd(dealer)} />
       {!keys.includes("hero") && <h1 className="sr-only">{dealer.name}</h1>}
-      {keys.map((key) => {
-        switch (key) {
-          case "hero":
-            return <HeroSection key={key} dealer={dealer} facets={facets} />;
-          case "highlights":
-            return <HighlightsSection key={key} dealer={dealer} />;
-          case "bodyStyles":
-            return (
-              <BodyStylesSection key={key} bodies={facets?.bodies ?? []} />
-            );
-          case "featured":
-            return (
-              <FeaturedSection key={key} vehicles={featured} dealer={dealer} />
-            );
-          case "about":
-            return <AboutSection key={key} dealer={dealer} />;
-          case "reviews":
-            return (
-              <ReviewsSection key={key} reviews={reviews} dealer={dealer} />
-            );
-          case "location":
-            return <LocationSection key={key} dealer={dealer} />;
-          case "contact":
-            return <ContactSection key={key} dealer={dealer} />;
-        }
-      })}
+      {sectionSurfaces(dealer.theme, dealer.homeSections).map(
+        ({ key, surface }) => (
+          <SectionBackground key={key} surface={surface}>
+            {section(key)}
+          </SectionBackground>
+        ),
+      )}
     </main>
   );
 }

@@ -94,6 +94,10 @@ export const LAYOUT_OPTIONS = {
     "bottom-left",
     "bottom-right",
   ],
+  // home page section colours: the theme's own, one colour, or two that take turns
+  sectionBackground: ["theme", "single", "alternate"],
+  // movement on the public site; a visitor who asked for reduced motion gets none
+  motion: ["off", "subtle", "lively"],
 } as const;
 export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
   keyof typeof LAYOUT_OPTIONS
@@ -238,6 +242,14 @@ export const themeSchema = z.object({
     .enum(LAYOUT_OPTIONS.heroSearchPosition)
     .default("auto")
     .catch("auto"),
+  sectionBackground: z
+    .enum(LAYOUT_OPTIONS.sectionBackground)
+    .default("theme")
+    .catch("theme"),
+  // the first and second section colour; "single" uses the first only
+  sectionColourA: hexColor.optional().catch(undefined),
+  sectionColourB: hexColor.optional().catch(undefined),
+  motion: z.enum(LAYOUT_OPTIONS.motion).default("off").catch("off"),
   heroPosition: z
     .enum(LAYOUT_OPTIONS.heroPosition)
     .default("center")
@@ -328,7 +340,12 @@ export const HOME_SECTION_KEYS = [
 ] as const;
 
 export const homeSectionsSchema = z.array(
-  z.object({ key: z.enum(HOME_SECTION_KEYS), enabled: z.boolean() }),
+  z.object({
+    key: z.enum(HOME_SECTION_KEYS),
+    enabled: z.boolean(),
+    // this section's own background, over the pattern
+    background: hexColor.optional().catch(undefined),
+  }),
 );
 
 export type Theme = z.infer<typeof themeSchema>;

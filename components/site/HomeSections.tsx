@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -549,14 +550,56 @@ export function FeaturedSection({
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      <ul className={cn("grid gap-6", carGridClass(dealer.theme))}>
-        {vehicles.map((vehicle) => (
-          <li key={vehicle.id} className="flex [&>article]:flex-1">
-            <VehicleCard vehicle={vehicle} dealer={dealer} />
-          </li>
-        ))}
-      </ul>
+      {dealer.theme.motion === "lively" && vehicles.length >= 3 ? (
+        <FeaturedStrip vehicles={vehicles} dealer={dealer} />
+      ) : (
+        <ul className={cn("grid gap-6", carGridClass(dealer.theme))}>
+          {vehicles.map((vehicle) => (
+            <li key={vehicle.id} className="flex [&>article]:flex-1">
+              <VehicleCard vehicle={vehicle} dealer={dealer} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+// "Lively" motion: the featured cars glide past and stop under the pointer. A
+// second, hidden copy makes the loop seamless; with reduced motion it is a row to swipe.
+function FeaturedStrip({
+  vehicles,
+  dealer,
+}: {
+  vehicles: VehicleCardData[];
+  dealer: DealerPublic;
+}) {
+  return (
+    <div
+      data-marquee
+      className="-mx-4 snap-x overflow-x-auto px-4 pb-2"
+      style={
+        { "--marquee-seconds": `${vehicles.length * 6}s` } as CSSProperties
+      }
+    >
+      <ul data-marquee-track className="flex w-max">
+        {[...vehicles, ...vehicles].map((vehicle, at) => {
+          const copy = at >= vehicles.length;
+          return (
+            <li
+              key={`${vehicle.id}-${at}`}
+              data-marquee-copy={copy ? "" : undefined}
+              aria-hidden={copy || undefined}
+              inert={copy}
+              // spacing on each card, not a gap, so half the row is exactly one copy
+              className="flex w-72 shrink-0 snap-start pr-6 [&>article]:flex-1"
+            >
+              <VehicleCard vehicle={vehicle} dealer={dealer} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

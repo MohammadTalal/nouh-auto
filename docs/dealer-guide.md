@@ -92,7 +92,8 @@ The fixed paragraphs of the contract are in **Settings → Contract**. That word
 - **Settings → Profile:** phone, address, map and social links.
 - **Settings → Hours:** your opening hours.
 - **Team:** see who can sign in, invite someone by email, remove staff, or withdraw an invitation.
-- **Settings → Branding:** your logo, colours, fonts and layout. Pick a ready-made theme or a palette suggested from your logo, change any colour, check the preview, then press Save.
+- **Settings → Branding:** your logo, colours, fonts and layout. Pick a ready-made theme or a palette suggested from your logo, change any colour, check the preview, then press Save. Under **Sections and footer** you can give the home page sections one colour or two that take turns, and turn on **Motion** (subtle or lively).
+- **Settings → Home page → Home page sections:** tick **Own background colour** to give one section its own colour.
 - **Settings → Home page:** the headline, the top photo or moving background (upload your own or pick a ready-made one), a slideshow of several photos or videos if you want one, the row of highlights under it (write your own, up to four), and which sections show.
 - **Settings → Features:** switch pages on or off, and set your financing link.
 - **Settings → Lead emails:** who receives new leads.
