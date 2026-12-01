@@ -27,8 +27,14 @@ export default async function AdminCustomersPage({
 
   return (
     <main className="flex max-w-4xl flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Customers</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-xl font-semibold">Customers</h1>
+        <Link
+          href="/admin/sales"
+          className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
+        >
+          All sales
+        </Link>
         <Link
           href="/admin/customers/new"
           className={cn(buttonVariants(), "btn-primary h-11 px-4")}

@@ -185,18 +185,3 @@ export async function adminDeleteCustomer(
     .select("id");
   return (data ?? []).length === 1;
 }
-
-// how many final contracts this customer has
-export async function adminCountFinalSales(
-  supabase: SessionClient,
-  dealerId: string,
-  customerId: string,
-): Promise<number> {
-  const { count } = await supabase
-    .from("sales")
-    .select("id", { count: "exact", head: true })
-    .eq("dealer_id", dealerId)
-    .eq("customer_id", customerId)
-    .eq("status", "final");
-  return count ?? 0;
-}

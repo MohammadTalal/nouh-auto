@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contractDate } from "@/lib/dates";
+import { buildContract } from "@/lib/sales/contract";
+import { newSaleDetails, saleAmounts, saleSchema } from "@/lib/validation/sale";
 import {
   contractMoney,
   parseMoney,
@@ -121,5 +123,85 @@ describe("contract formats", () => {
     expect(contractDate("2026-12-01")).toBe("12/01/2026");
     expect(contractDate("")).toBe("");
     expect(contractDate("not a date")).toBe("");
+  });
+});
+
+describe("sale form", () => {
+  const start = newSaleDetails({
+    today: "2026-12-01",
+    odometerKm: 84000,
+    priceText: "6,000.00",
+    disclosures: "Previous daily rental.",
+    salesPersonName: "Sam Seller",
+    salesPersonReg: "1234567",
+  });
+
+  it("starts with what the app knows, and is valid as it is", () => {
+    expect(saleSchema.safeParse(start).success).toBe(true);
+    expect(start.odometer).toBe("84000");
+    expect(start.odometerUnit).toBe("km");
+    expect(start.comments).toBe("Previous daily rental.");
+    expect(start.salesPersonName).toBe("Sam Seller");
+    expect(start.extraLines).toHaveLength(6);
+    expect(start.asIs).toBe(false);
+    expect(start.incentive).toBe(false);
+  });
+
+  it("refuses an amount that is not money, and a missing date", () => {
+    expect(saleSchema.safeParse({ ...start, deposit: "abc" }).success).toBe(
+      false,
+    );
+    expect(saleSchema.safeParse({ ...start, saleDate: "" }).success).toBe(
+      false,
+    );
+  });
+
+  it("works out the contract from the typed text", () => {
+    const amounts = saleAmounts(start, 1300);
+    expect(amounts.sellingPriceCents).toBe(600000);
+    expect(amounts.financed).toBe(false);
+    expect(saleAmounts({ ...start, lender: "A Bank" }, 1300).financed).toBe(
+      true,
+    );
+    const contract = buildContract(
+      {
+        dealer: {
+          name: "Test Dealer",
+          logoUrl: null,
+          addressLine: "",
+          city: "",
+          province: "",
+          postalCode: "",
+          phone: "",
+          fax: "",
+          taxId: "",
+          registrationNumber: "",
+        },
+        purchaser: {
+          name: "Jordan Sample",
+          addressLine: "",
+          city: "",
+          province: "",
+          postalCode: "",
+          phone: "",
+          email: "",
+          licenceNumber: "",
+          licenceExpiry: "",
+        },
+        vehicle: {
+          year: "2019",
+          make: "Test",
+          model: "Car",
+          trim: "",
+          colour: "",
+          stockNumber: "A1",
+          vin: "1HGCM82633A004352",
+        },
+        taxRateBps: 1300,
+      },
+      start,
+    );
+    expect(contract.totals.taxCents).toBe(78000);
+    expect(contract.totals.totalBalanceDueCents).toBe(678000);
   });
 });

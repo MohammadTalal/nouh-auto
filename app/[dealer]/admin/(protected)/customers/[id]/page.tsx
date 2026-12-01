@@ -2,11 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDangerZone } from "@/components/admin/CustomerDangerZone";
 import { CustomerForm } from "@/components/admin/CustomerForm";
+import { SaleList } from "@/components/admin/SaleList";
+import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { todayIn } from "@/lib/dates";
-import { adminCountFinalSales, adminGetCustomer } from "@/lib/db/customers";
+import { adminGetCustomer } from "@/lib/db/customers";
+import { adminListSales } from "@/lib/db/sales";
 import { signedDocumentUrl } from "@/lib/storage/server";
 import { sessionClient } from "@/lib/supabase/session";
+import { cn } from "@/lib/utils";
 import {
   deleteCustomerAction,
   deleteLicencePhotoAction,
@@ -29,12 +33,13 @@ export default async function AdminCustomerPage({
   const customer = await adminGetCustomer(supabase, dealer.id, id);
   if (!customer) notFound();
 
-  const [photoUrl, finalSales] = await Promise.all([
+  const [photoUrl, sales] = await Promise.all([
     customer.licencePhotoPath
       ? signedDocumentUrl(supabase, customer.licencePhotoPath)
       : null,
-    adminCountFinalSales(supabase, dealer.id, id),
+    adminListSales(supabase, dealer.id, id),
   ]);
+  const finalSales = sales.filter((sale) => sale.status === "final").length;
   const { id: customerId, licencePhotoPath, createdAt, ...values } = customer;
   void createdAt;
 
@@ -55,6 +60,29 @@ export default async function AdminCustomerPage({
           again and press Save changes.
         </p>
       )}
+
+      {query.sale === "failed" && (
+        <p role="alert" className="text-sm text-destructive">
+          The sale could not be started. Please try again.
+        </p>
+      )}
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-medium">Sales</h2>
+          <Link
+            href={`/admin/customers/${customerId}/sales/new`}
+            className={cn(buttonVariants(), "btn-primary h-11 px-4")}
+          >
+            New sale
+          </Link>
+        </div>
+        {sales.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No sales yet.</p>
+        ) : (
+          <SaleList rows={sales} showCustomer={false} />
+        )}
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Details</h2>

@@ -9,6 +9,9 @@ export type TeamMember = {
   email: string;
   role: DealerRole;
   joinedAt: string;
+  // what prints for this person on a sales contract
+  fullName: string;
+  registrationNumber: string;
 };
 
 export type OpenInvite = {
@@ -33,6 +36,8 @@ export async function adminListTeam(
     email: row.email,
     role: row.role,
     joinedAt: row.joined_at,
+    fullName: row.full_name ?? "",
+    registrationNumber: row.registration_number ?? "",
   }));
 }
 
