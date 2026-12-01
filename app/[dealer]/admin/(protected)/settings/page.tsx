@@ -98,14 +98,18 @@ export default async function AdminSettingsPage({
       )}
     >
       <h1 className="text-xl font-semibold">Settings</h1>
-      <nav aria-label="Settings" className="flex flex-wrap gap-1 border-b pb-2">
+      {/* the tabs stay at the top of a long page; one row, it scrolls sideways on a phone */}
+      <nav
+        aria-label="Settings"
+        className="sticky top-0 z-20 -mx-4 flex h-[61px] shrink-0 items-center gap-1 overflow-x-auto border-b bg-background px-4"
+      >
         {TABS.map(([key, label]) => (
           <Link
             key={key}
             href={`/admin/settings?tab=${key}`}
             aria-current={key === tab ? "page" : undefined}
             className={cn(
-              "flex min-h-11 items-center rounded-md px-3 text-sm",
+              "flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm whitespace-nowrap",
               key === tab
                 ? "bg-muted font-semibold"
                 : "text-muted-foreground hover:text-foreground",
@@ -117,7 +121,7 @@ export default async function AdminSettingsPage({
       </nav>
 
       {tab === "profile" && (
-        <ActionForm key={tab} formKey="profile" action={save}>
+        <ActionForm key={tab} stickySave formKey="profile" action={save}>
           <div className={grid}>
             <TextField
               name="name"
@@ -186,7 +190,7 @@ export default async function AdminSettingsPage({
       )}
 
       {tab === "hours" && (
-        <ActionForm key={tab} formKey="hours" action={save}>
+        <ActionForm key={tab} stickySave formKey="hours" action={save}>
           {DAYS.map((name, day) => {
             const entry = hours.find((item) => item.day === day);
             return (
@@ -226,7 +230,7 @@ export default async function AdminSettingsPage({
 
       {tab === "branding" && (
         <>
-          <ActionForm key={tab} formKey="branding" action={save}>
+          <ActionForm key={tab} stickySave formKey="branding" action={save}>
             <BrandingFields
               theme={theme}
               logoUrl={publicFileUrl("dealer-assets", row.logo_path)}
@@ -258,7 +262,7 @@ export default async function AdminSettingsPage({
 
       {tab === "home" && (
         <>
-          <ActionForm key={tab} formKey="home" action={save}>
+          <ActionForm key={tab} stickySave formKey="home" action={save}>
             <TextField
               name="heroHeadline"
               label="Headline"
@@ -302,7 +306,7 @@ export default async function AdminSettingsPage({
       )}
 
       {tab === "features" && (
-        <ActionForm key={tab} formKey="features" action={save}>
+        <ActionForm key={tab} stickySave formKey="features" action={save}>
           <fieldset className="grid sm:grid-cols-2">
             <legend className="mb-2 font-medium">
               Pages and buttons to show on the site
@@ -353,7 +357,7 @@ export default async function AdminSettingsPage({
       )}
 
       {tab === "leadEmails" && (
-        <ActionForm key={tab} formKey="leadEmails" action={save}>
+        <ActionForm key={tab} stickySave formKey="leadEmails" action={save}>
           <AreaField
             name="leadEmails"
             label="Emails that receive new leads"

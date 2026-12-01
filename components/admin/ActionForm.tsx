@@ -13,6 +13,8 @@ type Props = {
   action: (formData: FormData) => Promise<ActionResult>;
   submitLabel?: string;
   resetOnSuccess?: boolean;
+  // keeps the Save button in view at the top of a long page, under the settings tabs
+  stickySave?: boolean;
   children: React.ReactNode;
 };
 
@@ -24,6 +26,7 @@ export function ActionForm({
   action,
   submitLabel = "Save",
   resetOnSuccess = false,
+  stickySave = false,
   children,
 }: Props) {
   const router = useRouter();
@@ -59,26 +62,35 @@ export function ActionForm({
     });
   };
 
+  const saveRow = (
+    <div
+      className={cn(
+        "flex items-center gap-3",
+        stickySave &&
+          "sticky top-[61px] z-10 -mx-4 border-b bg-background px-4 py-2",
+      )}
+    >
+      <Button type="submit" className="h-11 px-6" disabled={pending}>
+        {pending ? "Saving…" : submitLabel}
+      </Button>
+      {notice && (
+        <p
+          role={notice.bad ? "alert" : "status"}
+          className={
+            notice.bad ? "text-sm text-destructive" : "text-sm text-emerald-700"
+          }
+        >
+          {notice.text}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      {stickySave && saveRow}
       {children}
-      <div className="flex items-center gap-3">
-        <Button type="submit" className="h-11 px-6" disabled={pending}>
-          {pending ? "Saving…" : submitLabel}
-        </Button>
-        {notice && (
-          <p
-            role={notice.bad ? "alert" : "status"}
-            className={
-              notice.bad
-                ? "text-sm text-destructive"
-                : "text-sm text-emerald-700"
-            }
-          >
-            {notice.text}
-          </p>
-        )}
-      </div>
+      {!stickySave && saveRow}
 
       {notice && banner && (
         <div

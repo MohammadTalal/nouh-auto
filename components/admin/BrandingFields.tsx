@@ -663,7 +663,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+      <div className="flex flex-col gap-3 xl:sticky xl:top-36 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto">
         <p className="font-medium">Preview</p>
         <ThemePreview
           theme={preview}
