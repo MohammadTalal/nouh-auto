@@ -1,8 +1,8 @@
 # PLAN: Dealer Website Platform
 
-Ten phases, 101 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
-0.8, 0.9, 7.12, 7.13 and all of Phase 2B are new. Phase 2B was added after
-Phase 7 had started, so it is built out of order, when Talal asks.
+Eleven phases, 109 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
+0.8, 0.9, 7.12, 7.13 and all of Phases 2B and 2C are new. They were added after
+Phase 7 had started, so they are built out of order, when Talal asks.
 
 ## For now
 
@@ -111,6 +111,23 @@ Goal: staff keep customers, read a driver's licence with the phone's camera, and
 - [x] **2B.13 Tests and guide** Browser test of the whole path. A short part in `docs/dealer-guide.md`.
 
 **Done when:** on a phone, a staff user photographs the back of a licence, checks the fields and saves the customer; makes a sale for a car and sees tax 780.00 and total balance due 6,780.00 for a 6,000.00 selling price; finalizes it; and prints two Letter pages that match the sample. A user of another dealer and an anonymous user can read no customer, no sale and no licence photo.
+
+---
+
+## Phase 2C: Admin look and analytics (3 to 4 days)
+
+Goal: an admin that is quick to scan, in light or dark, and an Analytics page built only from the dealer's own data. Read §20.1 and §25 first.
+
+- [x] **2C.1 Docs** §20.1 Admin look, §25 Analytics, this phase, and the decisions.
+- [ ] **2C.2 Admin palette and dark mode** `lib/admin/colours.ts`, dark mode for the admin only, the switch in the header, kept in a cookie. The public site, the Branding preview and the contract stay as they are (§20.1).
+- [ ] **2C.3 Icons and section colours** Coloured sidebar items, page titles with an icon, icons on main buttons and empty states (§20.1).
+- [ ] **2C.4 Status colours** One status badge with icon and label, used in the inventory table, its filter and the charts (§20.1).
+- [ ] **2C.5 Analytics data** `lib/analytics` (ranges, change, months, weeks, averages) with unit tests; `lib/db/analytics.ts` queries per dealer (§25.1).
+- [ ] **2C.6 Analytics page** Sidebar item, date range, number cards, the charts with shadcn/ui charts, "No data yet" (§25.2).
+- [ ] **2C.7 CSV download** One button per table, made in the browser (§25.2).
+- [ ] **2C.8 Tests and guide** Browser tests (dark mode, analytics numbers, CSV), a contrast check, a short part in `docs/dealer-guide.md`.
+
+**Done when:** a staff user switches the admin to dark and back, every admin page has its icon and section colour, and on Analytics they see the last 30 days' numbers that match the database, change the range, and download a CSV; another dealer's numbers never show.
 
 ---
 

@@ -1325,15 +1325,37 @@ error unless the Supabase URL is local (`127.0.0.1` or `localhost`). It creates:
   buttons and links.
 - Large clear type, big tap targets, sticky Call and Message buttons on car
   pages on phones.
-- No stock photos, no carousels that move by themselves, no pop-ups.
-- The admin is plain and fast: tables, forms, clear buttons. It does not use the
-  dealer's brand colour.
+- No stock photos, no pop-ups. Nothing on the public site moves by itself
+  unless the dealer turns on Motion (Settings, Branding), and never for a
+  visitor whose device asks for reduced motion.
+
+### 20.1 Admin look
+
+The admin is fast and easy to scan: tables, forms and clear buttons, with icons
+and one fixed admin palette. It never uses the dealer's brand colour.
+
+- **Icons:** `lucide-react`. Every sidebar item, page title, main button and
+  empty state has an icon.
+- **Section colours:** each sidebar section has its own colour, used for its
+  icon, its active menu item and its page title: Inventory blue, Customers
+  teal, Leads amber, Analytics purple, Settings gray. Content, Team and My
+  profile use gray. The colours live in one file, `lib/admin/colours.ts`.
+- **Status colours:** Draft gray, Coming soon amber, Available green, Sold red.
+  The same colours in tables, filters and charts. A status always shows its
+  label and its icon, never colour alone.
+- **Cards:** number cards have a soft colour background and a matching icon.
+- **Light and dark mode:** a switch in the admin header (the sidebar on a
+  computer, the top bar on a phone). The choice is kept in a cookie on that
+  device; light is the default. The public site, the Branding preview and the
+  printed contract are not affected.
+- **Contrast:** text and icons meet 4.5:1 on their background in both modes.
 
 ## 21. Out of scope for v1
 
 Do not build these. They are Phase 9.
 
-- CSV import and export, marketplace feeds
+- CSV import, inventory export, marketplace feeds (the analytics tables do have
+  a CSV download, §25)
 - Price history and price-drop badges
 - More languages, right-to-left layout
 - Different permissions for owner and staff, activity log
@@ -1735,3 +1757,40 @@ insurance integrations.
    ticked and NO when not.
 6. "Tax Id" and "HST #" are one number, `tax_id`, printed in both places.
 7. Deleting a customer is a **soft delete**: see 24.4.
+
+## 25. Analytics
+
+`/admin/analytics`, a new sidebar item (purple). Every page and query guards
+with `requireDealerMember`. No paid or outside analytics service.
+
+### 25.1 Data
+
+Only our own tables: `vehicles`, `vehicle_views`, `leads` and `sales`. All
+queries live in `lib/db/analytics.ts`, run as the signed-in user (so Row
+Level Security keeps each dealer apart) and are never cached. The sums and
+groupings are pure functions in `lib/analytics`, with unit tests.
+
+| Number or chart                      | Rule                                                                                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cars in stock                        | Cars that are Available or Coming soon now. Compared with the count at the end of the previous period (published by then and not sold by then) |
+| Cars sold                            | Cars whose `sold_at` falls in the period                                                                                                       |
+| Revenue                              | The selling prices of final contracts whose sale date falls in the period. Taxes, fees and extra lines are not counted                         |
+| New leads                            | Leads created in the period                                                                                                                    |
+| Page views                           | The sum of `vehicle_views` in the period                                                                                                       |
+| Change                               | Each number against the period of the same length just before it, as a percentage. Shown as "New" when the previous value was 0                |
+| Cars sold and revenue per month      | Bar chart, the months of the period                                                                                                            |
+| Leads per week by type               | Stacked bar chart, weeks starting on Monday                                                                                                    |
+| Most viewed cars                     | Top 10 by views in the period, with a link to the car in the admin                                                                             |
+| Average days in stock before a sale  | For the cars sold in the period: `sold_at` minus `published_at` (or `created_at` when it was never published)                                  |
+| Inventory by status and by body type | Bar charts of the cars as they are now, in the status colours                                                                                  |
+
+### 25.2 Page
+
+- Date range: last 7 days, last 30 days (the default), last 90 days, this year,
+  or custom (from and to). The range is in the page address.
+- A top row of number cards with the change against the previous period.
+- Charts use shadcn/ui charts (Recharts). Each chart's numbers are also in a
+  table, and each table has a "Download CSV" button. The CSV is made in the
+  browser from the numbers on the page.
+- A chart with no data shows "No data yet".
+- Dates follow the dealer's time zone.

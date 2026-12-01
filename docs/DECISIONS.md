@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: admin look and analytics (Phase 2C)
+
+- SPEC §20's "the admin is plain" is replaced by §20.1 Admin look, at Talal's request: icons, a fixed admin palette with a colour per section, status colours, and light and dark mode.
+- §21 listed "CSV import and export" as out of scope. Talal asked for a CSV download of each analytics table, so that one export is now in scope; CSV import, inventory export and feeds stay out.
+- §20 said "no carousels that move by themselves". The Lively motion setting (built earlier) has a moving featured strip, chosen by the dealer and off for reduced motion. §20 now says so.
+- Revenue counts the selling price of final contracts only (no tax, fees or extra lines). Cars sold counts cars marked sold, with or without a contract, because a car can be sold before contracts were in use.
+- Talal's request called `sales` and `vehicle_views` "not built yet"; both exist. Charts show "No data yet" when they are empty.
+- The admin's dark mode uses a cookie (no new package). The `dark:` variant now stops at an element with the `light` class, so the Branding preview and light section colours stay light inside a dark admin or a dark site.
+
 ## 2026-12-01: section backgrounds and motion
 
 What: new theme keys `sectionBackground`, `sectionColourA`, `sectionColourB` and `motion`, and an optional `background` on each home section. They live in the existing JSON columns, so there is no migration.
