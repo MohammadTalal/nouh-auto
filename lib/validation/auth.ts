@@ -39,3 +39,9 @@ export const acceptInviteSchema = z
   .refine((value) => value.password === value.confirm, {
     message: "The two passwords do not match.",
   });
+
+// a staff member's own name and registration number, printed on sales contracts
+export const myProfileSchema = z.object({
+  fullName: z.string().trim().max(100, "That name is too long."),
+  registrationNumber: z.string().trim().max(40, "That number is too long."),
+});

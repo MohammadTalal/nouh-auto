@@ -67,6 +67,9 @@ export async function saveSettingsAction(
       province: value.province ?? null,
       postal_code: value.postalCode ?? null,
       registration_note: value.registrationNote ?? null,
+      fax: value.fax ?? null,
+      tax_id: value.taxId ?? null,
+      dealer_registration_number: value.dealerRegistrationNumber ?? null,
       map_embed_url: value.mapEmbedUrl ?? null,
       socials: value.socials,
     });

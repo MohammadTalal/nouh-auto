@@ -174,6 +174,25 @@ export default async function AdminSettingsPage({
               defaultValue={row.postal_code}
             />
           </div>
+          <fieldset className={grid}>
+            <legend className="mb-2 font-medium">For the sales contract</legend>
+            <TextField
+              name="fax"
+              label="Fax"
+              type="tel"
+              defaultValue={row.fax}
+            />
+            <TextField
+              name="taxId"
+              label="Tax ID / HST number"
+              defaultValue={row.tax_id}
+            />
+            <TextField
+              name="dealerRegistrationNumber"
+              label="Dealer registration number"
+              defaultValue={row.dealer_registration_number}
+            />
+          </fieldset>
           <TextField
             name="mapEmbedUrl"
             label="Google Maps embed link"

@@ -5,7 +5,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { hashInviteToken } from "@/lib/auth/invite-token";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { redeemInvite } from "@/lib/db/invites";
-import { adminGetDealerRole } from "@/lib/db/members";
+import { adminGetDealerRole, adminUpdateMyProfile } from "@/lib/db/members";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -13,6 +13,7 @@ import {
   acceptInviteSchema,
   changePasswordSchema,
   loginSchema,
+  myProfileSchema,
   resetCompleteSchema,
   resetRequestSchema,
 } from "@/lib/validation/auth";
@@ -154,4 +155,30 @@ export async function acceptInvite(
     password,
   });
   redirect(signedIn.error ? "/admin/login" : "/admin/inventory");
+}
+
+// saves the name and registration number that print for this staff member
+export async function saveMyProfile(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { dealer, userId } = await requireDealerMember(
+    await currentDealerSlug(),
+  );
+  const parsed = myProfileSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+  const saved = await adminUpdateMyProfile(
+    await sessionClient(),
+    dealer.id,
+    userId,
+    {
+      fullName: parsed.data.fullName || null,
+      registrationNumber: parsed.data.registrationNumber || null,
+    },
+  );
+  return saved
+    ? { ok: true }
+    : { ok: false, error: "Could not save. Please try again." };
 }

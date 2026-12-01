@@ -31,7 +31,7 @@ export function AdminShell({
             href="/admin/account"
             className="flex min-h-11 items-center rounded-md px-2 text-sm underline"
           >
-            Account
+            My profile
           </Link>
           <form action={logoutAction}>
             <Button type="submit" variant="outline" className="h-11 md:w-full">

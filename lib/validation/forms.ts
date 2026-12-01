@@ -88,6 +88,10 @@ const profileSchema = z.object({
   province: optional(30),
   postalCode: optional(12),
   registrationNote: optional(300),
+  // printed in the header of the sales contract (SPEC 24.10)
+  fax: optional(30),
+  taxId: optional(40),
+  dealerRegistrationNumber: optional(40),
   mapEmbedUrl: z
     .string()
     .max(1000)
