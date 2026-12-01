@@ -40,11 +40,14 @@ const selectClass =
 
 const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000];
 
-// a section heading with a short bar in the dealer's colour above it
+// a section heading with a short bar in the accent colour above it
 function Heading({ children }: { children: React.ReactNode }) {
   return (
     <h2 className="text-3xl font-semibold sm:text-4xl">
-      <span aria-hidden className="mb-4 block h-1 w-14 rounded-full bg-brand" />
+      <span
+        aria-hidden
+        className="mb-4 block h-1 w-14 rounded-full bg-site-accent"
+      />
       {children}
     </h2>
   );
@@ -109,7 +112,11 @@ export function HeroSection({
   const hasMedia = Boolean(video || dealer.heroImageUrl);
   const place = cityLine(dealer);
   const total = facets?.total ?? 0;
-  const car = showcase?.cover ? showcase : null;
+  const layout = dealer.theme.heroLayout;
+  const centered = layout === "centered";
+  const compact = layout === "compact";
+  // only the split layout shows a car beside the headline
+  const car = layout === "split" && showcase?.cover ? showcase : null;
 
   return (
     <section
@@ -158,21 +165,32 @@ export function HeroSection({
 
       <div
         className={cn(
-          "mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:py-20",
+          "mx-auto grid w-full max-w-7xl items-center gap-10 px-4",
+          compact ? "py-8 sm:py-12" : "py-12 sm:py-20",
           car && "lg:grid-cols-[1.05fr_1fr]",
         )}
       >
-        <div className="flex flex-col gap-6">
+        <div
+          className={cn(
+            "flex flex-col gap-6",
+            centered && "items-center text-center",
+          )}
+        >
           {place && (
             <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] uppercase">
               <span
                 aria-hidden
-                className="h-0.5 w-10 bg-current dark:bg-brand"
+                className="h-0.5 w-10 bg-current dark:bg-site-accent"
               />
               Used cars in {place}
             </p>
           )}
-          <h1 className="max-w-3xl text-5xl leading-[1.05] font-bold sm:text-7xl">
+          <h1
+            className={cn(
+              "max-w-3xl leading-[1.05] font-bold",
+              compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl",
+            )}
+          >
             {dealer.heroHeadline ?? dealer.name}
           </h1>
           {dealer.heroSubheadline && (
@@ -187,7 +205,7 @@ export function HeroSection({
               method="get"
               role="search"
               aria-label="Find a car"
-              className="mt-2 grid max-w-3xl gap-3 rounded-2xl bg-background p-4 text-foreground shadow-2xl sm:grid-cols-3 dark:bg-card dark:ring-1 dark:ring-white/10"
+              className="mt-2 grid w-full max-w-3xl gap-3 rounded-2xl bg-background p-4 text-left text-foreground shadow-2xl sm:grid-cols-3 dark:bg-card dark:ring-1 dark:ring-white/10"
             >
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Make
@@ -295,7 +313,7 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
             >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-site-accent text-site-accent-foreground">
                 <Icon aria-hidden className="size-5" />
               </span>
               <span className="flex flex-col">
@@ -323,7 +341,7 @@ export function BodyStylesSection({ bodies }: { bodies: FacetOption[] }) {
             <Link
               prefetch={false}
               href={`/inventory?body=${body.value}`}
-              className="flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-brand"
+              className="flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-site-accent"
             >
               <CarFront aria-hidden className="size-7 shrink-0" />
               <span className="flex flex-col">

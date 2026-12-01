@@ -1,140 +1,423 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { readLogoColours } from "@/lib/theme/logo";
+import { LOOKS, type Look } from "@/lib/theme/looks";
 import {
-  contrastForeground,
-  contrastRatio,
-  type Theme,
-} from "@/lib/validation/dealer-settings";
+  contrast,
+  isDarkColour,
+  readableOn,
+  resolvePalette,
+  suggestPalettes,
+  type Palette,
+} from "@/lib/theme/palette";
+import { cn } from "@/lib/utils";
+import type { Theme } from "@/lib/validation/dealer-settings";
+import { PaletteThumb, ThemePreview } from "./ThemePreview";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const selectClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm";
+const choiceClass =
+  "flex min-h-11 flex-col gap-2 rounded-lg border p-3 text-left text-sm hover:border-foreground aria-pressed:border-foreground aria-pressed:ring-2 aria-pressed:ring-ring";
 
-// colour fields with a live preview and a contrast warning under 4.5:1 (SPEC 12)
-export function BrandingFields({ theme }: { theme: Theme }) {
-  const [brand, setBrand] = useState(theme.brand);
+type Role = keyof Palette;
+const ROLES: Array<{ key: Role; name: string; label: string; hint: string }> = [
+  {
+    key: "primary",
+    name: "brand",
+    label: "Primary colour",
+    hint: "Main buttons, links and key parts.",
+  },
+  {
+    key: "secondary",
+    name: "secondary",
+    label: "Secondary colour",
+    hint: "The footer and supporting parts.",
+  },
+  {
+    key: "accent",
+    name: "accent",
+    label: "Accent colour",
+    hint: "Small highlights and emphasis.",
+  },
+  {
+    key: "background",
+    name: "background",
+    label: "Background colour",
+    hint: "Behind every page and section.",
+  },
+  {
+    key: "neutral",
+    name: "neutral",
+    label: "Neutral colour",
+    hint: "Text, borders and cards.",
+  },
+];
+
+type LookFields = Pick<
+  Look,
+  "font" | "headingFont" | "radius" | "heroLayout" | "cardStyle"
+>;
+
+type Props = { theme: Theme; logoUrl: string | null };
+
+// palettes suggested from the logo, five colours to fine-tune, and a live preview
+export function BrandingFields({ theme, logoUrl }: Props) {
+  const saved = useMemo(() => resolvePalette(theme), [theme]);
+  const [colours, setColours] = useState<Palette>(saved);
   const [auto, setAuto] = useState(!theme.brandForeground);
-  const [custom, setCustom] = useState(theme.brandForeground ?? "#ffffff");
+  const [custom, setCustom] = useState(
+    theme.brandForeground ?? readableOn(theme.brand),
+  );
+  const [look, setLook] = useState<LookFields>({
+    font: theme.font,
+    headingFont:
+      theme.headingFont ??
+      (isDarkColour(saved.background) ? "display" : "match"),
+    radius: theme.radius,
+    heroLayout: theme.heroLayout,
+    cardStyle: theme.cardStyle,
+  });
+  const [logoColours, setLogoColours] = useState<string[]>([]);
+  const [seed, setSeed] = useState<string | null>(null);
 
-  const validBrand = HEX.test(brand) ? brand : theme.brand;
+  useEffect(() => {
+    if (!logoUrl) return;
+    let live = true;
+    readLogoColours(logoUrl)
+      .then((found) => live && setLogoColours(found))
+      .catch(() => live && setLogoColours([]));
+    return () => {
+      live = false;
+    };
+  }, [logoUrl]);
+
+  // a half-typed colour keeps the last saved one until it is complete
+  const valid = Object.fromEntries(
+    ROLES.map(({ key }) => [
+      key,
+      HEX.test(colours[key]) ? colours[key] : saved[key],
+    ]),
+  ) as Palette;
   const foreground = auto
-    ? contrastForeground(validBrand)
+    ? readableOn(valid.primary)
     : HEX.test(custom)
       ? custom
-      : "#ffffff";
-  const ratio = contrastRatio(validBrand, foreground);
+      : readableOn(valid.primary);
+  const ratio = contrast(valid.primary, foreground);
+
+  const fromLogo = seed === null && logoUrl !== null && logoColours.length > 0;
+  const source = fromLogo ? logoColours : [seed ?? saved.primary];
+  const sourceKey = source.join();
+  const suggestions = useMemo(
+    () => suggestPalettes(sourceKey.split(",")),
+    [sourceKey],
+  );
+  const isCurrent = (palette: Palette) =>
+    ROLES.every(
+      ({ key }) => palette[key].toLowerCase() === valid[key].toLowerCase(),
+    );
+  const applyPalette = ({
+    primary,
+    secondary,
+    accent,
+    background,
+    neutral,
+  }: Palette) =>
+    setColours({ primary, secondary, accent, background, neutral });
+
+  const applyLook = (item: Look) => {
+    setLook({
+      font: item.font,
+      headingFont: item.headingFont,
+      radius: item.radius,
+      heroLayout: item.heroLayout,
+      cardStyle: item.cardStyle,
+    });
+    const match = suggestions.find((entry) => entry.name === item.palette);
+    if (match) applyPalette(match);
+  };
+
+  const preview: Theme = {
+    ...theme,
+    ...look,
+    brand: valid.primary,
+    brandForeground: foreground,
+    secondary: valid.secondary,
+    accent: valid.accent,
+    background: valid.background,
+    neutral: valid.neutral,
+    style: isDarkColour(valid.background) ? "dark" : "light",
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="brand">Brand colour</Label>
-          <div className="flex gap-2">
-            <input
-              type="color"
-              aria-label="Pick the brand colour"
-              value={validBrand}
-              onChange={(event) => setBrand(event.target.value)}
-              className="h-11 w-14 rounded border"
+    <div className="flex flex-col gap-8">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="font-medium">Ready-made themes</legend>
+        <p className="text-sm text-muted-foreground">
+          One click sets the colours, fonts and layout. You can change any part
+          after.
+        </p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {LOOKS.map((item) => (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => applyLook(item)}
+              className={choiceClass}
+            >
+              <span className="font-semibold">{item.name}</span>
+              <span className="text-xs text-muted-foreground">{item.note}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="font-medium">Suggested colour palettes</legend>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <span>
+            {fromLogo
+              ? "Made from the colours in your logo:"
+              : logoUrl && seed === null
+                ? "Your logo has no strong colour, so these come from your primary colour:"
+                : "Made from your primary colour:"}
+          </span>
+          {source.map((colour) => (
+            <span
+              key={colour}
+              title={colour}
+              style={{ backgroundColor: colour }}
+              className="size-5 rounded-full border"
             />
-            <Input
-              id="brand"
-              name="brand"
-              value={brand}
-              onChange={(event) => setBrand(event.target.value)}
-              className="h-11"
-            />
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {suggestions.map((palette) => (
+            <button
+              key={palette.name}
+              type="button"
+              aria-pressed={isCurrent(palette)}
+              onClick={() => applyPalette(palette)}
+              className={choiceClass}
+            >
+              <PaletteThumb palette={palette} />
+              <span className="font-semibold">{palette.name}</span>
+              <span className="text-xs text-muted-foreground">
+                {palette.note}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSeed(valid.primary)}
+            className="min-h-11 rounded-lg border px-3 text-sm hover:bg-muted"
+          >
+            Suggest from my primary colour
+          </button>
+          {seed !== null && logoColours.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSeed(null)}
+              className="min-h-11 rounded-lg border px-3 text-sm hover:bg-muted"
+            >
+              Suggest from my logo
+            </button>
+          )}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="font-medium">Your colours</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ROLES.map(({ key, name, label, hint }) => (
+            <div key={key} className="flex flex-col gap-1.5">
+              <Label htmlFor={name}>{label}</Label>
+              <div className="flex gap-2">
+                <input
+                  type="color"
+                  aria-label={`Pick the ${label.toLowerCase()}`}
+                  value={valid[key]}
+                  onChange={(event) =>
+                    setColours({ ...colours, [key]: event.target.value })
+                  }
+                  className="h-11 w-14 rounded border"
+                />
+                <Input
+                  id={name}
+                  name={name}
+                  value={colours[key]}
+                  onChange={(event) =>
+                    setColours({ ...colours, [key]: event.target.value })
+                  }
+                  className="h-11"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{hint}</p>
+            </div>
+          ))}
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="brandForeground">
+              Text colour on the primary colour
+            </Label>
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="autoForeground"
+                className="size-5"
+                checked={auto}
+                onChange={(event) => setAuto(event.target.checked)}
+              />
+              Choose it for me
+            </label>
+            {!auto && (
+              <Input
+                id="brandForeground"
+                name="brandForeground"
+                value={custom}
+                onChange={(event) => setCustom(event.target.value)}
+                className="h-11"
+              />
+            )}
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="brandForeground">
-            Text colour on the brand colour
-          </Label>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="autoForeground"
-              className="size-5"
-              checked={auto}
-              onChange={(event) => setAuto(event.target.checked)}
-            />
-            Choose it for me
-          </label>
-          {!auto && (
-            <Input
-              id="brandForeground"
-              name="brandForeground"
-              value={custom}
-              onChange={(event) => setCustom(event.target.value)}
-              className="h-11"
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          style={{ backgroundColor: validBrand, color: foreground }}
-          className="rounded-md px-4 py-2 font-medium"
-        >
-          Button preview
-        </span>
-        <span className="text-sm text-muted-foreground">
-          Contrast {ratio.toFixed(1)}:1
-        </span>
-      </div>
-      {ratio < 4.5 && (
-        <p role="alert" className="text-sm text-destructive">
-          This text is hard to read on this colour. Aim for 4.5:1 or more.
+        <p className="text-sm text-muted-foreground">
+          Button text contrast {ratio.toFixed(1)}:1
         </p>
-      )}
+        {ratio < 4.5 && (
+          <p role="alert" className="text-sm text-destructive">
+            This text is hard to read on this colour. Aim for 4.5:1 or more.
+          </p>
+        )}
+        {contrast(valid.neutral, valid.background) < 4.5 && (
+          <p role="alert" className="text-sm text-destructive">
+            The neutral colour is too close to the background. Page text will be
+            hard to see.
+          </p>
+        )}
+        {contrast(valid.primary, valid.background) < 3 && (
+          <p role="alert" className="text-sm text-destructive">
+            The primary colour is too close to the background. Buttons will be
+            hard to see.
+          </p>
+        )}
+      </fieldset>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="style">Site style</Label>
-        <select
-          id="style"
-          name="style"
-          defaultValue={theme.style}
-          className={selectClass}
-        >
-          <option value="light">Light (white background)</option>
-          <option value="dark">Dark (black background, bold headings)</option>
-        </select>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="radius">Corners</Label>
-          <select
-            id="radius"
-            name="radius"
-            defaultValue={theme.radius}
-            className={selectClass}
-          >
-            <option value="none">Square</option>
-            <option value="sm">Slightly round</option>
-            <option value="md">Round</option>
-            <option value="lg">Very round</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="font">Font</Label>
-          <select
-            id="font"
+      <fieldset className="flex flex-col gap-4">
+        <legend className="font-medium">Look</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Choice
             name="font"
-            defaultValue={theme.font}
-            className={selectClass}
-          >
-            <option value="sans">Modern (sans)</option>
-            <option value="serif">Classic (serif)</option>
-            <option value="rounded">Friendly (rounded)</option>
-          </select>
+            label="Text font"
+            value={look.font}
+            onChange={(font) => setLook({ ...look, font })}
+            options={[
+              ["sans", "Modern (sans)"],
+              ["serif", "Classic (serif)"],
+              ["rounded", "Friendly (rounded)"],
+            ]}
+          />
+          <Choice
+            name="headingFont"
+            label="Heading font"
+            value={look.headingFont}
+            onChange={(headingFont) => setLook({ ...look, headingFont })}
+            options={[
+              ["match", "Same as the text"],
+              ["sans", "Modern (sans)"],
+              ["serif", "Classic (serif)"],
+              ["rounded", "Friendly (rounded)"],
+              ["display", "Bold capitals"],
+            ]}
+          />
+          <Choice
+            name="radius"
+            label="Corners"
+            value={look.radius}
+            onChange={(radius) => setLook({ ...look, radius })}
+            options={[
+              ["none", "Square"],
+              ["sm", "Slightly round"],
+              ["md", "Round"],
+              ["lg", "Very round"],
+            ]}
+          />
+          <Choice
+            name="heroLayout"
+            label="Top section of the home page"
+            value={look.heroLayout}
+            onChange={(heroLayout) => setLook({ ...look, heroLayout })}
+            options={[
+              ["split", "Headline with a car photo beside it"],
+              ["centered", "Centred headline"],
+              ["compact", "Small and simple"],
+            ]}
+          />
+          <Choice
+            name="cardStyle"
+            label="Car cards"
+            value={look.cardStyle}
+            onChange={(cardStyle) => setLook({ ...look, cardStyle })}
+            options={[
+              ["outline", "Thin border"],
+              ["shadow", "Soft shadow"],
+              ["flat", "Flat, no border"],
+            ]}
+          />
         </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-3">
+        <p className="font-medium">Preview</p>
+        <ThemePreview
+          theme={preview}
+          foreground={foreground}
+          logoUrl={logoUrl}
+        />
+        <p className="text-sm text-muted-foreground">
+          Nothing changes on your site until you press Save.
+        </p>
       </div>
+    </div>
+  );
+}
+
+function Choice<Value extends string>({
+  name,
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  name: string;
+  label: string;
+  value: Value;
+  onChange: (value: Value) => void;
+  options: Array<[Value, string]>;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={name}>{label}</Label>
+      <select
+        id={name}
+        name={name}
+        value={value}
+        onChange={(event) => onChange(event.target.value as Value)}
+        className={cn(selectClass)}
+      >
+        {options.map(([key, text]) => (
+          <option key={key} value={key}>
+            {text}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

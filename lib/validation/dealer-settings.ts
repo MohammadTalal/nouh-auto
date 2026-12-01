@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contrast, readableOn } from "@/lib/theme/palette";
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const httpsUrl = z.string().startsWith("https://");
@@ -7,12 +8,31 @@ const time = z
   .regex(/^\d{2}:\d{2}$/)
   .nullable();
 
+export const HEADING_FONTS = [
+  "match",
+  "sans",
+  "serif",
+  "rounded",
+  "display",
+] as const;
+export const HERO_LAYOUTS = ["split", "centered", "compact"] as const;
+export const CARD_STYLES = ["outline", "shadow", "flat"] as const;
+
 export const themeSchema = z.object({
   brand: hexColor.default("#1f2937"),
   brandForeground: hexColor.optional(),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
   font: z.enum(["sans", "serif", "rounded"]).default("sans"),
   style: z.enum(["light", "dark"]).default("light"),
+  // the rest of the palette; unset colours follow the style
+  secondary: hexColor.optional(),
+  accent: hexColor.optional(),
+  background: hexColor.optional(),
+  neutral: hexColor.optional(),
+  // unset: bold capitals in the dark style, the body font otherwise
+  headingFont: z.enum(HEADING_FONTS).optional(),
+  heroLayout: z.enum(HERO_LAYOUTS).default("split"),
+  cardStyle: z.enum(CARD_STYLES).default("outline"),
 });
 
 export const hoursSchema = z.array(
@@ -101,25 +121,8 @@ export function parseDealerSettings(row: {
   };
 }
 
-function luminance(hex: string): number {
-  const channel = (start: number) => {
-    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
-
 // WCAG contrast ratio between two hex colours, from 1 to 21
-export function contrastRatio(first: string, second: string): number {
-  const [light, dark] = [luminance(first), luminance(second)].sort(
-    (a, b) => b - a,
-  );
-  return (light + 0.05) / (dark + 0.05);
-}
+export const contrastRatio = contrast;
 
 // picks black or white text, whichever has the higher contrast on the brand colour
-export function contrastForeground(hex: string): string {
-  return contrastRatio(hex, "#000000") >= contrastRatio(hex, "#ffffff")
-    ? "#000000"
-    : "#ffffff";
-}
+export const contrastForeground = readableOn;

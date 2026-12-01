@@ -209,7 +209,10 @@ export default async function AdminSettingsPage({
       {tab === "branding" && (
         <>
           <ActionForm key={tab} formKey="branding" action={save}>
-            <BrandingFields theme={theme} />
+            <BrandingFields
+              theme={theme}
+              logoUrl={publicFileUrl("dealer-assets", row.logo_path)}
+            />
           </ActionForm>
           <AssetUploader
             label="Logo"

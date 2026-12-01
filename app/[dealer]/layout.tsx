@@ -2,17 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { BUILD_PLACEHOLDER_SLUG, getDealerBySlug } from "@/lib/db/dealers";
-import {
-  contrastForeground,
-  type Theme,
-} from "@/lib/validation/dealer-settings";
-
-const RADIUS: Record<Theme["radius"], string> = {
-  none: "0rem",
-  sm: "0.3rem",
-  md: "0.625rem",
-  lg: "1rem",
-};
+import { RADIUS_REM, readableOn } from "@/lib/theme/palette";
 
 // one placeholder path at build time; real dealers are rendered on demand and cached
 export function generateStaticParams() {
@@ -52,9 +42,8 @@ async function DealerFrame({ children, params }: LayoutProps<"/[dealer]">) {
   const { theme } = dealer;
   const style = {
     "--brand": theme.brand,
-    "--brand-foreground":
-      theme.brandForeground ?? contrastForeground(theme.brand),
-    "--radius": RADIUS[theme.radius],
+    "--brand-foreground": theme.brandForeground ?? readableOn(theme.brand),
+    "--radius": RADIUS_REM[theme.radius],
   } as CSSProperties;
 
   return (

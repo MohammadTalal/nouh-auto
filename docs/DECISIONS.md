@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-11-30: Colour palettes and look controls
+
+- At Talal's request the dealer can now set five colours (primary, secondary, accent, background, neutral), a heading font, the top section layout and the car card style, or pick a ready-made theme. All are new optional keys in `theme`, so no migration and older code ignores them.
+- Palette suggestions come from the logo: the browser reads its main colours with a canvas, and plain colour maths builds light and dark palettes around them and fixes weak contrast. No AI service and no new dependency, so it stays free.
+- A saved background colour now decides light or dark; `style` is kept in step with it. The separate "Site style" select is gone from the Branding tab; the same looks are reached with the background colour and the heading font.
+- Borders, cards and muted tones are mixed from background and neutral, so any palette stays consistent across the site.
+
 ## 2026-11-30: About page switch
 
 - New feature switch `about` (default on), at Talal's request to let the dealer hide secondary pages. Off: `/about` returns not found and leaves the menu, footer and sitemap. SPEC section 3 listed About as always shown; this changes that.

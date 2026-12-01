@@ -895,7 +895,15 @@ type Theme = {
   brandForeground?: string; // text on brand; computed for contrast when missing
   radius?: "none" | "sm" | "md" | "lg";
   font?: "sans" | "serif" | "rounded";
-  style?: "light" | "dark"; // dark: black background and bold display headings
+  style?: "light" | "dark"; // set from the background colour when one is saved
+  // the rest of the palette; a colour left out follows the style
+  secondary?: string; // footer and supporting parts
+  accent?: string; // small highlights
+  background?: string; // behind every page; a dark one makes the site dark
+  neutral?: string; // text; borders, cards and muted tones are mixed from it
+  headingFont?: "match" | "sans" | "serif" | "rounded" | "display";
+  heroLayout?: "split" | "centered" | "compact"; // top section of the home page
+  cardStyle?: "outline" | "shadow" | "flat"; // car cards
 };
 
 type Hours = Array<{
@@ -941,6 +949,15 @@ Theming: `app/[dealer]/layout.tsx` sets CSS variables (`--brand`,
 `--brand-foreground`, `--radius`) on a wrapper element from the dealer's theme.
 Tailwind maps them to `bg-brand`, `text-brand-foreground` and so on. The admin
 Branding tab warns when brand and foreground contrast is under 4.5:1.
+
+Palette: `app/[dealer]/(site)/layout.tsx` sets the page colours from the theme
+with `paletteVars` in `lib/theme/palette.ts` (public site only, never the admin).
+The Branding tab reads the main colours of the dealer's logo in the browser,
+suggests palettes built from them (each checked for contrast), shows a preview
+of each and of the whole site, and lets the dealer change any of the five
+colours. Ready-made themes (`lib/theme/looks.ts`) set a suggested palette plus
+fonts, corners, top section layout and card style in one click. Nothing is
+saved until the dealer presses Save.
 
 Links: `financing_url`, `map_embed_url`, `hero_video_url`, `history_report_url`
 and every `socials` value must be `https` URLs. Check them on save and again

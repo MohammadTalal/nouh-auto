@@ -77,7 +77,7 @@ test("colour, logo and a feature switch change the site with no deploy", async (
   await login(page);
 
   await page.goto("/admin/settings?tab=branding");
-  await page.getByLabel("Brand colour", { exact: true }).fill("#0f766e");
+  await page.getByLabel("Primary colour", { exact: true }).fill("#0f766e");
   await save(page);
   await page.goto("/");
   expect(await brandOf(page)).toBe("#0f766e");
@@ -119,7 +119,7 @@ test("colour, logo and a feature switch change the site with no deploy", async (
   await page.getByLabel("About page").check();
   await save(page);
   await page.goto("/admin/settings?tab=branding");
-  await page.getByLabel("Brand colour", { exact: true }).fill("#D9480F");
+  await page.getByLabel("Primary colour", { exact: true }).fill("#D9480F");
   await save(page);
   await page.getByRole("button", { name: "Remove" }).first().click();
   await expect(page.getByAltText("Current logo")).toHaveCount(0);
@@ -131,9 +131,47 @@ test("the branding tab warns about a hard-to-read colour", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings?tab=branding");
   await page.getByLabel("Choose it for me").uncheck();
-  await page.getByLabel("Brand colour", { exact: true }).fill("#ffff00");
-  await page.getByLabel("Text colour on the brand colour").fill("#ffffff");
+  await page.getByLabel("Primary colour", { exact: true }).fill("#ffff00");
+  await page.getByLabel("Text colour on the primary colour").fill("#ffffff");
   await expect(page.getByText(/hard to read/)).toBeVisible();
+});
+
+test("a suggested palette is previewed, saved and shown on the site", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/admin/settings?tab=branding");
+  const preview = page.getByRole("group", { name: "Preview of your site" });
+  await expect(preview).not.toHaveClass(/style-dark/);
+
+  // the preview follows the choice before anything is saved
+  await page.getByRole("button", { name: /^Dark showroom/ }).click();
+  await expect(preview).toHaveClass(/style-dark/);
+  await page.goto("/");
+  await expect(page.locator(".style-dark")).toHaveCount(0);
+
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Dark showroom/ }).click();
+  await page.getByLabel("Accent colour", { exact: true }).fill("#22d3ee");
+  await page.getByLabel("Car cards").selectOption("shadow");
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator(".style-dark").first()).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.querySelector(".style-dark")!).getPropertyValue(
+        "--site-accent",
+      ),
+    ),
+  ).toBe("#22d3ee");
+
+  // put the light look and the seed colour back
+  await page.goto("/admin/settings?tab=branding");
+  await page.getByRole("button", { name: /^Modern/ }).click();
+  await page.getByLabel("Primary colour", { exact: true }).fill("#D9480F");
+  await save(page);
+  await page.goto("/");
+  await expect(page.locator(".style-dark")).toHaveCount(0);
 });
 
 test("home sections can be switched off and reordered", async ({ page }) => {

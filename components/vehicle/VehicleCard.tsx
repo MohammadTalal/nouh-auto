@@ -8,6 +8,13 @@ import { labelFor } from "@/lib/validation/constants";
 import { PriceBlock } from "./PriceBlock";
 import { StatusBadge } from "./StatusBadge";
 
+const CARD_STYLES: Record<DealerPublic["theme"]["cardStyle"], string> = {
+  outline: "border bg-card",
+  shadow:
+    "bg-card shadow-md ring-1 ring-foreground/5 transition-shadow hover:shadow-xl",
+  flat: "bg-muted",
+};
+
 type Props = {
   vehicle: VehicleCardData;
   dealer: DealerPublic;
@@ -29,7 +36,12 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
   const financing = financingHref(dealer);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border bg-card">
+    <article
+      className={cn(
+        "flex flex-col overflow-hidden rounded-lg",
+        CARD_STYLES[dealer.theme.cardStyle],
+      )}
+    >
       <div className="relative">
         {!available && (
           <span className="absolute top-2 left-2 z-10">
@@ -53,7 +65,7 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
               className="aspect-[4/3] w-full object-cover"
             />
           ) : (
-            <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground">
+            <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted text-sm text-muted-foreground brightness-95">
               Photos coming soon
             </span>
           )}

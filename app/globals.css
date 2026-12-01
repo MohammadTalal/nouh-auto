@@ -23,10 +23,23 @@
 .style-dark {
   color-scheme: dark;
 }
-.style-dark :is(h1, h2) {
+
+/* The heading font the dealer picked (Settings, Branding). */
+.heading-display :is(h1, h2) {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
   letter-spacing: 0.01em;
   text-transform: uppercase;
+}
+.heading-sans :is(h1, h2, h3) {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.heading-serif :is(h1, h2, h3) {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+.heading-rounded :is(h1, h2, h3) {
+  font-family:
+    ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui,
+    sans-serif;
 }
 
 @theme inline {
@@ -34,6 +47,10 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-site-secondary: var(--site-secondary);
+  --color-site-secondary-foreground: var(--site-secondary-foreground);
+  --color-site-accent: var(--site-accent);
+  --color-site-accent-foreground: var(--site-accent-foreground);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -77,6 +94,10 @@
   /* defaults; the dealer layout overrides these from the dealer row */
   --brand: oklch(0.205 0 0);
   --brand-foreground: oklch(0.985 0 0);
+  --site-secondary: oklch(0.145 0 0);
+  --site-secondary-foreground: oklch(0.985 0 0);
+  --site-accent: oklch(0.205 0 0);
+  --site-accent-foreground: oklch(0.985 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

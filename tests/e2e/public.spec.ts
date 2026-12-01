@@ -76,7 +76,8 @@ test("sold cars show a badge, no price and no test-drive button", async ({
   page,
 }) => {
   await page.goto("/sold");
-  await expect(page.getByText("1 car", { exact: true })).toBeVisible();
+  // the cached list is swapped for the live one; exactly one must remain
+  await expect(page.getByText("1 car", { exact: true })).toHaveCount(1);
   await page.getByRole("link", { name: "2015 Honda CR-V EX" }).click();
 
   await expect(page.getByText("SOLD", { exact: true })).toBeVisible();

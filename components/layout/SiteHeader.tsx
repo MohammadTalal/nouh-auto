@@ -12,7 +12,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
   return (
     <>
       {(place || dealer.phone) && (
-        <div className="bg-brand text-sm text-brand-foreground dark:border-b dark:bg-black dark:text-white/85">
+        <div className="bg-brand text-sm text-brand-foreground dark:border-b dark:bg-site-secondary dark:text-site-secondary-foreground">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5">
             {place && (
               <p className="flex min-w-0 items-center gap-1.5">
@@ -61,7 +61,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
                 prefetch={false}
                 key={item.href}
                 href={item.href}
-                className="flex min-h-11 items-center border-b-2 border-transparent px-2.5 text-sm font-medium whitespace-nowrap hover:border-brand dark:text-[0.78rem] dark:tracking-wide dark:uppercase"
+                className="flex min-h-11 items-center border-b-2 border-transparent px-2.5 text-sm font-medium whitespace-nowrap hover:border-site-accent dark:text-[0.78rem] dark:tracking-wide dark:uppercase"
               >
                 {item.label}
               </Link>

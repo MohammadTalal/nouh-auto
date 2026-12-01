@@ -1,7 +1,11 @@
 // One parser per admin form, used in the browser and again on the server (rule 8).
 import { z } from "zod";
 import { isGoogleMapsUrl } from "./urls";
+import { isDarkColour } from "@/lib/theme/palette";
 import {
+  CARD_STYLES,
+  HEADING_FONTS,
+  HERO_LAYOUTS,
   HOME_SECTION_KEYS,
   homeSectionsSchema,
   type Features,
@@ -134,9 +138,27 @@ const brandingSchema = z.object({
   radius: z.enum(["none", "sm", "md", "lg"]),
   font: z.enum(["sans", "serif", "rounded"]),
   style: z.enum(["light", "dark"]),
+  secondary: z.string().regex(hex, "Pick a valid secondary colour.").optional(),
+  accent: z.string().regex(hex, "Pick a valid accent colour.").optional(),
+  background: z
+    .string()
+    .regex(hex, "Pick a valid background colour.")
+    .optional(),
+  neutral: z.string().regex(hex, "Pick a valid text colour.").optional(),
+  headingFont: z.enum(HEADING_FONTS).optional(),
+  heroLayout: z.enum(HERO_LAYOUTS),
+  cardStyle: z.enum(CARD_STYLES),
 });
 
 function parseBranding(form: FormData): Parsed<Theme> {
+  const background = blank(read(form, "background"));
+  // a chosen background decides light or dark; without one the old switch does
+  const style =
+    background && hex.test(background)
+      ? isDarkColour(background)
+        ? "dark"
+        : "light"
+      : read(form, "style") || "light";
   return finish(
     brandingSchema.safeParse({
       brand: read(form, "brand"),
@@ -146,7 +168,14 @@ function parseBranding(form: FormData): Parsed<Theme> {
           : blank(read(form, "brandForeground")),
       radius: read(form, "radius"),
       font: read(form, "font"),
-      style: read(form, "style") || "light",
+      style,
+      secondary: blank(read(form, "secondary")),
+      accent: blank(read(form, "accent")),
+      background,
+      neutral: blank(read(form, "neutral")),
+      headingFont: blank(read(form, "headingFont")),
+      heroLayout: read(form, "heroLayout") || "split",
+      cardStyle: read(form, "cardStyle") || "outline",
     }),
   );
 }
