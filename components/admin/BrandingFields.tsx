@@ -154,7 +154,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
   };
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:items-start">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:items-start">
       <div className="flex min-w-0 flex-col gap-8">
         <fieldset className="flex flex-col gap-3">
           <legend className="font-medium">Ready-made themes</legend>
@@ -162,7 +162,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
             One click sets the colours, fonts and layout. You can change any
             part after.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-2">
             {LOOKS.map((item) => (
               <button
                 key={item.name}
@@ -198,7 +198,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-2">
             {suggestions.map((palette) => (
               <button
                 key={palette.name}
@@ -237,7 +237,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
 
         <fieldset className="flex flex-col gap-4">
           <legend className="font-medium">Your colours</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             {ROLES.map(({ key, name, label, hint }) => (
               <div key={key} className="flex flex-col gap-1.5">
                 <Label htmlFor={name}>{label}</Label>
@@ -315,7 +315,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
 
         <fieldset className="flex flex-col gap-4">
           <legend className="font-medium">Look</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             <Choice
               name="font"
               label="Text font"

@@ -94,7 +94,7 @@ export default async function AdminSettingsPage({
       className={cn(
         "flex flex-col gap-6 p-4",
         // the branding tab shows its preview beside the choices
-        tab === "branding" ? "max-w-7xl" : "max-w-3xl",
+        tab === "branding" ? "max-w-[110rem]" : "max-w-3xl",
       )}
     >
       <h1 className="text-xl font-semibold">Settings</h1>

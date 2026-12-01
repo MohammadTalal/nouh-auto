@@ -221,11 +221,13 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
                 }
           }
           className={cn(
-            "mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground [&>span]:bg-background",
+            "mt-1 flex gap-2 rounded-lg bg-background p-2 text-xs text-foreground [&>span:not(.btn-primary)]:bg-background",
             hero === "search" && "self-stretch",
           )}
         >
-          <span className="flex-1 rounded border px-2 py-1">Any make</span>
+          <span className="flex-1 rounded border px-2 py-1 whitespace-nowrap">
+            Any make
+          </span>
           <span className="flex-1 rounded border px-2 py-1">Any price</span>
           <span className="btn-primary rounded bg-brand px-3 py-1 font-semibold text-brand-foreground">
             Search
@@ -241,7 +243,7 @@ export function ThemePreview({ theme, foreground, logoUrl, heroUrl }: Props) {
       aria-label="Preview of your site"
       style={style}
       className={cn(
-        "overflow-hidden rounded-xl border bg-background text-sm text-foreground",
+        "overflow-hidden rounded-xl border bg-background text-sm text-foreground xl:[zoom:1.3] 2xl:[zoom:1.5]",
         FONTS[theme.font],
         siteClasses({ ...theme, headerStyle: "standard" }, dark),
       )}
