@@ -4,6 +4,10 @@ import type {
   ContractPurchaser,
   ContractVehicle,
 } from "@/lib/sales/contract";
+import {
+  resolveContractText,
+  type ContractText,
+} from "@/lib/sales/contract-text";
 import type { SessionClient } from "@/lib/supabase/session";
 import type { SaleDetails } from "@/lib/validation/sale";
 import type { DealerPublic } from "./models";
@@ -175,13 +179,13 @@ const NO_CAR: ContractVehicle = {
   vin: "",
 };
 
-// the dealer, purchaser and car of one sale, as they are right now
+// the dealer, purchaser, car and contract wording of one sale, as they are right now
 export async function adminGetParties(
   supabase: SessionClient,
   dealer: DealerPublic,
   customerId: string,
   vehicleId: string | null,
-): Promise<ContractParties | null> {
+): Promise<{ parties: ContractParties; text: ContractText } | null> {
   const [purchaser, car, settings] = await Promise.all([
     adminGetPurchaser(supabase, dealer.id, customerId),
     vehicleId ? adminGetSaleCar(supabase, dealer.id, vehicleId) : null,
@@ -189,7 +193,7 @@ export async function adminGetParties(
   ]);
   if (!purchaser) return null;
   const { year, make, model, trim, colour, stockNumber, vin } = car ?? NO_CAR;
-  return {
+  const parties: ContractParties = {
     dealer: {
       name: dealer.name,
       logoUrl: dealer.logoUrl,
@@ -206,6 +210,7 @@ export async function adminGetParties(
     vehicle: { year, make, model, trim, colour, stockNumber, vin },
     taxRateBps: dealer.taxRateBps,
   };
+  return { parties, text: resolveContractText(settings.contractText) };
 }
 
 // starts a draft; returns its id, or null when it could not be saved

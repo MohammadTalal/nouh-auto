@@ -33,6 +33,11 @@ type Props = {
   managers: Manager[];
   save: (saleId: string, values: SaleDetails) => Promise<ActionResult>;
   remove: (saleId: string) => Promise<ActionResult>;
+  finalize: (
+    saleId: string,
+    values: SaleDetails,
+    markSold: boolean,
+  ) => Promise<ActionResult<{ carNotMarked: boolean }>>;
 };
 
 const boxClass = "flex flex-col gap-4 rounded-lg border p-4";
@@ -56,6 +61,7 @@ export function SaleForm({
   managers,
   save,
   remove,
+  finalize,
 }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
@@ -64,6 +70,8 @@ export function SaleForm({
     null,
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [finalizing, setFinalizing] = useState(false);
+  const [markSold, setMarkSold] = useState(true);
   const [pending, startTransition] = useTransition();
   const { dealer, purchaser, vehicle, taxRateBps } = parties;
   const totals = saleTotals(saleAmounts(values, taxRateBps));
@@ -204,6 +212,26 @@ export function SaleForm({
         router.refresh();
       }
     });
+
+  const finalizeNow = () => {
+    const parsed = saleSchema.safeParse(values);
+    if (!parsed.success) {
+      setFinalizing(false);
+      return setMessage({ text: parsed.error.issues[0].message, bad: true });
+    }
+    startTransition(async () => {
+      const outcome = await finalize(saleId, parsed.data, markSold);
+      if (!outcome.ok) {
+        setFinalizing(false);
+        return setMessage({ text: outcome.error, bad: true });
+      }
+      setDirty(false);
+      router.push(
+        `/admin/sales/${saleId}${outcome.data?.carNotMarked ? "?car=not-marked" : ""}`,
+      );
+      router.refresh();
+    });
+  };
 
   const deleteDraft = () =>
     startTransition(async () => {
@@ -494,9 +522,64 @@ export function SaleForm({
         {yesNo("asIs", 'Vehicle sold "as is"')}
       </section>
 
+      {finalizing && (
+        <section
+          role="alertdialog"
+          aria-label="Finalize the contract"
+          className="flex flex-col gap-3 rounded-lg border-2 border-foreground p-4"
+        >
+          <h2 className="font-medium">Finalize the contract?</h2>
+          <p className="text-sm">
+            A final contract cannot be changed. It keeps every value and all of
+            its wording exactly as they are now. Total balance due:{" "}
+            <strong>{contractMoney(totals.totalBalanceDueCents)}</strong>.
+          </p>
+          <label className="flex min-h-11 items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={markSold}
+              onChange={(event) => setMarkSold(event.target.checked)}
+            />
+            Mark this car as sold
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              className="h-11 px-6"
+              disabled={pending}
+              onClick={finalizeNow}
+            >
+              {pending ? "Working…" : "Yes, finalize"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 px-4"
+              disabled={pending}
+              onClick={() => setFinalizing(false)}
+            >
+              Not yet
+            </Button>
+          </div>
+        </section>
+      )}
+
       <div className="sticky bottom-14 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t bg-background p-4 md:bottom-0">
         <Button type="submit" disabled={pending} className="h-11 px-6">
           {pending ? "Working…" : "Save draft"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={pending || finalizing}
+          onClick={() => {
+            setMessage(null);
+            setFinalizing(true);
+          }}
+        >
+          Finalize…
         </Button>
         {!confirmDelete ? (
           <Button

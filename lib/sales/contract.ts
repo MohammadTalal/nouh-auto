@@ -1,7 +1,13 @@
 // Everything one printed sales contract shows (SPEC 24.7, 24.8). Pure.
 // A draft builds this from live data; Finalize stores it as the sale's snapshot.
+import { z } from "zod";
+import { contractTextSchema, type ContractText } from "./contract-text";
 import { saleTotals, type SaleTotals } from "@/lib/finance/sale";
-import { saleAmounts, type SaleDetails } from "@/lib/validation/sale";
+import {
+  saleAmounts,
+  saleSchema,
+  type SaleDetails,
+} from "@/lib/validation/sale";
 
 export type ContractDealer = {
   name: string;
@@ -48,17 +54,77 @@ export type ContractParties = {
 export type ContractData = ContractParties & {
   details: SaleDetails;
   totals: SaleTotals;
+  // the fixed paragraphs, as they were worded for this contract
+  text: ContractText;
 };
 
 export function buildContract(
   parties: ContractParties,
   details: SaleDetails,
+  text: ContractText,
 ): ContractData {
   return {
     ...parties,
     details,
     totals: saleTotals(saleAmounts(details, parties.taxRateBps)),
+    text,
   };
+}
+
+const words = z.string();
+const cents = z.number().int();
+
+// a final sale's stored snapshot: read back exactly as it was written
+const snapshotSchema = z.object({
+  dealer: z.object({
+    name: words,
+    logoUrl: words.nullable(),
+    addressLine: words,
+    city: words,
+    province: words,
+    postalCode: words,
+    phone: words,
+    fax: words,
+    taxId: words,
+    registrationNumber: words,
+  }),
+  purchaser: z.object({
+    name: words,
+    addressLine: words,
+    city: words,
+    province: words,
+    postalCode: words,
+    phone: words,
+    email: words,
+    licenceNumber: words,
+    licenceExpiry: words,
+  }),
+  vehicle: z.object({
+    year: words,
+    make: words,
+    model: words,
+    trim: words,
+    colour: words,
+    stockNumber: words,
+    vin: words,
+  }),
+  taxRateBps: cents,
+  details: saleSchema,
+  totals: z.object({
+    subTotal1Cents: cents,
+    netDifferenceCents: cents,
+    taxCents: cents,
+    subTotal2Cents: cents,
+    insuranceTaxCents: cents,
+    totalBalanceDueCents: cents,
+    netAmountFinancedCents: cents.nullable(),
+  }),
+  text: contractTextSchema,
+});
+
+// null when the stored value is not a contract
+export function readSnapshot(snapshot: unknown): ContractData | null {
+  return snapshotSchema.safeParse(snapshot).data ?? null;
 }
 
 // "2019 Honda Civic LX"

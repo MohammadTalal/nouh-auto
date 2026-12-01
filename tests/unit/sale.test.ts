@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contractDate } from "@/lib/dates";
-import { buildContract } from "@/lib/sales/contract";
+import { buildContract, readSnapshot } from "@/lib/sales/contract";
+import { DEFAULT_CONTRACT_TEXT } from "@/lib/sales/contract-text";
 import { newSaleDetails, saleAmounts, saleSchema } from "@/lib/validation/sale";
 import {
   contractMoney,
@@ -200,8 +201,15 @@ describe("sale form", () => {
         taxRateBps: 1300,
       },
       start,
+      DEFAULT_CONTRACT_TEXT,
     );
     expect(contract.totals.taxCents).toBe(78000);
     expect(contract.totals.totalBalanceDueCents).toBe(678000);
+
+    // a snapshot comes back from the database exactly as it went in
+    const stored: unknown = JSON.parse(JSON.stringify(contract));
+    expect(readSnapshot(stored)).toEqual(contract);
+    expect(readSnapshot({ ...contract, totals: null })).toBeNull();
+    expect(readSnapshot(null)).toBeNull();
   });
 });

@@ -1,18 +1,25 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { todayIn } from "@/lib/dates";
+import { setVehicleStatus } from "@/lib/db/admin-vehicles";
 import { adminGetCustomer } from "@/lib/db/customers";
 import { adminGetMyProfile } from "@/lib/db/members";
 import {
   adminCreateSale,
   adminDeleteDraft,
+  adminFinalizeSale,
+  adminGetParties,
+  adminGetSale,
   adminGetSaleCar,
   adminSaveDraft,
 } from "@/lib/db/sales";
+import type { Json } from "@/lib/db/types";
 import { contractMoney } from "@/lib/finance/sale";
+import { buildContract } from "@/lib/sales/contract";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import {
@@ -96,4 +103,69 @@ export async function deleteSaleAction(saleId: string): Promise<ActionResult> {
     saleId,
   );
   return deleted ? { ok: true } : failed;
+}
+
+// Finalize (SPEC 24.7): stores everything the contract shows, as it is right
+// now, and locks the sale. It can also mark the car as sold.
+export async function finalizeSaleAction(
+  saleId: string,
+  values: SaleDetails,
+  markSold: boolean,
+): Promise<ActionResult<{ carNotMarked: boolean }>> {
+  const { dealer, userId } = await requireDealerMember(
+    await currentDealerSlug(),
+  );
+  const failed = {
+    ok: false,
+    error: "Could not finalize. Please try again.",
+  } as const;
+  if (!isId(saleId)) return { ok: false, error: "Sale not found." };
+  const parsed = saleSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+  const supabase = await sessionClient();
+  const sale = await adminGetSale(supabase, dealer.id, saleId);
+  if (!sale) return { ok: false, error: "Sale not found." };
+  if (sale.status === "final") {
+    return { ok: false, error: "This sale is already final." };
+  }
+  const loaded = await adminGetParties(
+    supabase,
+    dealer,
+    sale.customerId,
+    sale.vehicleId,
+  );
+  if (!loaded) return failed;
+  if (!sale.vehicleId || !loaded.parties.vehicle.vin) {
+    return {
+      ok: false,
+      error: "This sale's car was removed or has no VIN. Start a new sale.",
+    };
+  }
+
+  const snapshot = buildContract(loaded.parties, parsed.data, loaded.text);
+  const done = await adminFinalizeSale(supabase, {
+    dealerId: dealer.id,
+    saleId,
+    userId,
+    details: parsed.data,
+    snapshot: snapshot as unknown as Json,
+  });
+  if (!done) return failed;
+
+  let carNotMarked = false;
+  if (markSold === true) {
+    const status = await setVehicleStatus(
+      supabase,
+      dealer.id,
+      sale.vehicleId,
+      "sold",
+    );
+    carNotMarked = !status.ok;
+    // the public site shows the car as sold straight away
+    updateTag(`dealer:${dealer.id}:vehicles`);
+    updateTag(`dealer:${dealer.id}:vehicle:${sale.vehicleId}`);
+  }
+  return { ok: true, data: { carNotMarked } };
 }
