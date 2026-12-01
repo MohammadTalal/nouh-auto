@@ -5,6 +5,7 @@ import {
   ContactSection,
   FeaturedSection,
   HeroSection,
+  HighlightsSection,
   LocationSection,
   ReviewsSection,
 } from "@/components/site/HomeSections";
@@ -44,7 +45,9 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
     .map((section) => section.key);
   const [featured, facets, reviews] = await Promise.all([
     keys.includes("featured") ? listFeaturedVehicles(dealer.id) : [],
-    keys.includes("bodyStyles") ? getFacets(dealer.id, "available") : null,
+    keys.includes("bodyStyles") || keys.includes("hero")
+      ? getFacets(dealer.id, "available")
+      : null,
     keys.includes("reviews") ? listReviews(dealer.id) : [],
   ]);
 
@@ -55,7 +58,9 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
       {keys.map((key) => {
         switch (key) {
           case "hero":
-            return <HeroSection key={key} dealer={dealer} />;
+            return <HeroSection key={key} dealer={dealer} facets={facets} />;
+          case "highlights":
+            return <HighlightsSection key={key} dealer={dealer} />;
           case "bodyStyles":
             return (
               <BodyStylesSection key={key} bodies={facets?.bodies ?? []} />

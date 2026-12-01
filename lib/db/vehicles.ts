@@ -284,7 +284,7 @@ export async function listVehicleOptions(
   }));
 }
 
-// featured available cars for the home page
+// cars for the home page: featured first, then the newest, up to six
 export async function listFeaturedVehicles(
   dealerId: string,
 ): Promise<VehicleCardData[]> {
@@ -297,8 +297,8 @@ export async function listFeaturedVehicles(
     .select(CARD_COLUMNS)
     .eq("dealer_id", dealerId)
     .eq("status", "available")
-    .eq("is_featured", true)
+    .order("is_featured", { ascending: false })
     .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(8);
+    .limit(6);
   return (data ?? []).map(toCard);
 }

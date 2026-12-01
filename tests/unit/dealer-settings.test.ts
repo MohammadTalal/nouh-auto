@@ -17,7 +17,30 @@ describe("parseDealerSettings", () => {
     const settings = parseDealerSettings(empty);
     expect(settings.features.sold).toBe(true);
     expect(settings.theme.radius).toBe("md");
-    expect(settings.homeSections).toHaveLength(7);
+    expect(settings.homeSections).toHaveLength(8);
+    expect(
+      settings.homeSections.map((section) => section.key).slice(0, 2),
+    ).toEqual(["hero", "highlights"]);
+  });
+
+  it("adds a section the dealer has not saved yet and keeps their order", () => {
+    const settings = parseDealerSettings({
+      ...empty,
+      home_sections: [
+        { key: "contact", enabled: true },
+        { key: "hero", enabled: false },
+        { key: "featured", enabled: true },
+      ],
+    });
+    const keys = settings.homeSections.map((section) => section.key);
+    expect(keys.indexOf("contact")).toBeLessThan(keys.indexOf("hero"));
+    expect(keys).toHaveLength(8);
+    expect(settings.homeSections.find((s) => s.key === "hero")?.enabled).toBe(
+      false,
+    );
+    expect(
+      settings.homeSections.find((s) => s.key === "highlights")?.enabled,
+    ).toBe(true);
   });
 
   it("falls back to defaults when stored JSON is invalid", () => {

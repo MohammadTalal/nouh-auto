@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Theme } from "@/lib/validation/dealer-settings";
 
 const FONTS: Record<Theme["font"], string> = {
-  sans: "font-sans",
+  sans: "", // the page default, set on <html> in globals.css
   serif: "font-serif",
   rounded: "font-rounded",
 };

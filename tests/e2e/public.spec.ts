@@ -146,3 +146,28 @@ test("pages use the site font, not the browser's default serif", async ({
   expect(await fontOf("h1")).toMatch(/serif/);
   expect(await fontOf("h1")).not.toContain("Geist");
 });
+
+test("the home page quick search opens the filtered inventory", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("search", { name: "Find a car" });
+  await expect(
+    search.getByRole("button", { name: "Search 6 cars" }),
+  ).toBeVisible();
+  await search.getByLabel("Body type").selectOption("suv");
+  await search.getByLabel("Max price").selectOption("15000");
+  await search.getByRole("button", { name: /^Search/ }).click();
+
+  await expect(page).toHaveURL(/\/inventory\?.*body=suv.*priceMax=15000/);
+  await expect(page.getByText("1 car", { exact: true })).toHaveCount(1);
+  await expect(
+    page.getByRole("link", { name: "2017 Mazda CX-5 GS" }),
+  ).toBeVisible();
+
+  // the home page shows featured cars first, then the newest, and reasons to buy
+  await page.goto("/");
+  await expect(page.getByRole("article")).toHaveCount(6);
+  await expect(page.getByText("Clear pricing")).toBeVisible();
+  await expect(page.getByText("Trade-ins welcome")).toBeVisible();
+});

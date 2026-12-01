@@ -46,6 +46,7 @@ export const featuresSchema = z.object({
 
 export const HOME_SECTION_KEYS = [
   "hero",
+  "highlights",
   "bodyStyles",
   "featured",
   "about",
@@ -64,6 +65,21 @@ export type Socials = z.infer<typeof socialsSchema>;
 export type Features = z.infer<typeof featuresSchema>;
 export type HomeSections = z.infer<typeof homeSectionsSchema>;
 
+// keeps the dealer's order and adds any section they have not saved yet, switched on.
+// A section added to the platform later shows up in its default place.
+function withEverySection(saved: HomeSections): HomeSections {
+  const result = saved.filter(
+    (section, index) =>
+      saved.findIndex((other) => other.key === section.key) === index,
+  );
+  HOME_SECTION_KEYS.forEach((key, index) => {
+    if (!result.some((section) => section.key === key)) {
+      result.splice(Math.min(index, result.length), 0, { key, enabled: true });
+    }
+  });
+  return result;
+}
+
 // parses stored JSON and falls back to defaults when it is invalid
 export function parseDealerSettings(row: {
   theme: unknown;
@@ -79,10 +95,7 @@ export function parseDealerSettings(row: {
     socials: socialsSchema.safeParse(row.socials).data ?? {},
     features:
       featuresSchema.safeParse(row.features).data ?? featuresSchema.parse({}),
-    homeSections:
-      sections.success && sections.data.length > 0
-        ? sections.data
-        : HOME_SECTION_KEYS.map((key) => ({ key, enabled: true })),
+    homeSections: withEverySection(sections.success ? sections.data : []),
   };
 }
 

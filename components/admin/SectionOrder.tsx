@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import type { HomeSections } from "@/lib/validation/dealer-settings";
 
 const LABELS: Record<HomeSections[number]["key"], string> = {
-  hero: "Hero (big image or video at the top)",
+  hero: "Top section (big photo, headline and quick search)",
+  highlights: "Reasons to buy (pricing, financing, trade-in, test drive)",
   bodyStyles: "Search by body style",
-  featured: "Featured cars",
+  featured: "Featured cars (then your newest cars, up to 6)",
   about: "About text",
   reviews: "Reviews",
   location: "Map and hours",
