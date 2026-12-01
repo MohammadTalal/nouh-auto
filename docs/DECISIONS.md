@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Customers and sales contract are specified (docs only)
+
+- At Talal's request: a customer list with driver's licence reading, and the used vehicle sales contract (the dealer's bill of sale). New SPEC section 24 and PLAN Phase 2B. No code yet: Talal approves the docs first.
+- The sample, `docs/design/sales-contract-sample.pdf`, holds a real person's details. It is git-ignored and was never committed. Nothing personal from it goes into code, tests, seed data or docs.
+- CLAUDE.md says to ignore any PDF in `docs/`. This one is the exception, at Talal's instruction: it is the layout to match. Only what is visible on its pages counts; its hidden text layer holds an older variant.
+- I read the sample by drawing its pages to images on this computer, with no outside service. The values typed into its form fields did not draw, so I saw the layout and the fixed text, not the person's details.
+- Rule 11 (one all-in price) is about the advertised price on the public site. The contract's separate lines (licence fee, tax, and so on) are allowed.
+- This reverses nothing in SPEC 21, but it adds personal data the platform did not hold before: customers' addresses and licence numbers, and photos of licences. They are for dealer members only, in a private bucket, never cached and never logged.
+- Seven points are open and listed in SPEC 24.14, including the three money rules Talal asked to confirm.
+
 ## 2026-12-01: Team invitations
 
 - At Talal's request a member can invite people to their dealer's admin from a new Team page. The invited person opens a private link, chooses a password and becomes staff. The page also lists who has access and lets a member remove staff or withdraw an invitation.

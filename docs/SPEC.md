@@ -118,6 +118,7 @@ Dealer admin, on the dealer's domain:
 | `/admin/settings`                                                       | Tabs: Profile, Hours, Branding, Home page, Features, Lead emails      |
 | `/admin/team`                                                           | Who has access, invite by email, remove staff, withdraw an invitation |
 | `/admin/invite/{secret}`                                                | No session needed: the invited person chooses a password              |
+| `/admin/customers`, `/admin/sales`                                      | Customers and the used vehicle sales contract (§24)                   |
 | `/admin/content/reviews`, `/admin/content/team`, `/admin/content/pages` | Content                                                               |
 
 Settings tabs: Profile holds contact details, address, socials and the
@@ -1400,3 +1401,320 @@ Check them again before go-live.
 Rough estimate, to check against real numbers in the first month: about 3,000
 visits a month uses around 140 Netlify credits, which leaves room for about ten
 production deploys.
+
+## 24. Customers and sales contract
+
+Staff keep a list of customers and make the **used vehicle sales contract** for a
+sale. The dealer calls it the bill of sale. It is admin only: nothing in this
+section is public.
+
+**The sample.** `docs/design/sales-contract-sample.pdf` is a real contract. It
+holds a real person's details, so it is git-ignored and never committed. Never
+copy a name, address, phone, licence number or VIN from it into code, tests,
+seed data or docs. Follow what is **visible** on its two pages. Its hidden text
+layer also holds an older variant (BUYER'S, AMVIC FEE): ignore that variant.
+
+### 24.1 Routes
+
+| Route                             | What it does                                                            |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `/admin/customers`                | List, newest first. Search by name, phone, email or licence number      |
+| `/admin/customers/new`            | Photo of the back of the licence, then the form to check and save       |
+| `/admin/customers/[id]`           | Details and edit, the licence photo, this customer's sales, "New sale"  |
+| `/admin/customers/[id]/sales/new` | Pick one of this dealer's cars, then the sale form                      |
+| `/admin/sales/[id]`               | The sale form while it is a draft; a read-only summary once it is final |
+| `/admin/sales/[id]/contract`      | The print-ready contract, two Letter pages, "Print / Save as PDF"       |
+| `/admin/account`                  | Renamed "My profile": full name, registration number, change password   |
+| `/admin/settings?tab=contract`    | The contract's fixed paragraphs for this dealer                         |
+
+"Customers" is a new item in the admin sidebar. Every page and action calls
+`requireDealerMember` (rule 4).
+
+### 24.2 Data
+
+```sql
+create table public.customers (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  first_name text not null,
+  middle_name text,
+  last_name text not null,
+  address_line text,
+  city text,
+  province text,          -- full name, for example "Ontario"
+  postal_code text,
+  phone text,
+  email text,
+  licence_number text,
+  licence_expiry date,
+  licence_photo_path text, -- in the private bucket, never a public URL
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create type public.sale_status as enum ('draft', 'final');
+
+create table public.sales (
+  id uuid primary key default gen_random_uuid(),
+  dealer_id uuid not null references public.dealers (id) on delete cascade,
+  customer_id uuid not null references public.customers (id) on delete cascade,
+  vehicle_id uuid references public.vehicles (id) on delete set null,
+  status public.sale_status not null default 'draft',
+  sale_date date not null,
+  details jsonb not null default '{}', -- every value staff typed (24.5)
+  snapshot jsonb,                      -- written once, at Finalize (24.7)
+  finalized_at timestamptz,
+  finalized_by uuid references auth.users (id) on delete set null,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
+
+- Only the fields above are kept for a customer. Nothing else from the barcode
+  is stored, logged or sent anywhere: no date of birth, no sex, no height, and
+  not the raw barcode text.
+- `details` holds the typed values of the sale form as one JSON object. Its
+  shape is the sale form's Zod schema, checked on every save. Money inside it is
+  integer cents, distance is integer kilometres (rule 10).
+- A database trigger refuses any change to a row whose `status` is `final`.
+- Row Level Security on both tables: members of the dealer only, for read,
+  insert, update and delete. Members may delete a **draft** sale. A final sale
+  goes away only when its customer is deleted. Anonymous users get nothing.
+- Deleting a car does not delete its sales: `vehicle_id` becomes empty. A final
+  contract still prints from its snapshot. A draft asks for a car again.
+- New columns:
+  - `dealers`: `fax text`, `tax_id text`, `dealer_registration_number text`,
+    `contract_text jsonb` (24.9; empty means the defaults).
+  - `dealer_users`: `full_name text`, `registration_number text`. A user may
+    update these two columns on their own row and nothing else (a column grant
+    plus a policy on `user_id = auth.uid()`).
+- Storage: a new **private** bucket `customer-documents`, images only, 5 MB a
+  file. Path `{dealer_id}/{customer_id}/licence-{time}.{ext}`. Members of the
+  dealer only, for read, upload and delete. A photo is shown through a signed
+  URL that lasts a few minutes. It is never public, and nothing that holds it is
+  cached. All of it goes through `lib/storage`.
+- One new migration file. It must be pushed to the cloud database by Talal.
+
+### 24.3 Reading the licence
+
+1. On `/admin/customers/new` staff uploads, or takes, a photo of the **back** of
+   the driver's licence. On a phone the file input opens the camera
+   (`capture="environment"`).
+2. The browser decodes the PDF417 barcode with the free `zxing-wasm` library,
+   from the **original full-size photo**, before any resizing. No photo or
+   barcode text leaves the browser for an outside service. The library's `.wasm`
+   file is served from our own site, not from a CDN. It is loaded only on this
+   page.
+3. `lib/licence` parses the AAMVA text. It is a pure function with unit tests.
+
+| Field                 | AAMVA element(s)                                                  |
+| --------------------- | ----------------------------------------------------------------- |
+| Last name             | `DCS`; else the first part of `DAA`                               |
+| First and middle name | `DAC` and `DAD`; else `DCT` (given names); else the rest of `DAA` |
+| Street                | `DAG`                                                             |
+| City                  | `DAI`                                                             |
+| Province              | `DAJ`, turned into its full name ("ON" becomes "Ontario")         |
+| Postal code           | `DAK`, trimmed; a Canadian code is shown as "A1A 1A1"             |
+| Licence number        | `DAQ`                                                             |
+| Licence expiry        | `DBA`, as `CCYYMMDD` or `MMDDCCYY`, whichever makes a real date   |
+
+All thirteen provinces and territories are named. A code that is not one of
+them is kept as it is. 4. If the barcode cannot be read, or a needed field is missing (first name, last
+name, licence number, expiry, street, city, province or postal code), show
+exactly: "We could not read this licence. Please upload a clearer photo of
+the back of the card." Staff can replace the photo or type the details.
+Whatever was read is still filled in. 5. The fields always show in a form to check and fix before saving. Staff adds
+phone and email there. An expired licence shows a warning and does not block. 6. The photo is resized in the browser (longest side 2000 px) and stored in the
+private bucket once the customer is saved. Replacing it deletes the old file.
+
+### 24.4 Customers
+
+- The list shows name, phone, city and the date added, with a search box.
+- The customer page shows the details, the licence photo (signed URL), the
+  customer's sales with their status, and a "New sale" button.
+- Deleting a customer deletes their photo. If they have sales, a second confirm
+  is needed, because their contracts are deleted too.
+
+### 24.5 The sale form
+
+"New sale" starts on a customer's page. Staff picks one of this dealer's cars;
+a car without a VIN cannot be picked. The form has the sections of page 1 of the
+sample, in the same order. What the app knows is filled in; staff types the rest.
+
+| Section                    | Fields                                                                                                                                                    | Starts as                                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Header                     | Dealer logo, legal name, address, phone, fax, tax ID, dealer registration number; date                                                                    | Read-only from the dealer's profile. Date is the sale date, today                                 |
+| Purchaser                  | Full name, address, city, province, postal code, phone, fax, email, licence number, licence expiry                                                        | From the customer. Fax is typed per sale and not kept on the customer                             |
+| Insurance                  | Company, policy number, expiry, agent, agent phone                                                                                                        | Empty; typed per sale                                                                             |
+| Description of vehicle     | Year, make, model, trim, colour, stock number, VIN                                                                                                        | From the car                                                                                      |
+| Distance travelled         | Reading, miles or kilometres, the three odometer statements (checkboxes), delivery date                                                                   | The car's odometer, "Kms" ticked, statements off                                                  |
+| Description of traded-in   | Year, make, model, trim, colour, VIN, distance with miles or kilometres, owing to, estimated amount of lien                                               | Empty; all optional                                                                               |
+| Warranty                   | Company, period, extended warranty description, dealer warranty description                                                                               | Empty; all optional                                                                               |
+| Financing                  | Monthly payments, interest rate, payment start date, total payment, payments term, lending institution; "will the dealer receive an incentive": yes or no | Empty; incentive "no"                                                                             |
+| Comments                   | Free text                                                                                                                                                 | The car's disclosures text                                                                        |
+| Sales person and manager   | Name and registration number for each                                                                                                                     | Sales person: the signed-in user. Manager: picked from the dealer's users. Both can be typed over |
+| Purchase price calculation | 24.6                                                                                                                                                      | Selling price: the car's price                                                                    |
+| Vehicle sold "as is"       | Yes or no                                                                                                                                                 | No                                                                                                |
+
+One Zod schema for the whole form, used in the browser and again on the server
+(rule 8). A sale is saved as a draft and can be reopened and changed.
+
+### 24.6 Money rules
+
+One pure function in `lib/finance` works out every line. All amounts are integer
+cents. The form shows the results live. Tax is rounded half up to the cent.
+
+| Line                      | Rule                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| Selling price             | Typed. Starts at the car's price                                                                 |
+| Extended warranty         | Typed                                                                                            |
+| Extra lines               | Up to 4, each a label and an amount                                                              |
+| **Sub-total** (1)         | Selling price + extended warranty + extra lines                                                  |
+| Less: trade-in allowance  | Typed                                                                                            |
+| Net difference            | Sub-total 1 − trade-in allowance                                                                 |
+| Tax on net difference     | Net difference × the dealer's tax rate (`tax_rate_bps`)                                          |
+| Licence fee               | Typed                                                                                            |
+| Gasoline                  | Typed                                                                                            |
+| Payout lien on trade-in   | Typed                                                                                            |
+| **Sub-total** (2)         | Net difference + tax + licence fee + gasoline + payout lien on trade-in                          |
+| Deposit                   | Typed                                                                                            |
+| Insurance                 | Typed                                                                                            |
+| Tax on insurance          | **To confirm (b):** typed by staff, not calculated                                               |
+| Lien registration fee     | Typed                                                                                            |
+| Net amount to be financed | **To confirm (c):** typed by staff                                                               |
+| Cost of borrowing %       | **To confirm (c):** typed by staff                                                               |
+| **Total balance due**     | **To confirm (a):** sub-total 2 − deposit + insurance + tax on insurance + lien registration fee |
+
+Test case: selling price 6,000.00 and nothing else, at 13% tax, gives tax
+780.00, sub-total 6,780.00 and total balance due 6,780.00.
+
+Rule 11 (one all-in price) is about the advertised price on the public site.
+These contract lines are a different thing and are allowed.
+
+### 24.7 Draft and final
+
+- A sale is a draft until staff clicks **Finalize**.
+- Finalize writes `snapshot`: the dealer's header values, the purchaser's
+  values, the car's values, every typed value, every calculated amount, and all
+  the contract text as it was at that moment. It also sets `status` to `final`.
+- Finalize offers "Mark this car as sold", on by default. It uses the existing
+  status rule (§9.1) and refreshes the public site (§8).
+- A final contract always renders from its snapshot and can no longer be
+  edited. Later changes to the customer, the car, the dealer's profile or the
+  contract text do not change it.
+
+### 24.8 The printed contract
+
+A print-ready page for US Letter paper, two pages, with a "Print / Save as PDF"
+button that opens the browser's print dialog. No PDF library. A draft prints
+with a "DRAFT" mark.
+
+**Page 1** matches the sample: the same sections, in the same order, with the
+same labels, in the same two columns and boxes.
+
+- Top: logo and the dealer's name, address, phone and tax ID on the left; the
+  title "USED VEHICLE SALES CONTRACT" on the right; under it "Dealer #", "HST #"
+  and "Date".
+- The purchaser box, across the full width.
+- Left column: Description of vehicle, Distance travelled and delivery date,
+  Description of traded-in, Warranty, Financing (with the disclosure question
+  and a "Purchaser's Initials" line), Comments, then sales person and manager
+  names, registration numbers and signature boxes.
+- Right column: Purchase price calculation, the consent paragraph, Vehicle sold
+  "as is" with yes and no, the "as is" paragraph and its initials line, the
+  "SALES FINAL" paragraph, then the lines for the purchaser's signature, the
+  co-signer's name and the co-signer's signature.
+
+**Page 2** is fixed text, copied from the sample: Important information
+respecting motor vehicle sales, the additional rights line, Safety standards
+certificate, Terms and conditions 1 to 4, and the two Canadian Motor Vehicle
+Arbitration Plan paragraphs. Where the sample shows another organization's logo,
+only its text is printed.
+
+**Left blank for a pen:** every signature, every initials line, and the
+co-signer's name and signature.
+
+**Format:** money prints as `6,000.00`, dates as `MM/DD/YYYY`, like the sample.
+
+**Spelling.** The sample's mistakes are fixed; no meaning changes:
+
+| In the sample                | Printed as                                |
+| ---------------------------- | ----------------------------------------- |
+| UKNOWN                       | UNKNOWN                                   |
+| SUBSTANTIALY                 | SUBSTANTIALLY                             |
+| ODEMETER                     | ODOMETER                                  |
+| RECEVIE                      | RECEIVE                                   |
+| MAINTED                      | MAINTAINED                                |
+| GURANTEED                    | GUARANTEED                                |
+| TRANPORTATION                | TRANSPORTATION                            |
+| WIYH                         | WITH                                      |
+| THE PURCHASER HEREBY CONSENT | THE PURCHASER HEREBY CONSENTS             |
+| COLOR (trade-in box)         | COLOUR, as in the vehicle box             |
+| DRIVER'S LICENSE NO.         | DRIVER'S LICENCE NO., as in "LICENCE FEE" |
+
+### 24.9 Contract text per dealer
+
+The fixed paragraphs of page 1 (the consent paragraph, the "as is" paragraph,
+the "SALES FINAL" paragraph and the financing disclosure question) and all of
+page 2 are stored per dealer in `dealers.contract_text` and edited on a
+"Contract" tab in Settings. The defaults are the sample's wording with the
+spelling fixed. Labels and boxes are not editable. A "Back to the default"
+button restores one block.
+
+This wording is the dealer's legal responsibility. The tab says so.
+
+### 24.10 Dealer and user profile
+
+- The contract header comes from the dealer's profile: logo, legal name,
+  address, phone, fax, tax ID / HST number and dealer registration number. The
+  three new fields are added to Settings, Profile. No dealer detail lives in
+  code (rule 1).
+- Each staff user has a full name and a registration number, edited on "My
+  profile". The sales person defaults to the signed-in user. The manager is
+  picked from the dealer's users. Both can be typed over on the sale.
+
+### 24.11 Security and privacy
+
+- Customers, sales and licence photos are for members of the dealer only. Both
+  tables and the bucket are added to the leak tests (§5.3).
+- Customer details and licence numbers never go to logs or to Sentry. Errors
+  carry ids only.
+- Pages that show a customer, a sale or a licence photo are never cached.
+- Every existing rule applies: a guard on every server action, one Zod schema
+  per form, queries only in `lib/db`, storage only through `lib/storage`, free
+  plans only. No paid OCR or AI service.
+- All members of a dealer can see its customers and contracts. Different
+  permissions for owner and staff stay out of scope (§21).
+
+### 24.12 Tests
+
+- Unit: the AAMVA parser with a made-up barcode string, both date formats, and
+  each way a name can be given; the money function with the test case in 24.6.
+- Leak tests: another dealer's user and an anonymous user can read, change and
+  delete nothing in `customers`, `sales` or `customer-documents`.
+- Browser: add a customer by typing, make a sale, see the live totals, finalize,
+  and open the contract.
+
+### 24.13 Not now
+
+Reading the front of the card, e-signatures, emailing the contract, lender or
+insurance integrations.
+
+### 24.14 To confirm before coding
+
+1. **(a)** Total balance due = sub-total 2 − deposit + insurance + tax on
+   insurance + lien registration fee.
+2. **(b)** Tax on insurance is typed by staff, not calculated.
+3. **(c)** Net amount to be financed and cost of borrowing % are typed by staff
+   and take no part in the totals.
+4. The sample has **six** blank lines between "Extended warranty" and
+   "Sub-total". This section allows up to **four** extra lines. The print would
+   keep the six rows and leave two empty.
+5. The sample's third odometer statement repeats the first, with YES and NO
+   boxes. The form has three checkboxes; on paper the third prints as YES when
+   ticked and NO when not.
+6. The sample prints "Tax Id" under the address and also has an "HST #" label.
+   One number, `tax_id`, would print in both places.
+7. Deleting a customer deletes their final contracts. Check that this fits the
+   dealer's duty to keep records of each sale.

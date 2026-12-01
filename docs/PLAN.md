@@ -1,7 +1,8 @@
 # PLAN: Dealer Website Platform
 
-Nine phases, 88 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
-0.8, 0.9, 7.12 and 7.13 are new.
+Ten phases, 101 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
+0.8, 0.9, 7.12, 7.13 and all of Phase 2B are new. Phase 2B was added after
+Phase 7 had started, so it is built out of order, when Talal asks.
 
 ## For now
 
@@ -88,6 +89,28 @@ Goal: dealer staff can add, edit, remove and mark cars as sold. This is the core
 - [x] **2.12 Polish** Empty states, loading states, plain error messages, unsaved-changes warning.
 
 **Done when:** on a phone, a staff user adds a car by VIN with 20 photos in under 5 minutes, marks it sold in one tap, and a query as an anonymous user shows the new status.
+
+---
+
+## Phase 2B: Customers and sales contract (5 to 6 days)
+
+Goal: staff keep customers, read a driver's licence with the phone's camera, and make, finalize and print the used vehicle sales contract. Read §24 first. The sample is `docs/design/sales-contract-sample.pdf`: it holds a real person's details, is git-ignored, and nothing personal from it may be copied anywhere.
+
+- [ ] **2B.1 Confirm the open points** **[HUMAN]** Talal answers the list in §24.14 (the three money rules, the extra lines, the third odometer statement, the tax number, deleting contracts). Update §24 with the answers before any code.
+- [ ] **2B.2 Database** One migration: `customers`, `sales`, `sale_status`, the trigger that locks a final sale, the new columns on `dealers` and `dealer_users`, Row Level Security, and the private bucket `customer-documents` with its policies (§24.2). Regenerate `lib/db/types.ts`. Add both tables and the bucket to the leak tests. **[HUMAN]** pushes the migration to the cloud database later.
+- [ ] **2B.3 Dealer profile** Fax, tax ID / HST number and dealer registration number in Settings, Profile (§24.10).
+- [ ] **2B.4 My profile** Full name and registration number for each staff user on `/admin/account`, now "My profile" (§24.10).
+- [ ] **2B.5 Licence parser** `lib/licence`: a pure AAMVA parser with the name fields, both date formats and province names (§24.3). Unit tests with a made-up barcode string.
+- [ ] **2B.6 Licence photo** Add `zxing-wasm`, with its `.wasm` served from our own site. Decode the PDF417 barcode in the browser from the full-size photo; the camera opens on a phone. The fixed message when it cannot be read (§24.3).
+- [ ] **2B.7 Customers** Sidebar item, list with search, add (photo, then the form to check), edit, the private photo through a signed URL, delete with the second confirm (§24.4). All storage through `lib/storage`.
+- [ ] **2B.8 Money** `lib/finance`: one pure function for every contract line (§24.6). Unit tests, with the 6,000.00 case.
+- [ ] **2B.9 Sale form** "New sale" from a customer, pick a car that has a VIN, the sections in the sample's order, prefilled values, live totals, save as draft. One Zod schema (§24.5).
+- [ ] **2B.10 Contract text** The default paragraphs from the sample with the spelling fixed; a Contract tab in Settings to edit them per dealer (§24.9).
+- [ ] **2B.11 Finalize** The snapshot, the lock, and "Mark this car as sold" (§24.7).
+- [ ] **2B.12 Printed contract** Two Letter pages that match the sample's page 1 and page 2, signatures and initials left blank, "Print / Save as PDF" (§24.8).
+- [ ] **2B.13 Tests and guide** Browser test of the whole path. A short part in `docs/dealer-guide.md`.
+
+**Done when:** on a phone, a staff user photographs the back of a licence, checks the fields and saves the customer; makes a sale for a car and sees tax 780.00 and total balance due 6,780.00 for a 6,000.00 selling price; finalizes it; and prints two Letter pages that match the sample. A user of another dealer and an anonymous user can read no customer, no sale and no licence photo.
 
 ---
 

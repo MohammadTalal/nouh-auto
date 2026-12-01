@@ -44,3 +44,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# a real sales contract used as a design sample: it holds a real person's details
+docs/design/sales-contract-sample.pdf
