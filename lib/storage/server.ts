@@ -57,3 +57,26 @@ export async function listDealerSlides(
     .sort()
     .reverse();
 }
+
+const DOCUMENTS_BUCKET = "customer-documents";
+const SIGNED_URL_SECONDS = 60;
+
+// a link to a private file that stops working after a minute; null when it cannot be made
+export async function signedDocumentUrl(
+  supabase: SessionClient,
+  path: string,
+): Promise<string | null> {
+  const { data } = await supabase.storage
+    .from(DOCUMENTS_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_SECONDS);
+  return data?.signedUrl ?? null;
+}
+
+// deletes private files as the logged-in user; storage policies limit it to their dealer
+export async function removeDocuments(
+  supabase: SessionClient,
+  paths: string[],
+): Promise<void> {
+  if (paths.length === 0) return;
+  await supabase.storage.from(DOCUMENTS_BUCKET).remove(paths);
+}

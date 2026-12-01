@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: the barcode reader's .wasm file is kept in the repo
+
+What: `public/vendor/zxing_reader.wasm` is a copy of the file inside the `zxing-wasm` package (version 3.1.8). `proxy.ts` skips `/vendor/`.
+Why: by default the library downloads this file from a public CDN. A licence photo must never depend on an outside service. A unit test fails when the copy and the package differ, so an upgrade cannot leave an old file behind.
+
 ## 2026-12-01: Talal's answers on the sales contract
 
 - Total balance due is as written in SPEC 24.6. Tax on insurance is calculated with the dealer's tax rate, not typed. There are six usable extra lines, not four. The third odometer statement prints YES or NO. "Tax Id" and "HST #" are one number.

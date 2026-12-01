@@ -43,3 +43,25 @@ export function vehiclePhotoPaths(
   const base = `${dealerId}/${vehicleId}/${photoId}`;
   return { full: `${base}-full.${ext}`, thumb: `${base}-thumb.${ext}` };
 }
+
+// a customer's licence photo, in the private bucket (SPEC 24.5)
+export function licencePhotoPath(
+  dealerId: string,
+  customerId: string,
+  ext: "webp" | "jpg",
+): string {
+  return `${dealerId}/${customerId}/licence-${Date.now()}.${ext}`;
+}
+
+// true when a path the browser sent really is this customer's licence photo
+export function isLicencePhotoPath(
+  path: string,
+  dealerId: string,
+  customerId: string,
+): boolean {
+  const prefix = `${dealerId}/${customerId}/licence-`;
+  return (
+    path.startsWith(prefix) &&
+    /^\d{10,16}\.(webp|jpg)$/.test(path.slice(prefix.length))
+  );
+}
