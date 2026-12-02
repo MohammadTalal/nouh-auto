@@ -60,7 +60,13 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
       case "highlights":
         return <HighlightsSection key={key} dealer={dealer} />;
       case "bodyStyles":
-        return <BodyStylesSection key={key} bodies={facets?.bodies ?? []} />;
+        return (
+          <BodyStylesSection
+            key={key}
+            bodies={facets?.bodies ?? []}
+            look={dealer.theme.bodyStyleLook}
+          />
+        );
       case "featured":
         return (
           <FeaturedSection key={key} vehicles={featured} dealer={dealer} />

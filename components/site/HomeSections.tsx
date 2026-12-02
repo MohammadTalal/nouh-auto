@@ -33,6 +33,8 @@ import { formatPrice, telHref } from "@/lib/inventory/format";
 import { defaultHighlights, highlightHref } from "@/lib/inventory/highlights";
 import { cityLine } from "@/lib/seo/meta";
 import { heroVideo } from "@/lib/storage/library";
+import { isDealerAssetPath } from "@/lib/storage/paths";
+import { publicFileUrl } from "@/lib/storage/urls";
 import { DEFAULT_SLIDE_SECONDS, resolveSlides } from "@/lib/storage/slides";
 import {
   carGridClass,
@@ -46,6 +48,7 @@ import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import { isGoogleMapsUrl } from "@/lib/validation/urls";
 import type { Highlight } from "@/lib/validation/dealer-settings";
+import { BodyStyleDrawing } from "./BodyStyleDrawing";
 import { HeroSlideshow } from "./HeroSlideshow";
 import { AddressBar } from "@/components/site/AddressBar";
 import { HoursTable } from "./HoursTable";
@@ -376,7 +379,14 @@ export function HeroSection({
           </div>
         </div>
         {(!overText || !overSearch) && (
-          <div className="bg-background text-foreground">
+          <div
+            data-search-band
+            className={
+              dealer.theme.headerStyle === "classic"
+                ? "bg-[color-mix(in_oklab,var(--site-secondary)_88%,white)] text-site-secondary-foreground"
+                : "bg-background text-foreground"
+            }
+          >
             <div
               className={cn(
                 "mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8",
@@ -512,8 +522,45 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
   );
 }
 
-export function BodyStylesSection({ bodies }: { bodies: FacetOption[] }) {
+export function BodyStylesSection({
+  bodies,
+  look = "tiles",
+}: {
+  bodies: FacetOption[];
+  look?: DealerPublic["theme"]["bodyStyleLook"];
+}) {
   if (bodies.length === 0) return null;
+  if (look === "drawings") {
+    return (
+      <section className={section}>
+        <div className="flex justify-center [&_[data-heading]]:text-center [&_[data-heading-bar]]:mx-auto">
+          <Heading>Search by body style</Heading>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+          {bodies.map((body) => (
+            <li key={body.value}>
+              <Link
+                prefetch={false}
+                href={`/inventory?body=${body.value}`}
+                className="group flex min-h-11 flex-col items-center gap-3 text-center"
+              >
+                <BodyStyleDrawing
+                  body={body.value}
+                  className="h-16 w-32 text-brand transition-transform group-hover:scale-105"
+                />
+                <span className="font-semibold">
+                  {labelFor(body.value)}
+                  <span className="sr-only">
+                    , {body.count} {body.count === 1 ? "car" : "cars"}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section className={section}>
       <Heading>Search by body style</Heading>
@@ -616,6 +663,42 @@ function FeaturedStrip({
 
 export function AboutSection({ dealer }: { dealer: DealerPublic }) {
   if (!dealer.aboutBlurb) return null;
+  const photo =
+    dealer.theme.aboutStyle === "photoPanel" &&
+    dealer.theme.aboutPhoto &&
+    isDealerAssetPath(dealer.theme.aboutPhoto, dealer.id, "about")
+      ? publicFileUrl("dealer-assets", dealer.theme.aboutPhoto)
+      : null;
+  if (photo) {
+    return (
+      <section data-about-photo className="relative isolate overflow-hidden">
+        <img
+          src={photo}
+          alt=""
+          width={1920}
+          height={1080}
+          loading="lazy"
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+        <div className="mx-auto w-full max-w-7xl px-4 py-(--section-y)">
+          {/* a see-through dark panel: white text stays readable on any photo */}
+          <div className="dark flex max-w-xl flex-col gap-6 bg-black/70 p-8 text-white backdrop-blur-[2px] [--background:transparent] [--foreground:white]">
+            <Heading>Welcome to {dealer.name}</Heading>
+            <p className="text-lg whitespace-pre-line">{dealer.aboutBlurb}</p>
+            {dealer.features.about && (
+              <Link
+                prefetch={false}
+                href="/about"
+                className={cn(brandButton, "self-start")}
+              >
+                Read more
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section data-band className="border-y bg-muted/50 dark:bg-card">
       <div className={section}>

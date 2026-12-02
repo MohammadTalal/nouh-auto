@@ -12,6 +12,7 @@ const AS_IS: Record<string, string> = {
 const RESIZE: Partial<Record<AssetKind, number>> = {
   hero: 1920,
   slide: 1920,
+  about: 1920,
   team: 480,
 };
 

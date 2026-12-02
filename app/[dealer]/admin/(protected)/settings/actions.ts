@@ -98,6 +98,7 @@ export async function saveSettingsAction(
         ...parsed.data,
         highlights: current.highlights,
         historyBadge: current.historyBadge,
+        aboutPhoto: current.aboutPhoto,
         footerBadges: current.footerBadges,
         heroSlides: current.heroSlides,
         heroSlideSeconds: current.heroSlideSeconds,
@@ -257,6 +258,29 @@ export async function saveHistoryBadgeAction(
   if (!saved) return { ok: false, error: TRY_AGAIN };
   if (theme.historyBadge && theme.historyBadge !== path) {
     await removeFiles(supabase, "dealer-assets", [theme.historyBadge]);
+  }
+
+  updateTag(`dealer:${dealer.id}`);
+  return { ok: true };
+}
+
+// records the about section's photo, or clears it (SPEC 27.1)
+export async function saveAboutPhotoAction(
+  path: string | null,
+): Promise<ActionResult> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  if (path !== null && !isDealerAssetPath(path, dealer.id, "about")) {
+    return { ok: false, error: TRY_AGAIN };
+  }
+
+  const supabase = await sessionClient();
+  const theme = await currentTheme(supabase, dealer.id);
+  const saved = await adminUpdateDealer(supabase, dealer.id, {
+    theme: { ...theme, aboutPhoto: path ?? undefined },
+  });
+  if (!saved) return { ok: false, error: TRY_AGAIN };
+  if (theme.aboutPhoto && theme.aboutPhoto !== path) {
+    await removeFiles(supabase, "dealer-assets", [theme.aboutPhoto]);
   }
 
   updateTag(`dealer:${dealer.id}`);

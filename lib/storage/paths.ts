@@ -2,7 +2,15 @@
 // "badge" is the logo of the dealer's vehicle history report provider;
 // "seal" is one of the membership badges in the footer
 export type AssetKind =
-  "logo" | "favicon" | "hero" | "team" | "slide" | "badge" | "seal";
+  | "logo"
+  | "favicon"
+  | "hero"
+  | "team"
+  | "slide"
+  | "badge"
+  | "seal"
+  // the photo behind the about section in the Classic theme (SPEC 27.1)
+  | "about";
 export const ASSET_EXTENSIONS = ["webp", "jpg", "png", "svg"] as const;
 
 // dealer asset path with a version, so a replaced file gets a new name (SPEC 6)

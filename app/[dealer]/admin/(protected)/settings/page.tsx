@@ -40,6 +40,7 @@ import {
   deleteHeroSlideAction,
   deleteHeroVideoAction,
   saveAssetAction,
+  saveAboutPhotoAction,
   saveHistoryBadgeAction,
   saveSettingsAction,
   type SettingsKind,
@@ -391,6 +392,19 @@ export default async function AdminSettingsPage({
             save={asset("hero")}
           />
           <HeroPhotoPicker dealerId={dealer.id} save={asset("hero")} />
+          <AssetUploader
+            label="About section photo"
+            hint="A wide photo behind your About section, when Branding shows it on a photo (the Classic theme does)."
+            kind="about"
+            dealerId={dealer.id}
+            currentUrl={
+              theme.aboutPhoto &&
+              isDealerAssetPath(theme.aboutPhoto, dealer.id, "about")
+                ? publicFileUrl("dealer-assets", theme.aboutPhoto)
+                : null
+            }
+            save={saveAboutPhotoAction}
+          />
         </>
       )}
 
