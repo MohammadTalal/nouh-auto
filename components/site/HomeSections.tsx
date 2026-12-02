@@ -753,20 +753,12 @@ export function ReviewsSection({
   if (!dealer.features.reviews || reviews.length === 0) return null;
   return (
     <section className={section}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Heading>What our customers say</Heading>
-        <Link
-          prefetch={false}
-          href="/reviews"
-          className={cn(plainButton, "h-11")}
-        >
-          Read all reviews
-        </Link>
-      </div>
+      <Heading>What our customers say</Heading>
       {dealer.theme.reviewsLayout === "carousel" && reviews.length > 1 ? (
         <Carousel
           label="Customer reviews"
           itemClassName="basis-full sm:basis-1/2 lg:basis-1/3"
+          autoPlay
         >
           {reviews.map((review) => (
             <ReviewCard
