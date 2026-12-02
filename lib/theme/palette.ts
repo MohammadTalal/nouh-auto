@@ -340,6 +340,8 @@ export function paletteVars(theme: PaletteInput): {
   const dark = isDarkColour(background);
   const vars: Record<string, string> = {
     "--site-accent": accent,
+    // the coloured word of a two-tone heading: large text needs 3:1
+    "--heading-accent": ensureContrast(theme.brand, background, 3),
     "--site-accent-foreground": theme.accent
       ? readableOn(accent)
       : (theme.brandForeground ?? readableOn(accent)),

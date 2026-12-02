@@ -67,8 +67,11 @@ const selectClass =
 
 const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000];
 
-// a section heading with a short bar in the accent colour above it
+// a section heading with a short bar in the accent colour above it; with
+// two-tone headings (SPEC 27.1) its last word takes the brand colour
 function Heading({ children }: { children: React.ReactNode }) {
+  const text = Array.isArray(children) ? children.join("") : children;
+  const words = typeof text === "string" ? text.trim().split(/\s+/) : null;
   return (
     <h2 data-heading className="text-3xl font-semibold sm:text-4xl">
       <span
@@ -76,7 +79,14 @@ function Heading({ children }: { children: React.ReactNode }) {
         data-heading-bar
         className="mb-4 block h-1 w-14 rounded-full bg-site-accent"
       />
-      {children}
+      {words && words.length > 1 ? (
+        <>
+          {words.slice(0, -1).join(" ")}{" "}
+          <span data-heading-last>{words.at(-1)}</span>
+        </>
+      ) : (
+        children
+      )}
     </h2>
   );
 }

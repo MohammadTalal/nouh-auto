@@ -13,6 +13,7 @@ const FONTS: Record<Theme["font"], string> = {
   sans: "", // the page default, set on <html> in globals.css
   serif: "font-serif",
   rounded: "font-rounded",
+  titillium: "font-titillium",
 };
 
 // header and footer around every public page, in the dealer's chosen font

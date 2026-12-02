@@ -90,7 +90,11 @@ export async function InventoryListing({
             facets={facets}
             value={filters}
             basePath={basePath}
-            look={dealer.theme.filterStyle}
+            look={
+              dealer.theme.filterStyle === "dropdowns"
+                ? "list"
+                : dealer.theme.filterStyle
+            }
             place={dealer.theme.filterPlace}
           />
 

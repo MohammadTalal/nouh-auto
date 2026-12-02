@@ -35,6 +35,15 @@ export type LookFields = Pick<
   | "heroPosition"
   | "heroTextPosition"
   | "heroSearchPosition"
+  | "menuStyle"
+  | "floatingDock"
+  | "headingTone"
+  | "bodyStyleLook"
+  | "featuredLayout"
+  | "reviewsLayout"
+  | "aboutStyle"
+  | "inventoryView"
+  | "carPageLayout"
 > & {
   headingFont: NonNullable<Theme["headingFont"]>;
   // null: the built-in shade over the top photo
@@ -86,6 +95,15 @@ const BASE: LookFields = {
   heroPosition: "center",
   heroTextPosition: "auto",
   heroSearchPosition: "auto",
+  menuStyle: "flat",
+  floatingDock: "hide",
+  headingTone: "plain",
+  bodyStyleLook: "tiles",
+  featuredLayout: "grid",
+  reviewsLayout: "grid",
+  aboutStyle: "band",
+  inventoryView: "grid",
+  carPageLayout: "standard",
 };
 
 const look = (
@@ -132,6 +150,15 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
     heroPosition: theme.heroPosition,
     heroTextPosition: theme.heroTextPosition,
     heroSearchPosition: theme.heroSearchPosition,
+    menuStyle: theme.menuStyle,
+    floatingDock: theme.floatingDock,
+    headingTone: theme.headingTone,
+    bodyStyleLook: theme.bodyStyleLook,
+    featuredLayout: theme.featuredLayout,
+    reviewsLayout: theme.reviewsLayout,
+    aboutStyle: theme.aboutStyle,
+    inventoryView: theme.inventoryView,
+    carPageLayout: theme.carPageLayout,
   };
 }
 
@@ -146,7 +173,7 @@ export const LOOKS: Look[] = [
     radius: "sm",
     cardStyle: "shadow",
   }),
-  look("Classic", "Soft colour and serif headings.", "Soft tint", {
+  look("Traditional", "Soft colour and serif headings.", "Soft tint", {
     headingFont: "serif",
     radius: "sm",
     heroLayout: "centered",

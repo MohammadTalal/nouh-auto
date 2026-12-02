@@ -367,6 +367,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   ["sans", "Modern (sans)"],
                   ["serif", "Classic (serif)"],
                   ["rounded", "Friendly (rounded)"],
+                  ["titillium", "Titillium (Classic)"],
                 ]}
               />
               <Choice
@@ -496,6 +497,30 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   ["standard", "Logo left, menu right"],
                   ["centered", "Logo in the middle"],
                   ["overlay", "See-through over the top photo"],
+                  [
+                    "classic",
+                    "Black band with contact details, menu bar below",
+                  ],
+                ]}
+              />
+              <Choice
+                name="menuStyle"
+                label="Menu links"
+                value={look.menuStyle}
+                onChange={(menuStyle) => setLook({ ...look, menuStyle })}
+                options={[
+                  ["flat", "One row of links"],
+                  ["grouped", "Grouped in dropdowns"],
+                ]}
+              />
+              <Choice
+                name="floatingDock"
+                label="Side buttons"
+                value={look.floatingDock}
+                onChange={(floatingDock) => setLook({ ...look, floatingDock })}
+                options={[
+                  ["hide", "Do not show"],
+                  ["show", "Call, map and social buttons at the side"],
                 ]}
               />
             </div>
@@ -766,6 +791,30 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 ]}
               />
               <Choice
+                name="inventoryView"
+                label="Inventory page starts with"
+                value={look.inventoryView}
+                onChange={(inventoryView) =>
+                  setLook({ ...look, inventoryView })
+                }
+                options={[
+                  ["grid", "A grid of cards"],
+                  ["list", "A list with the details of each car"],
+                ]}
+              />
+              <Choice
+                name="carPageLayout"
+                label="Car page layout"
+                value={look.carPageLayout}
+                onChange={(carPageLayout) =>
+                  setLook({ ...look, carPageLayout })
+                }
+                options={[
+                  ["standard", "Photos and price side by side"],
+                  ["classic", "Photo grid, detail tiles, price box"],
+                ]}
+              />
+              <Choice
                 name="cardRatio"
                 label="Car photo shape"
                 value={look.cardRatio}
@@ -808,6 +857,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   ["card", "Inside a card"],
                   ["boxes", "Each group in its own box"],
                   ["chips", "Round buttons (chips)"],
+                  ["dropdowns", "Dropdowns above the cars"],
                 ]}
               />
               <Choice
@@ -946,6 +996,62 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   ["bar", "Left, with a colour bar"],
                   ["plain", "Left, no bar"],
                   ["centered", "Centred"],
+                ]}
+              />
+              <Choice
+                name="headingTone"
+                label="Section heading words"
+                value={look.headingTone}
+                onChange={(headingTone) => setLook({ ...look, headingTone })}
+                options={[
+                  ["plain", "As written"],
+                  ["twoTone", "Capitals, last word in the primary colour"],
+                ]}
+              />
+              <Choice
+                name="bodyStyleLook"
+                label="Search by body style"
+                value={look.bodyStyleLook}
+                onChange={(bodyStyleLook) =>
+                  setLook({ ...look, bodyStyleLook })
+                }
+                options={[
+                  ["tiles", "Tiles"],
+                  ["drawings", "Car drawings"],
+                ]}
+              />
+              <Choice
+                name="featuredLayout"
+                label="Featured cars"
+                value={look.featuredLayout}
+                onChange={(featuredLayout) =>
+                  setLook({ ...look, featuredLayout })
+                }
+                options={[
+                  ["grid", "A grid"],
+                  ["carousel", "A carousel with arrows"],
+                ]}
+              />
+              <Choice
+                name="reviewsLayout"
+                label="Reviews on the home page"
+                value={look.reviewsLayout}
+                onChange={(reviewsLayout) =>
+                  setLook({ ...look, reviewsLayout })
+                }
+                options={[
+                  ["grid", "A grid"],
+                  ["carousel", "A carousel with arrows"],
+                ]}
+              />
+              <Choice
+                name="aboutStyle"
+                label="About section"
+                value={look.aboutStyle}
+                onChange={(aboutStyle) => setLook({ ...look, aboutStyle })}
+                options={[
+                  ["band", "A coloured band"],
+                  ["photoPanel", "On a photo, with a dark panel"],
                 ]}
               />
               <Choice

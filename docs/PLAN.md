@@ -198,7 +198,7 @@ Goal: the dealer's Google reviews imported every week into a Customer reviews ta
 Goal: a "Classic" preset that makes a dealer site look like nouhauto.ca, built only from our own components and stored values. Read §27 and `docs/design/classic-theme.md` first.
 
 - [x] **4C.1 Docs** §27, this phase, the design study.
-- [ ] **4C.2 Font and headings** Titillium Web as a font choice (loaded only when used), two-tone section headings.
+- [x] **4C.2 Font and headings** Titillium Web as a font choice (loaded only when used), two-tone section headings.
 - [ ] **4C.3 Header** The classic header band and menu bar, grouped dropdown menus, the floating dock (§27.1).
 - [ ] **4C.4 Home sections** Body-style drawings, the about photo panel, the dark search band.
 - [ ] **4C.5 Carousels** Featured cars and reviews, with arrows, dots, keyboard use and reduced motion.

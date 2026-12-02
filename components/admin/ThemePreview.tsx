@@ -24,6 +24,7 @@ const FONTS: Record<Theme["font"], string> = {
   sans: "font-sans",
   serif: "font-serif",
   rounded: "font-rounded",
+  titillium: "font-titillium",
 };
 const CARDS: Record<Theme["cardStyle"], string> = {
   outline: "border bg-card",

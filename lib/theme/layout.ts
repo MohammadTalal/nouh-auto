@@ -11,6 +11,7 @@ type Layout = Pick<
   | "headingStyle"
   | "headingFont"
   | "motion"
+  | "headingTone"
 >;
 
 // classes for the wrapper around the public site (rules in globals.css)
@@ -26,6 +27,7 @@ export function siteClasses(theme: Layout, dark: boolean): string {
     theme.spacing !== "normal" && `spacing-${theme.spacing}`,
     theme.headingStyle !== "bar" && `headings-${theme.headingStyle}`,
     theme.motion !== "off" && `motion-${theme.motion}`,
+    theme.headingTone === "twoTone" && "headings-two-tone",
   ]
     .filter(Boolean)
     .join(" ");

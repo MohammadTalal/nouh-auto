@@ -26,7 +26,7 @@ export const HERO_LAYOUTS = [
 ] as const;
 // layout choices; the first value of each is the default
 export const LAYOUT_OPTIONS = {
-  headerStyle: ["standard", "centered", "overlay"],
+  headerStyle: ["standard", "centered", "overlay", "classic"],
   cardLayout: ["standard", "overlay", "compact", "list"],
   columns: ["3", "2", "4"],
   buttonShape: ["match", "pill"],
@@ -48,7 +48,7 @@ export const LAYOUT_OPTIONS = {
   // a strip with the address, right above the footer
   footerAddressBar: ["hide", "show"],
   // the car filters on the inventory pages: how they look and where they sit
-  filterStyle: ["list", "card", "boxes", "chips"],
+  filterStyle: ["list", "card", "boxes", "chips", "dropdowns"],
   filterPlace: ["left", "right", "top"],
   // the thin bar above the menu: what it shows and where the text sits
   topBarContent: ["both", "address", "phone", "none"],
@@ -98,6 +98,16 @@ export const LAYOUT_OPTIONS = {
   sectionBackground: ["theme", "single", "alternate"],
   // movement on the public site; a visitor who asked for reduced motion gets none
   motion: ["off", "subtle", "lively"],
+  // the Classic theme's parts (SPEC 27.1); each is off for every other look
+  menuStyle: ["flat", "grouped"],
+  floatingDock: ["hide", "show"],
+  headingTone: ["plain", "twoTone"],
+  bodyStyleLook: ["tiles", "drawings"],
+  featuredLayout: ["grid", "carousel"],
+  reviewsLayout: ["grid", "carousel"],
+  aboutStyle: ["band", "photoPanel"],
+  inventoryView: ["grid", "list"],
+  carPageLayout: ["standard", "classic"],
 } as const;
 export const LAYOUT_KEYS = Object.keys(LAYOUT_OPTIONS) as Array<
   keyof typeof LAYOUT_OPTIONS
@@ -158,7 +168,10 @@ export const themeSchema = z.object({
   brand: hexColor.default("#1f2937"),
   brandForeground: hexColor.optional(),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
-  font: z.enum(["sans", "serif", "rounded"]).default("sans"),
+  font: z
+    .enum(["sans", "serif", "rounded", "titillium"])
+    .default("sans")
+    .catch("sans"),
   style: z.enum(["light", "dark"]).default("light"),
   // the rest of the palette; unset colours follow the style
   secondary: hexColor.optional(),
@@ -250,6 +263,36 @@ export const themeSchema = z.object({
   sectionColourA: hexColor.optional().catch(undefined),
   sectionColourB: hexColor.optional().catch(undefined),
   motion: z.enum(LAYOUT_OPTIONS.motion).default("off").catch("off"),
+  menuStyle: z.enum(LAYOUT_OPTIONS.menuStyle).default("flat").catch("flat"),
+  floatingDock: z
+    .enum(LAYOUT_OPTIONS.floatingDock)
+    .default("hide")
+    .catch("hide"),
+  headingTone: z
+    .enum(LAYOUT_OPTIONS.headingTone)
+    .default("plain")
+    .catch("plain"),
+  bodyStyleLook: z
+    .enum(LAYOUT_OPTIONS.bodyStyleLook)
+    .default("tiles")
+    .catch("tiles"),
+  featuredLayout: z
+    .enum(LAYOUT_OPTIONS.featuredLayout)
+    .default("grid")
+    .catch("grid"),
+  reviewsLayout: z
+    .enum(LAYOUT_OPTIONS.reviewsLayout)
+    .default("grid")
+    .catch("grid"),
+  aboutStyle: z.enum(LAYOUT_OPTIONS.aboutStyle).default("band").catch("band"),
+  inventoryView: z
+    .enum(LAYOUT_OPTIONS.inventoryView)
+    .default("grid")
+    .catch("grid"),
+  carPageLayout: z
+    .enum(LAYOUT_OPTIONS.carPageLayout)
+    .default("standard")
+    .catch("standard"),
   heroPosition: z
     .enum(LAYOUT_OPTIONS.heroPosition)
     .default("center")

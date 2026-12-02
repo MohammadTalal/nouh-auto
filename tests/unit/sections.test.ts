@@ -79,3 +79,27 @@ describe("section backgrounds", () => {
     expect(sections).toEqual([{ key: "hero", enabled: true }]);
   });
 });
+
+describe("two-tone headings", () => {
+  it("keep the brand colour where it reads, and adjust it where it does not", async () => {
+    const { paletteVars, contrast } = await import("@/lib/theme/palette");
+    // gold on a dark page: readable as it is
+    const dark = paletteVars({ brand: "#cdab54", background: "#51514f" });
+    expect(dark.vars["--heading-accent"]).toBe("#cdab54");
+    // gold on white is too faint: darkened until it reads as large text
+    const light = paletteVars({ brand: "#cdab54", background: "#ffffff" });
+    expect(light.vars["--heading-accent"]).not.toBe("#cdab54");
+    expect(
+      contrast(light.vars["--heading-accent"], "#ffffff"),
+    ).toBeGreaterThanOrEqual(3);
+    // a section with its own colour gets its own heading colour
+    const surface = sectionSurface(
+      { ...theme, brand: "#cdab54" },
+      0,
+      "#ffffff",
+    )!;
+    expect(
+      contrast(surface.vars["--heading-accent"], "#ffffff"),
+    ).toBeGreaterThanOrEqual(3);
+  });
+});

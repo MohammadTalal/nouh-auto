@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import {
+  Barlow_Condensed,
+  Geist,
+  Geist_Mono,
+  Titillium_Web,
+} from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,6 +17,14 @@ const display = Barlow_Condensed({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["600", "700"],
+});
+
+// the Classic theme's font; not preloaded, so only its sites download it
+const titillium = Titillium_Web({
+  variable: "--font-titillium",
+  subsets: ["latin"],
+  weight: ["300", "400", "600", "700"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -28,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${titillium.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

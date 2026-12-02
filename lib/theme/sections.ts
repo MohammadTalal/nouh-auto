@@ -1,6 +1,6 @@
 // Home page section backgrounds (Settings, Branding): the theme's own, one
 // colour, or two colours that take turns. A section can set its own. Pure.
-import { paletteVars } from "./palette";
+import { ensureContrast, paletteVars } from "./palette";
 import type { HomeSections, Theme } from "@/lib/validation/dealer-settings";
 
 export type SectionSurface = {
@@ -12,6 +12,7 @@ export type SectionSurface = {
 
 // only the colours of the surface; the dealer's brand and accent stay as they are
 const SURFACE_KEYS = [
+  "--heading-accent",
   "--background",
   "--foreground",
   "--card",
@@ -33,6 +34,8 @@ const SURFACE_KEYS = [
 
 export function surfaceFor(background: string, brand: string): SectionSurface {
   const { vars, dark } = paletteVars({ brand, background });
+  // the two-tone heading word keeps reading on this section's own colour
+  vars["--heading-accent"] = ensureContrast(brand, background, 3);
   return {
     background,
     vars: Object.fromEntries(SURFACE_KEYS.map((key) => [key, vars[key]])),
