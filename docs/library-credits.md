@@ -28,3 +28,7 @@ Do not add a file here without recording its source and licence.
 | `red-car-garage`   | https://www.pexels.com/video/red-bmw-car-inside-the-parking-garage-14481511/ | Emre Vonal                                             |
 | `sports-cars-hall` | https://www.pexels.com/video/sports-cars-in-hall-14228182/                   | Amar Preciado                                          |
 | `white-sports-car` | https://www.pexels.com/video/29498827/                                       | not recorded: the page could not be read on 2026-12-01 |
+
+## Social icons
+
+The outline logos for social links (`components/site/SocialIcon.tsx`) are from Tabler Icons, MIT licence: https://tabler.io/icons

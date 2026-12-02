@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AddressBar, FOOTER_TONES } from "@/components/site/AddressBar";
 import { HoursTable } from "@/components/site/HoursTable";
+import { SOCIAL_NAMES, SocialIcon } from "@/components/site/SocialIcon";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
 import { siteNavItems } from "@/lib/inventory/links";
@@ -9,15 +10,6 @@ import { currentYear } from "@/lib/site/year";
 import { isDealerAssetPath } from "@/lib/storage/paths";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { cn } from "@/lib/utils";
-
-const SOCIAL_LABELS: Record<string, string> = {
-  instagram: "Instagram",
-  facebook: "Facebook",
-  tiktok: "TikTok",
-  youtube: "YouTube",
-  x: "X",
-  googleBusiness: "Google",
-};
 
 // The footer's colours are the "secondary" pair. A different tone swaps what
 // that pair means inside the footer, so every class below keeps working.
@@ -55,7 +47,7 @@ export async function SiteFooter({ dealer }: { dealer: DealerPublic }) {
     theme.footerSocials === "hide"
       ? []
       : Object.entries(dealer.socials).filter(
-          (entry): entry is [string, string] =>
+          (entry): entry is [keyof typeof SOCIAL_NAMES, string] =>
             typeof entry[1] === "string" && entry[1].startsWith("https://"),
         );
   const links = [
@@ -87,7 +79,7 @@ export async function SiteFooter({ dealer }: { dealer: DealerPublic }) {
     <ul
       className={cn(
         "flex flex-wrap",
-        theme.footerSocials === "buttons" ? "gap-2 pt-2" : "gap-x-4",
+        theme.footerSocials === "buttons" ? "gap-2 pt-2" : "gap-1",
         centered && "justify-center",
       )}
     >
@@ -97,13 +89,15 @@ export async function SiteFooter({ dealer }: { dealer: DealerPublic }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className={
-              theme.footerSocials === "buttons"
-                ? "flex min-h-11 items-center rounded-full border border-site-secondary-foreground/30 px-4 text-sm hover:bg-site-secondary-foreground/10"
-                : linkClass
-            }
+            aria-label={SOCIAL_NAMES[key]}
+            title={SOCIAL_NAMES[key]}
+            className={cn(
+              "flex size-11 items-center justify-center rounded-full transition-colors hover:bg-site-secondary-foreground/10",
+              theme.footerSocials === "buttons" &&
+                "border border-site-secondary-foreground/30",
+            )}
           >
-            {SOCIAL_LABELS[key] ?? key}
+            <SocialIcon network={key} />
           </a>
         </li>
       ))}

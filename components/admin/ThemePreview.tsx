@@ -15,6 +15,7 @@ import {
   type Palette,
 } from "@/lib/theme/palette";
 import type { PreviewPart } from "@/lib/theme/preview-parts";
+import { SocialIcon } from "@/components/site/SocialIcon";
 import { sectionSurface } from "@/lib/theme/sections";
 import { cn } from "@/lib/utils";
 import type { Theme } from "@/lib/validation/dealer-settings";
@@ -203,6 +204,8 @@ export function ThemePreview({
   }, [focus]);
 
   const { vars, dark } = paletteVars(theme);
+  // the Visit us part shows a map, so the address strip sits on it, not above the footer
+  const previewHasMap = theme.visitContent !== "details";
   // the section colours from Settings, in the order the sections show below
   const surface = (place: number) => {
     const found = sectionSurface(theme, place);
@@ -500,7 +503,7 @@ export function ThemePreview({
       )}
 
       {(() => {
-        const showMap = theme.visitContent !== "details";
+        const showMap = previewHasMap;
         const details = theme.visitContent !== "map";
         const beside =
           details &&
@@ -508,15 +511,31 @@ export function ThemePreview({
         const mapFirst =
           theme.visitMapPlace === "left" || theme.visitMapPlace === "top";
         const full = showMap && !beside && theme.visitMapSize === "full";
+        // the address strip, when it is on, is the top edge of the map
         const mapBox = showMap && (
           <span
             className={cn(
-              "flex items-center justify-center bg-[linear-gradient(135deg,var(--muted),var(--border))] text-[0.65rem] text-muted-foreground",
-              beside ? "h-20 flex-1" : "h-16 w-full",
-              full ? "-mx-4 w-auto" : "rounded",
+              "flex flex-col overflow-hidden",
+              beside ? "flex-1" : "w-full",
+              full ? "-mx-4 w-auto" : "rounded border",
             )}
           >
-            Map
+            {theme.footerAddressBar === "show" && (
+              <span
+                style={FOOTER_TONES[theme.footerTone]}
+                className="bg-site-secondary px-2 py-1 text-[0.6rem] font-semibold text-site-secondary-foreground"
+              >
+                We are located at your address
+              </span>
+            )}
+            <span
+              className={cn(
+                "flex items-center justify-center bg-[linear-gradient(135deg,var(--muted),var(--border))] text-[0.65rem] text-muted-foreground",
+                beside ? "min-h-20 flex-1" : "h-16",
+              )}
+            >
+              Map
+            </span>
           </span>
         );
         const detailsBox = details && (
@@ -624,7 +643,7 @@ export function ThemePreview({
       </div>
 
       <div data-part="footer" style={FOOTER_TONES[theme.footerTone]}>
-        {theme.footerAddressBar === "show" && (
+        {theme.footerAddressBar === "show" && !previewHasMap && (
           <p className="bg-site-secondary px-4 py-1.5 text-center text-xs font-semibold text-site-secondary-foreground">
             We are located at your address
           </p>
@@ -675,14 +694,20 @@ export function ThemePreview({
                   <p className="opacity-75">Address · Phone</p>
                 )}
                 {theme.footerSocials !== "hide" && (
-                  <p
-                    className={cn(
-                      "mt-1 opacity-75",
-                      theme.footerSocials === "buttons" &&
-                        "inline-block rounded-full border px-2",
+                  <p className="mt-1 flex gap-1 opacity-75">
+                    {(["instagram", "facebook", "youtube"] as const).map(
+                      (network) => (
+                        <span
+                          key={network}
+                          className={cn(
+                            "flex size-5 items-center justify-center rounded-full",
+                            theme.footerSocials === "buttons" && "border",
+                          )}
+                        >
+                          <SocialIcon network={network} className="size-3" />
+                        </span>
+                      ),
                     )}
-                  >
-                    Instagram
                   </p>
                 )}
               </div>

@@ -170,7 +170,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:items-start">
       <div
-        className="flex min-w-0 flex-col gap-8"
+        // labels in bold so each choice is easy to find
+        className="flex min-w-0 flex-col gap-8 [&_[data-slot=label]]:font-semibold"
         // the preview scrolls to, and points out, the part that was just changed
         onChangeCapture={(event) => {
           const part = previewPart(event.target as Element);
@@ -348,8 +349,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
             Grouped by the part of the site. Click a heading to close or open
             its group.
           </p>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Fonts and shapes"}
               <ChevronDown
                 aria-hidden
@@ -426,8 +427,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
             </div>
           </details>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Top bar and menu"}
               <ChevronDown
                 aria-hidden
@@ -499,8 +500,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
             </div>
           </details>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Top of the home page"}
               <ChevronDown
                 aria-hidden
@@ -732,8 +733,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               </div>
             </div>
           </details>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Car cards"}
               <ChevronDown
                 aria-hidden
@@ -788,8 +789,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
             </div>
           </details>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Car filters"}
               <ChevronDown
                 aria-hidden
@@ -822,8 +823,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
               />
             </div>
           </details>
-          <details open className="group rounded-lg border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-medium [&::-webkit-details-marker]:hidden">
+          <details open className="group overflow-hidden rounded-lg border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-zinc-200 px-3 font-semibold text-foreground hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 [&::-webkit-details-marker]:hidden">
               {"Sections and footer"}
               <ChevronDown
                 aria-hidden
@@ -1025,8 +1026,8 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                   setLook({ ...look, footerSocials })
                 }
                 options={[
-                  ["text", "Plain links"],
-                  ["buttons", "Round buttons"],
+                  ["text", "Icons"],
+                  ["buttons", "Icons in circles"],
                   ["hide", "Do not show"],
                 ]}
               />

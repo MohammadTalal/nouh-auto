@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { DealerPublic } from "@/lib/db/models";
 
@@ -27,7 +28,7 @@ export function addressLine(dealer: DealerPublic): string {
     .join(", ");
 }
 
-// "We are located at ...": above the map when the page has one, else on top of the footer
+// "We are located at ...": the top edge of the map when the page has one, else on top of the footer
 export function AddressBar({
   dealer,
   place,
@@ -37,6 +38,18 @@ export function AddressBar({
 }) {
   const line = addressLine(dealer);
   if (dealer.theme.footerAddressBar !== "show" || !line) return null;
+  if (place === "map") {
+    return (
+      <p
+        data-address-bar="map"
+        style={FOOTER_TONES[dealer.theme.footerTone]}
+        className="flex items-center gap-2 bg-site-secondary px-4 py-3 font-semibold text-site-secondary-foreground"
+      >
+        <MapPin aria-hidden className="size-5 shrink-0" />
+        <span>We are located at {line}</span>
+      </p>
+    );
+  }
   return (
     <p
       data-address-bar={place}

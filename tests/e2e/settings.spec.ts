@@ -56,9 +56,7 @@ test("the home page and the info pages show the dealer's content", async ({
   await expect(page.getByRole("rowheader", { name: "Monday" })).toBeVisible();
   // the map does not load with the page, only when the visitor scrolls to it
   await expect(page.getByTitle("Map showing North Star Auto")).toHaveCount(0);
-  await page
-    .getByRole("heading", { name: "Visit us" })
-    .scrollIntoViewIfNeeded();
+  await page.locator("[data-visit-map]").scrollIntoViewIfNeeded();
   await expect(page.getByTitle("Map showing North Star Auto")).toBeVisible();
 
   await page.goto("/team");
@@ -1064,12 +1062,26 @@ test("the address strip sits right above the map, and only once", async ({
   ).toHaveCount(1);
   const bar = page.locator('[data-address-bar="map"]');
   await expect(bar).toBeVisible();
-  // the next thing after the strip is the Visit us section with the map
+  // the strip is the top edge of the map card, inside the Visit us section
+  const mapCard = page.locator("[data-visit-map]");
+  await expect(mapCard.locator("> :first-child")).toHaveAttribute(
+    "data-address-bar",
+    "map",
+  );
   await expect(
-    bar
-      .locator("xpath=following-sibling::section[1]")
-      .getByRole("heading", { name: "Visit us" }),
-  ).toBeVisible();
+    page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: "Visit us" }) })
+      .locator('[data-address-bar="map"]'),
+  ).toHaveCount(1);
+  // nothing between the strip and the map
+  const gap = await mapCard.evaluate((card) => {
+    const [strip, map] = [...card.children];
+    return (
+      map.getBoundingClientRect().top - strip.getBoundingClientRect().bottom
+    );
+  });
+  expect(Math.abs(gap)).toBeLessThan(1);
   await expect(page.locator('[data-address-bar="footer"]')).toBeHidden();
 
   // a page without a map keeps the strip on top of the footer
@@ -1244,4 +1256,30 @@ test("motion: subtle and lively move the site, never the admin, never with reduc
   await save(page);
   await page.goto("/");
   await expect(page.locator("[data-reveal]")).toHaveCount(0);
+});
+
+test("social links show as icons with their names for screen readers", async ({
+  page,
+}) => {
+  await login(page);
+  const setInstagram = async (value: string) => {
+    await page.goto("/admin/settings?tab=profile");
+    await page.getByLabel("Instagram", { exact: true }).fill(value);
+    await save(page);
+  };
+  await setInstagram("https://www.instagram.com/example");
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const links = footer.locator('a[target="_blank"][aria-label]');
+  const count = await links.count();
+  expect(count).toBeGreaterThan(0);
+  for (let at = 0; at < count; at++) {
+    const link = links.nth(at);
+    await expect(link.locator("svg")).toHaveCount(1);
+    expect((await link.innerText()).trim()).toBe("");
+    expect(await link.getAttribute("aria-label")).toMatch(
+      /^(Instagram|Facebook|TikTok|YouTube|X|Google)$/,
+    );
+  }
+  await setInstagram("");
 });

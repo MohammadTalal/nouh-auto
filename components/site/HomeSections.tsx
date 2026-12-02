@@ -7,6 +7,7 @@ import {
   CreditCard,
   KeyRound,
   MapPin,
+  Navigation,
   Phone,
   Repeat,
   Search,
@@ -675,70 +676,105 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
   const beside =
     details && (visitMapPlace === "left" || visitMapPlace === "right");
   const full = showMap && !beside && visitMapSize === "full";
+  // the map card: the address strip, when it is on, is its top edge
   const mapBlock = showMap && (
-    <MapEmbed
-      dealer={dealer}
+    <div
+      data-visit-map
       className={cn(
-        beside ? "aspect-[4/3]" : "aspect-[4/3] md:aspect-[21/9]",
-        full ? "rounded-none" : "rounded-lg",
+        "flex flex-col overflow-hidden",
+        !full && "rounded-2xl border shadow-sm",
       )}
-    />
+    >
+      <AddressBar dealer={dealer} place="map" />
+      <MapEmbed
+        dealer={dealer}
+        className={cn(
+          "rounded-none",
+          beside
+            ? "aspect-[4/3] md:aspect-auto md:min-h-80 md:flex-1"
+            : "aspect-[4/3] md:aspect-[21/9]",
+        )}
+      />
+    </div>
+  );
+  const directions = address.length > 0 && (
+    <a
+      href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.join(", "))}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(brandButton, "gap-2 self-start")}
+    >
+      <Navigation aria-hidden className="size-5" />
+      Get directions
+    </a>
   );
   const detailsBlock = details && (
-    <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
+    <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6 shadow-sm">
       {showAddress && (
-        <address className="text-lg not-italic">
-          {address.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </address>
+        <div className="flex gap-3">
+          <MapPin aria-hidden className="mt-1 size-5 shrink-0 text-brand" />
+          <address className="text-lg not-italic">
+            {address.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </address>
+        </div>
       )}
-      {showHours && <HoursTable dealer={dealer} />}
+      {dealer.phone && (
+        <a
+          href={telHref(dealer.phone)}
+          className="flex min-h-11 items-center gap-3 text-lg font-semibold hover:underline"
+        >
+          <Phone aria-hidden className="size-5 shrink-0 text-brand" />
+          {dealer.phone}
+        </a>
+      )}
+      {showHours && (
+        <div className="flex flex-col gap-2 border-t pt-5">
+          <p className="flex items-center gap-3 font-semibold">
+            <Clock aria-hidden className="size-5 shrink-0 text-brand" />
+            Opening hours
+          </p>
+          <HoursTable dealer={dealer} />
+        </div>
+      )}
+      {showAddress && directions}
     </div>
   );
   const mapFirst = visitMapPlace === "left" || visitMapPlace === "top";
 
-  // the address bar sits right above the section that holds the map
-  const bar = showMap && <AddressBar dealer={dealer} place="map" />;
-
   // the map from edge to edge of the screen, with the rest in the usual column
   if (full) {
     return (
-      <>
-        {bar}
-        <section className="flex w-full flex-col gap-8 py-(--section-y)">
-          <div className="mx-auto w-full max-w-7xl px-4">
-            <Heading>Visit us</Heading>
-          </div>
-          {mapFirst && mapBlock}
-          {detailsBlock && (
-            <div className="mx-auto w-full max-w-7xl px-4">{detailsBlock}</div>
-          )}
-          {!mapFirst && mapBlock}
-        </section>
-      </>
+      <section className="flex w-full flex-col gap-8 py-(--section-y)">
+        <div className="mx-auto w-full max-w-7xl px-4">
+          <Heading>Visit us</Heading>
+        </div>
+        {mapFirst && mapBlock}
+        {detailsBlock && (
+          <div className="mx-auto w-full max-w-7xl px-4">{detailsBlock}</div>
+        )}
+        {!mapFirst && mapBlock}
+      </section>
     );
   }
 
   return (
-    <>
-      {bar}
-      <section className={section}>
-        <Heading>Visit us</Heading>
-        <div
-          className={cn(
-            "grid gap-8",
-            beside && showMap && "md:grid-cols-2",
-            // a single block does not need the whole width unless asked
-            !beside && visitMapSize === "normal" && "mx-auto w-full max-w-4xl",
-          )}
-        >
-          {mapFirst && mapBlock}
-          {detailsBlock}
-          {!mapFirst && mapBlock}
-        </div>
-      </section>
-    </>
+    <section className={section}>
+      <Heading>Visit us</Heading>
+      <div
+        className={cn(
+          "grid gap-6 md:gap-8",
+          beside && showMap && "md:grid-cols-2 md:items-stretch",
+          // a single block does not need the whole width unless asked
+          !beside && visitMapSize === "normal" && "mx-auto w-full max-w-4xl",
+        )}
+      >
+        {mapFirst && mapBlock}
+        {detailsBlock}
+        {!mapFirst && mapBlock}
+      </div>
+    </section>
   );
 }
 
