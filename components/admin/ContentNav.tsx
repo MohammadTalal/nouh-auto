@@ -2,16 +2,11 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  ["reviews", "Reviews"],
   ["team", "Team"],
   ["pages", "Pages"],
 ] as const;
 
-export function ContentNav({
-  current,
-}: {
-  current: "reviews" | "team" | "pages";
-}) {
+export function ContentNav({ current }: { current: "team" | "pages" }) {
   return (
     <nav aria-label="Content" className="flex flex-wrap gap-1 border-b pb-2">
       {ITEMS.map(([key, label]) => (

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function AdminContentPage() {
-  redirect("/admin/content/reviews");
+  redirect("/admin/content/team");
 }

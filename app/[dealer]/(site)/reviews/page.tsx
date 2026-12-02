@@ -28,7 +28,12 @@ export default async function ReviewsPage({
       title={() => "Customer reviews"}
       isOn={(dealer) => dealer.features.reviews}
     >
-      {async (dealer) => <ReviewList reviews={await listReviews(dealer.id)} />}
+      {async (dealer) => (
+        <ReviewList
+          reviews={await listReviews(dealer.id)}
+          googleUrl={dealer.googleMapsUrl}
+        />
+      )}
     </InfoPage>
   );
 }

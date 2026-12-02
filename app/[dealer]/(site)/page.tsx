@@ -11,7 +11,7 @@ import {
   LocationSection,
   ReviewsSection,
 } from "@/components/site/HomeSections";
-import { listReviews } from "@/lib/db/content";
+import { listHomeReviews } from "@/lib/db/content";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { getFacets, listFeaturedVehicles } from "@/lib/db/vehicles";
 import { autoDealerLd } from "@/lib/seo/jsonld";
@@ -50,7 +50,7 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
     keys.includes("bodyStyles") || keys.includes("hero")
       ? getFacets(dealer.id, "available")
       : null,
-    keys.includes("reviews") ? listReviews(dealer.id) : [],
+    keys.includes("reviews") ? listHomeReviews(dealer.id) : [],
   ]);
 
   const section = (key: (typeof keys)[number]) => {

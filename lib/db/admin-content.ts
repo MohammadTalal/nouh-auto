@@ -1,42 +1,16 @@
 import { publicFileUrl } from "@/lib/storage/urls";
 import type { SessionClient } from "@/lib/supabase/session";
-import type {
-  PageValues,
-  ReviewValues,
-  TeamValues,
-} from "@/lib/validation/forms";
+import type { PageValues, TeamValues } from "@/lib/validation/forms";
 import type { PageKey } from "./content";
 
-type ListTable = "reviews" | "team_members";
+type ListTable = "team_members";
 
-export type AdminReview = ReviewValues & { id: string; isPublished: boolean };
 export type AdminTeamMember = TeamValues & {
   id: string;
   isPublished: boolean;
   photoUrl: string | null;
 };
 export type AdminPage = PageValues & { key: PageKey };
-
-export async function adminListReviews(
-  supabase: SessionClient,
-  dealerId: string,
-): Promise<AdminReview[]> {
-  const { data } = await supabase
-    .from("reviews")
-    .select("*")
-    .eq("dealer_id", dealerId)
-    .order("sort_order")
-    .order("created_at");
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    author: row.author,
-    rating: row.rating ?? undefined,
-    body: row.body,
-    source: row.source_label ?? undefined,
-    reviewDate: row.review_date ?? undefined,
-    isPublished: row.is_published,
-  }));
-}
 
 export async function adminListTeam(
   supabase: SessionClient,
@@ -73,37 +47,6 @@ async function nextOrder(
     .limit(1)
     .maybeSingle();
   return (data?.sort_order ?? -1) + 1;
-}
-
-// adds a review, or saves an existing one when id is given
-export async function adminSaveReview(
-  supabase: SessionClient,
-  dealerId: string,
-  id: string | null,
-  values: ReviewValues,
-): Promise<boolean> {
-  const columns = {
-    author: values.author,
-    rating: values.rating ?? null,
-    body: values.body,
-    source_label: values.source ?? null,
-    review_date: values.reviewDate ?? null,
-  };
-  if (id) {
-    const { data } = await supabase
-      .from("reviews")
-      .update(columns)
-      .eq("dealer_id", dealerId)
-      .eq("id", id)
-      .select("id");
-    return (data?.length ?? 0) === 1;
-  }
-  const { error } = await supabase.from("reviews").insert({
-    ...columns,
-    dealer_id: dealerId,
-    sort_order: await nextOrder(supabase, "reviews", dealerId),
-  });
-  return !error;
 }
 
 // adds a team member, or saves an existing one when id is given
@@ -180,18 +123,6 @@ export async function adminMove(
         .eq("id", rowId),
     ),
   );
-}
-
-export async function adminDeleteReview(
-  supabase: SessionClient,
-  dealerId: string,
-  id: string,
-): Promise<void> {
-  await supabase
-    .from("reviews")
-    .delete()
-    .eq("dealer_id", dealerId)
-    .eq("id", id);
 }
 
 // deletes a team member and returns their photo path, if any

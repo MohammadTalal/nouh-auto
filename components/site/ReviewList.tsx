@@ -1,7 +1,26 @@
-import { Star } from "lucide-react";
+import { ExternalLink, Star } from "lucide-react";
 import type { Review } from "@/lib/db/content";
+import { cn } from "@/lib/utils";
 
-export function ReviewList({ reviews }: { reviews: Review[] }) {
+const day = (date: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+
+// Published reviews, shown exactly as written. A Google review carries the
+// "Google" label and a link to the dealer's Google page (SPEC 26.2).
+export function ReviewList({
+  reviews,
+  googleUrl,
+  clamp = false,
+}: {
+  reviews: Review[];
+  googleUrl: string | null;
+  // the home page shortens long reviews; the reviews page shows them whole
+  clamp?: boolean;
+}) {
   if (reviews.length === 0) {
     return <p className="text-muted-foreground">No reviews yet.</p>;
   }
@@ -11,8 +30,37 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
       {reviews.map((review) => (
         <li
           key={review.id}
+          data-review={review.source}
           className="flex flex-col gap-3 rounded-lg border bg-card p-5"
         >
+          <div className="flex items-center gap-3">
+            {review.photoUrl ? (
+              <img
+                src={review.photoUrl}
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="size-10 shrink-0 rounded-full bg-muted object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold"
+              >
+                {review.author.charAt(0)}
+              </span>
+            )}
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate font-medium">{review.author}</span>
+              {review.reviewDate && (
+                <span className="text-sm text-muted-foreground">
+                  {day(review.reviewDate)}
+                </span>
+              )}
+            </div>
+          </div>
           {review.rating !== null && (
             <p
               className="flex gap-0.5"
@@ -32,13 +80,39 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
               ))}
             </p>
           )}
-          <blockquote className="flex-1 whitespace-pre-line">
+          <blockquote
+            className={cn(
+              "flex-1 whitespace-pre-line",
+              clamp && "line-clamp-6",
+            )}
+          >
             {review.body}
           </blockquote>
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{review.author}</span>
-            {review.source ? ` · ${review.source}` : ""}
-          </p>
+          {review.source === "google" ? (
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              <span
+                translate="no"
+                className="rounded-full border px-2 py-0.5 text-xs font-semibold text-foreground"
+              >
+                Google
+              </span>
+              {googleUrl && (
+                <a
+                  href={googleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1 underline"
+                >
+                  See our reviews on Google
+                  <ExternalLink aria-hidden className="size-4" />
+                </a>
+              )}
+            </p>
+          ) : (
+            review.label && (
+              <p className="text-sm text-muted-foreground">{review.label}</p>
+            )
+          )}
         </li>
       ))}
     </ul>

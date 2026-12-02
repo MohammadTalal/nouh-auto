@@ -647,7 +647,7 @@ export function ReviewsSection({
           Read all reviews
         </Link>
       </div>
-      <ReviewList reviews={reviews.slice(0, 3)} />
+      <ReviewList reviews={reviews} googleUrl={dealer.googleMapsUrl} clamp />
     </section>
   );
 }

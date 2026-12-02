@@ -5,11 +5,9 @@ import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { requireDealerMember } from "@/lib/auth/guards";
 import {
-  adminDeleteReview,
   adminDeleteTeamMember,
   adminMove,
   adminSavePage,
-  adminSaveReview,
   adminSaveTeamMember,
   adminSetPublished,
   adminSetTeamPhoto,
@@ -22,7 +20,7 @@ import { FORM_PARSERS } from "@/lib/validation/forms";
 
 const TRY_AGAIN = "Could not save. Please try again.";
 const id = z.uuid();
-const table = z.enum(["reviews", "team_members"]);
+const table = z.enum(["team_members"]);
 const pageKey = z.enum(["about", "privacy", "terms"]);
 
 const failed: ActionResult = { ok: false, error: TRY_AGAIN };
@@ -30,24 +28,6 @@ const done = (dealerId: string): ActionResult => {
   updateTag(`dealer:${dealerId}:content`);
   return { ok: true };
 };
-
-export async function saveReviewAction(
-  reviewId: string | null,
-  formData: FormData,
-): Promise<ActionResult> {
-  const { dealer } = await requireDealerMember(await currentDealerSlug());
-  const parsed = FORM_PARSERS.review(formData);
-  if (!parsed.ok) return parsed;
-  if (reviewId !== null && !id.safeParse(reviewId).success) return failed;
-
-  const saved = await adminSaveReview(
-    await sessionClient(),
-    dealer.id,
-    reviewId,
-    parsed.data,
-  );
-  return saved ? done(dealer.id) : failed;
-}
 
 export async function saveTeamMemberAction(
   memberId: string | null,
@@ -115,12 +95,8 @@ export async function deleteRowAction(
   if (!parsedTable.success || !id.safeParse(rowId).success) return;
 
   const supabase = await sessionClient();
-  if (parsedTable.data === "reviews") {
-    await adminDeleteReview(supabase, dealer.id, rowId);
-  } else {
-    const photo = await adminDeleteTeamMember(supabase, dealer.id, rowId);
-    if (photo) await removeFiles(supabase, "dealer-assets", [photo]);
-  }
+  const photo = await adminDeleteTeamMember(supabase, dealer.id, rowId);
+  if (photo) await removeFiles(supabase, "dealer-assets", [photo]);
   done(dealer.id);
 }
 

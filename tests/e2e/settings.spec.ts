@@ -894,32 +894,41 @@ test("staff add, hide and delete a review and edit a page safely", async ({
   await login(page);
   const author = `Tester ${Date.now().toString().slice(-6)}`;
 
+  // the Customer reviews tab; the old Content > Reviews address leads there
   await page.goto("/admin/content/reviews");
-  const add = page.locator("section").filter({ hasText: "Add a review" });
+  await expect(page).toHaveURL(/\/admin\/reviews$/);
+  const add = page
+    .locator("details")
+    .filter({ hasText: "Add a review by hand" });
+  await expect(async () => {
+    await add.locator("summary").click();
+    await expect(add.getByLabel("Reviewer's name")).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass();
   await add.getByLabel("Reviewer's name").fill(author);
   await add.getByLabel("Stars (1 to 5)").fill("5");
   await add.getByLabel("Review text").fill("Smooth and honest.");
   await add.getByRole("button", { name: "Add review" }).click();
-  await expect(
-    page.getByRole("button", { name: `Hide ${author}` }),
-  ).toBeVisible();
+  const toggle = page.getByRole("switch", {
+    name: `Show the review by ${author} on the site`,
+  });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
 
   await page.goto("/reviews");
   await expect(page.getByText(author)).toBeVisible();
 
-  await page.goto("/admin/content/reviews");
-  await page.getByRole("button", { name: `Hide ${author}` }).click();
-  await expect(
-    page.getByRole("button", { name: `Show ${author}` }),
-  ).toBeVisible();
+  await page.goto("/admin/reviews");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
   await page.goto("/reviews");
   await expect(page.getByText(author)).toHaveCount(0);
 
-  await page.goto("/admin/content/reviews");
-  await page.getByRole("button", { name: `Delete ${author}` }).click();
-  await expect(
-    page.getByRole("button", { name: `Show ${author}` }),
-  ).toHaveCount(0);
+  await page.goto("/admin/reviews");
+  await page
+    .getByRole("button", { name: `Delete the review by ${author}` })
+    .click();
+  await expect(toggle).toHaveCount(0);
 
   // Markdown renders; raw HTML does not
   await page.goto("/admin/content/pages");

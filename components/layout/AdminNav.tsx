@@ -7,6 +7,7 @@ import {
   FileText,
   Inbox,
   Settings,
+  Star,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,6 +24,12 @@ const ITEMS: Array<{
 }> = [
   { href: "/admin/inventory", label: "Inventory", icon: Car, colour: "blue" },
   { href: "/admin/leads", label: "Leads", icon: Inbox, colour: "amber" },
+  {
+    href: "/admin/reviews",
+    label: "Reviews",
+    icon: Star,
+    colour: "amber",
+  },
   {
     href: "/admin/customers",
     label: "Customers",
