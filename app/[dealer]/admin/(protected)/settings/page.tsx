@@ -206,6 +206,12 @@ export default async function AdminSettingsPage({
             defaultValue={row.map_embed_url}
             hint="In Google Maps choose Share, then Embed a map, and copy the link inside src."
           />
+          <TextField
+            name="googlePlaceId"
+            label="Google Place ID (for your Google reviews)"
+            defaultValue={row.google_place_id}
+            hint="Find it with Google's Place ID finder: developers.google.com/maps/documentation/places/web-service/place-id. Your 5 most relevant Google reviews then show on your site."
+          />
           <AreaField
             name="registrationNote"
             label="Registration note (shown in the footer)"

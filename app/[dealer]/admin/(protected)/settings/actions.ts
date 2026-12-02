@@ -78,8 +78,11 @@ export async function saveSettingsAction(
       tax_id: value.taxId ?? null,
       dealer_registration_number: value.dealerRegistrationNumber ?? null,
       map_embed_url: value.mapEmbedUrl ?? null,
+      google_place_id: value.googlePlaceId ?? null,
       socials: value.socials,
     });
+    // a new Place ID brings its own Google reviews at once
+    updateTag(`dealer:${dealer.id}:google-reviews`);
   } else if (kind === "hours") {
     const parsed = FORM_PARSERS.hours(formData);
     if (!parsed.ok) return parsed;
