@@ -121,7 +121,8 @@ test("sold cars show a badge, no price and no test-drive button", async ({
   ).toBeVisible();
   await expect(page.getByText("$13,500")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Contact us" })).toBeVisible();
-  const main = page.locator("main > div").first();
+  // the top of the car page (photos, title, buttons), not the similar cars
+  const main = page.locator("main > div > div").first();
   await expect(
     main.getByRole("link", { name: "Book a test drive" }),
   ).toHaveCount(0);

@@ -113,7 +113,7 @@ test("the Classic theme turns on every part, and switching away restores the def
   await expect(page.locator("[data-list-row]")).toHaveCount(0);
   await expect(page.locator("main article").first()).toBeVisible();
 
-  // car page: detail tiles and the light price box
+  // car page: full-width photos, detail tiles and the price box
   await page.goto("/inventory");
   await page.locator("[data-list-row] h2 a").first().click();
   await expect(
@@ -123,7 +123,10 @@ test("the Classic theme turns on every part, and switching away restores the def
   await expect(
     box.getByRole("link", { name: /Request information|Contact us/ }),
   ).toBeVisible();
-  await expect(box).toHaveClass(/\blight\b/);
+  await expect(box).not.toHaveClass(/\blight\b/);
+  // the photo grid spans the whole window
+  const grid = page.getByRole("list", { name: /^Photos of/ });
+  expect((await grid.boundingBox())!.width).toBeGreaterThan(1400);
   await snap(page, "car-desktop");
 
   // phone: the band, the row of icon buttons

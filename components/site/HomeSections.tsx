@@ -625,7 +625,7 @@ export function FeaturedSection({
       {dealer.theme.featuredLayout === "carousel" && vehicles.length > 1 ? (
         <Carousel
           label="Featured cars"
-          itemClassName="basis-full sm:basis-1/2 lg:basis-1/3 [&>article]:flex-1"
+          itemClassName="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 [&>article]:flex-1"
         >
           {vehicles.map((vehicle) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} dealer={dealer} />
