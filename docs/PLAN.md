@@ -1,7 +1,7 @@
 # PLAN: Dealer Website Platform
 
-Twelve phases, 113 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
-0.8, 0.9, 7.12, 7.13 and all of Phases 2B, 2C and 2D are new. They were added after
+Thirteen phases, 117 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
+0.8, 0.9, 7.12, 7.13 and all of Phases 2B, 2C, 2D and 4B are new. They were added after
 Phase 7 had started, so they are built out of order, when Talal asks.
 
 ## For now
@@ -131,17 +131,10 @@ Goal: an admin that is quick to scan, in light or dark, and an Analytics page bu
 
 ---
 
-## Phase 2D: Google reviews (1 day)
+## Phase 2D: Google reviews with the Places API (replaced)
 
-Goal: the dealer's Google reviews on the home page and the reviews page, at $0. Read §26 first.
-
-- [x] **2D.1 Docs** §26, this phase and the decision.
-- [x] **2D.2 Place ID** A migration for `dealers.google_place_id`, the field in Settings, Profile, with a link to Google's Place ID finder (§26.1).
-- [x] **2D.3 Fetch** `lib/google/reviews.ts`: the call, a one-day cache per dealer, a schema for the answer, unit tests with a made-up answer (§26.2).
-- [x] **2D.4 Show** The rating, the reviews and Google's attribution on the home page and `/reviews`; a browser test against a local stand-in for Google (§26.3).
-- [ ] **2D.5 [HUMAN]** Talal makes the Google Cloud key with a daily quota and adds it to Netlify and `.env.local` (§26.1).
-
-**Done when:** with a key and a Place ID, the home page shows the Google rating and up to 5 Google reviews with their authors and links, and without a key the site shows the dealer's own reviews as before.
+Built, then replaced by Phase 4B at Talal's request: it showed only 5 reviews
+chosen by Google. Phase 4B removes its code and its `google_place_id` column.
 
 ---
 
@@ -179,6 +172,24 @@ Goal: the whole site matches the reference, and each dealer gets their own look 
 - [x] **4.8 Smart menu** The menu and footer links follow `features` (Â§12).
 
 **Done when:** changing the colour, logo and a feature switch in Settings changes the public site on the next load with no deploy, and the two test dealers look clearly different.
+
+---
+
+## Phase 4B: Google reviews (3 to 4 days)
+
+Goal: the dealer's Google reviews imported every week into a Customer reviews tab, where staff choose what shows on the site. Read §26 first. The tab works with hand-added reviews before Google access is approved.
+
+- [x] **4B.1 Docs** §26, this phase, CLAUDE.md rule 6, the decisions.
+- [ ] **4B.2 Remove the Places version** Phase 2D's code, its settings field, its test stand-in, and a migration dropping `google_place_id`.
+- [ ] **4B.3 Data** Migration: the new `reviews` columns and trigger, the `dealer_private` columns with the token kept from `authenticated`, `dealers.google_maps_url`. RLS and leak tests (§26.3).
+- [ ] **4B.4 Customer reviews tab** `/admin/reviews`: list, filters, publish switch, bulk publish, featured with drag, add and edit manual reviews; Content > Reviews moves here (§26.6).
+- [ ] **4B.5 Public site** Published only, featured on the home page, the Google label and link (§26.7).
+- [ ] **4B.6 Connect Google** Settings > Integrations, the OAuth start and callback routes, token encryption, location pick, disconnect (§26.5).
+- [ ] **4B.7 Import** `lib/google`: list reviews, the sync rules (new, changed, removed, 30-day delete), Sync now, the cron route, the weekly workflow (§26.4). Unit tests with a made-up Google answer; a browser test against a local stand-in.
+- [ ] **4B.8 [HUMAN]** Talal: Google Cloud project, Business Profile API access request, OAuth client and consent screen set to "In production", the four secrets in Netlify, `.env.local` and GitHub (§26.5).
+- [ ] **4B.9 Tests and guide** Leak tests for the new columns, browser tests for the tab, a part in `docs/dealer-guide.md`.
+
+**Done when:** staff add a review by hand and publish it; with Google connected, Sync now brings in every review unpublished, staff publish and feature some, and the home page shows the featured ones with the Google label and link; a review deleted on Google is hidden after the next sync.
 
 ---
 

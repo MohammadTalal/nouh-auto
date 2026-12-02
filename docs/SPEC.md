@@ -1795,43 +1795,121 @@ groupings are pure functions in `lib/analytics`, with unit tests.
 - A chart with no data shows "No data yet".
 - Dates follow the dealer's time zone.
 
-## 26. Google reviews
+## 26. Customer reviews and Google reviews
 
-The dealer's Google reviews show on the public site, from the Google Places API
-(New). Google gives at most **5** reviews, in its own order ("most relevant");
-there is no way to ask for more or for the newest.
+Replaces the earlier Places API version (Phase 2D), which showed only 5 reviews
+chosen by Google and was dropped. The dealer's Google reviews are imported once a
+week into a new admin tab, **Customer reviews**. Staff choose which ones appear
+on the public site. Until Google access is approved, staff add reviews by hand,
+so the tab works from day one.
 
-### 26.1 Setup
+### 26.1 Source
 
-- **[HUMAN]** Talal makes a Google Cloud project with a billing account, turns on
-  "Places API (New)", and makes an API key restricted to that API. He sets a
-  quota of 100 Place Details requests a day so the bill cannot grow. The key
-  goes in `GOOGLE_PLACES_API_KEY` (server only, never `NEXT_PUBLIC_`) on
-  Netlify and in `.env.local`. No key means no Google reviews; nothing breaks.
-- Each dealer saves its **Google Place ID** in Settings, Profile
-  (`dealers.google_place_id`, a new column). Place IDs may be stored for good.
+- Only the official **Google Business Profile API**, with the dealer's own Google
+  account: `GET https://mybusiness.googleapis.com/v4/accounts/{a}/locations/{l}/reviews`
+  (`pageSize` 50, `pageToken`, `orderBy=updateTime desc`). It returns every review
+  of a verified location, plus `averageRating` and `totalReviewCount`.
+- The account and location come from the Account Management API
+  (`accounts.list`) and the Business Information API (`accounts.locations.list`,
+  `readMask=name,title,metadata`). `metadata.mapsUri` is the dealer's Google page.
+- OAuth scope: `https://www.googleapis.com/auth/business.manage`.
+- Never the Places API, never scraping Google Maps.
 
-### 26.2 Fetching
+### 26.2 Google's rules we follow
 
-- `lib/google/reviews.ts` asks for
-  `GET https://places.googleapis.com/v1/places/{placeId}` with the field mask
-  `rating,userRatingCount,googleMapsUri,reviews`. Only the place ID is sent.
-- The answer is cached for **one day** per dealer (`use cache`, tagged
-  `dealer:{id}:google-reviews`). Saving a new Place ID refreshes it. One dealer
-  makes about 30 calls a month, inside the free 1,000 a month of the
-  "Place Details Enterprise + Atmosphere" SKU. Talal chose the one-day copy
-  knowing that Google's policies say not to store review text (see DECISIONS).
-- A failed or slow call (over 4 seconds) is not cached. The site then shows the
-  dealer's own reviews, and the next visit tries again.
-  Nothing about the reviews goes to logs.
+- **Storage:** the Business Profile API policies say content may be stored "for
+  no more than 30 calendar days". The weekly sync refreshes every Google review
+  it receives. Any Google review not refreshed for 30 days (the dealer
+  disconnected, or the sync kept failing) is **deleted** by the next run, which
+  also runs when nothing is connected. Manual reviews are kept.
+- **Attribution:** each Google review shows the label "Google" and a link to the
+  dealer's Google page (`metadata.mapsUri`).
+- **No changes:** review text is shown exactly as Google gives it. Never edited.
+- Anonymous reviewers show as "A Google user" with no photo.
 
-### 26.3 Showing them
+### 26.3 Data
 
-- Home page reviews section: the Google rating, the number of reviews and up
-  to 5 Google reviews, in place of the dealer's own. `/reviews`: the Google
-  reviews, then the dealer's own (Content, Reviews). With no Google reviews,
-  only the dealer's own show, as before. The Reviews feature switch hides both.
-- Google's rules for showing them: the text **Google Maps** (not translated,
-  `translate="no"`) as attribution; each review shows its author's photo,
-  name (linked to the author's profile), stars, how long ago it was written, and
-  a link to the review on Google Maps; the text is shown as Google gives it.
+`reviews` (existing table) gains:
+
+| Column             | What                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `source`           | `'manual'` or `'google'`, not null, default `'manual'`                |
+| `source_label`     | the old free-text `source` column, renamed (for example "Facebook")   |
+| `external_id`      | Google's `reviewId`; unique per dealer; null for manual reviews       |
+| `author_photo_url` | Google's `profilePhotoUrl`, https only                                |
+| `reply_text`       | the dealer's reply on Google (shown in the admin only)                |
+| `removed_at`       | set when a review is no longer returned by Google: hidden on the site |
+| `featured_order`   | 1 to 6 when featured on the home page, else null                      |
+| `last_synced_at`   | when the sync last saw this review                                    |
+
+`review_date` (existing) holds Google's `createTime`. New Google reviews arrive
+with `is_published = false`. Text edits are refused for Google reviews by a
+trigger (only `is_published` and `featured_order` may change).
+
+`dealer_private` gains `google_refresh_token` (encrypted, see 26.5),
+`google_account`, `google_location`, `google_connected_by`,
+`google_rating`, `google_review_count`, `google_synced_at`,
+`google_sync_error`. The token column is **not granted to `authenticated`**: no
+browser and no staff query can read it, not even its encrypted form.
+`dealers` gains `google_maps_url` (public, for the attribution link).
+
+Migrations also drop `dealers.google_place_id` (Phase 2D).
+
+### 26.4 Import
+
+- **Weekly:** a GitHub Actions workflow (free), Mondays 08:00 UTC, calls
+  `POST /api/cron/google-reviews` on the platform address with
+  `Authorization: Bearer {CRON_SECRET}`. The route checks the secret first
+  (constant-time), then imports for every connected dealer, one at a time.
+- **Sync now** button in the tab: a server action for a member of that dealer;
+  at most once every 10 minutes per dealer.
+- Per dealer: read every page of reviews; insert new ones (unpublished), update
+  changed ones (text, stars, photo, reply, `last_synced_at`), set `removed_at`
+  on Google reviews no longer returned, clear it when one comes back; save the
+  average and the count; then delete Google reviews not seen for 30 days.
+- A run that fails for a dealer saves a short reason in `google_sync_error` and
+  goes on with the next dealer. Tokens, review text and reviewer names never go
+  to logs or Sentry.
+- These two places use the secret key (CLAUDE.md rule 6 gains them): the cron
+  route after it matched `CRON_SECRET`, and the Sync now action after
+  `requireDealerMember`. Both touch only the one dealer they work on.
+
+### 26.5 Connecting Google (Settings > Integrations)
+
+- A new Settings tab **Integrations** with "Connect Google" and, when connected,
+  the Google account's location name, the last sync and "Disconnect".
+- `GET /admin/integrations/google/start` (member guard) redirects to Google's
+  consent screen with `access_type=offline`, `prompt=consent` and a random
+  `state` kept in a short-lived, http-only cookie.
+- `GET /admin/integrations/google/callback` (member guard, state checked)
+  swaps the code for tokens, lists the locations, and saves the refresh token.
+  With more than one location, staff pick one.
+- The refresh token is encrypted with AES-256-GCM using `GOOGLE_TOKEN_KEY`
+  (32 random bytes, server only) before it is stored. "Disconnect" deletes it
+  and asks Google to revoke it.
+- New secrets, all **[HUMAN]**, server only: `GOOGLE_OAUTH_CLIENT_ID`,
+  `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY`, `CRON_SECRET` (also a
+  GitHub Actions secret).
+
+### 26.6 Admin tab (`/admin/reviews`, star icon, amber)
+
+- At the top: Google's average rating and total count, the last sync, and Sync now.
+- Filters: stars, published or not, source, date (newest or oldest first).
+- Each row: stars, name (and photo), date, the full text, a "Google" or "Added
+  by hand" label, the dealer's reply if any, and a **publish switch**.
+  "Removed on Google" rows show that label and cannot be published.
+- Bulk: tick rows, then "Publish" or "Unpublish".
+- **Featured on the home page:** up to 6, ordered by drag (and up and down
+  buttons for keyboards).
+- "Add a review" for manual reviews: name, stars, text, date, label. Manual ones
+  can be edited and deleted; Google ones cannot.
+- The old Content > Reviews page moves here.
+
+### 26.7 Public site
+
+- Only published reviews that are not removed show.
+- Home page: the featured reviews in their order; with none featured, the 3
+  newest published.
+- `/reviews`: every published review, newest first.
+- A Google review shows its photo, name, stars, date, the text as written, the
+  label "Google" and a link to the dealer's Google page.

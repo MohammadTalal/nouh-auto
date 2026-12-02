@@ -128,7 +128,9 @@ docs/                    SPEC.md, PLAN.md, DECISIONS.md, design/
    props and never fetch. One exception: the view counter (SPEC §16).
 6. **The secret key is used only in:** the lead-submit action, the
    accept-invitation action (after it has matched the invitation's secret),
-   `/platform` actions (after `requirePlatformAdmin()`), `supabase/seed.ts`,
+   `/platform` actions (after `requirePlatformAdmin()`), the Google reviews cron
+   route (after it matched `CRON_SECRET`) and Sync now action (after
+   `requireDealerMember()`), `supabase/seed.ts`,
    test set-up in `tests/`, and one-off scripts in `scripts/` that Talal runs
    by hand. Nowhere else.
 7. **Every cache entry carries the dealer.** Tags and keys include the dealer id.

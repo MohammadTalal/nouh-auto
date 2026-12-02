@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-02: Google reviews through the Business Profile API (Phase 4B)
+
+- Talal asked for §25 and "Phase 4B". §25 is Analytics, so this is §26, which replaces the Places API version (Phase 2D). Its code and the `google_place_id` column are removed.
+- Google's Business Profile API policies also limit storage: content "must be stored temporarily for no more than 30 calendar days" and "cannot be manipulated or aggregated". The weekly sync refreshes every Google review, and any Google review not refreshed for 30 days is deleted. Staff only choose which reviews show; the text is never changed.
+- Google's access needs a Business Profile verified for 60 days or more and a website for the business. Google does not say how long approval takes.
+- The OAuth consent screen must be set to "In production". In "Testing", Google ends refresh tokens after 7 days.
+- Google's docs do not say what happens to a deleted review in the list. The sync treats "no longer returned" as removed; this is checked once access is approved.
+- The existing free-text `reviews.source` column is renamed `source_label`, so the new `source` can hold 'manual' or 'google'.
+- CLAUDE.md rule 6 gains the cron route and the Sync now action.
+
 ## 2026-12-01: Google reviews with a one-day copy (Phase 2D)
 
 - What: Google reviews from the Places API (New), at most 5, kept for one day per dealer.
