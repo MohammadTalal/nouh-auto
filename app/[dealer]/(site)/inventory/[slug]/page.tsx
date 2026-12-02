@@ -10,6 +10,7 @@ import { PriceBlock } from "@/components/vehicle/PriceBlock";
 import { StatusBadge } from "@/components/vehicle/StatusBadge";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { VehicleGallery } from "@/components/vehicle/VehicleGallery";
+import { VehicleSpecTiles } from "@/components/vehicle/VehicleSpecTiles";
 import { VehicleSpecs } from "@/components/vehicle/VehicleSpecs";
 import { BUILD_PLACEHOLDER_SLUG, getDealerBySlug } from "@/lib/db/dealers";
 import { getVehicleBySlug, listSimilarVehicles } from "@/lib/db/vehicles";
@@ -94,6 +95,156 @@ export default async function VehiclePage({
   const financing = financingHref(dealer);
   const askHref = sold ? "/contact" : "#ask";
 
+  // the Classic car page (SPEC 27.1): photo grid, detail tiles, price box
+  const classic = dealer.theme.carPageLayout === "classic";
+  const historyLink = !sold &&
+    vehicle.historyReportUrl?.startsWith("https://") && (
+      <a
+        href={vehicle.historyReportUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={
+          historyBadge
+            ? "flex min-h-11 items-center self-start rounded-md"
+            : cn(plainButton, "self-start")
+        }
+      >
+        {historyBadge ? (
+          <img
+            src={historyBadge}
+            alt="View the vehicle history report"
+            width={200}
+            height={64}
+            className="h-12 w-auto max-w-56 object-contain"
+          />
+        ) : (
+          "View the vehicle history report"
+        )}
+      </a>
+    );
+  const outlined = cn(
+    buttonVariants({ variant: "outline" }),
+    "h-12 w-full border-2 border-foreground bg-transparent text-base font-semibold",
+  );
+  const classicTop = (
+    <>
+      <VehicleGallery photos={vehicle.photos} title={title} mosaic />
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-bold">{title}</h1>
+              {!available && <StatusBadge status={vehicle.status} />}
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {vehicle.vin && <>VIN {vehicle.vin} · </>}Stock{" "}
+              {vehicle.stockNumber}
+            </p>
+            {historyLink}
+          </div>
+          <section className="flex flex-col gap-3 border-t pt-6">
+            <h2 className="text-xl font-semibold">About this vehicle</h2>
+            <VehicleSpecTiles vehicle={vehicle} />
+          </section>
+          {vehicle.description && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-xl font-semibold">Vehicle description</h2>
+              <p className="whitespace-pre-line">{vehicle.description}</p>
+            </section>
+          )}
+          <div className="flex flex-col gap-2">
+            {vehicle.features.length > 0 && (
+              <details className="group rounded-md bg-muted">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-medium [&::-webkit-details-marker]:hidden">
+                  Features
+                  <span aria-hidden className="text-xl group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <ul className="grid list-inside list-disc gap-x-8 gap-y-1 px-4 pb-4 sm:grid-cols-2">
+                  {vehicle.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <details className="group rounded-md bg-muted">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-medium [&::-webkit-details-marker]:hidden">
+                Technical specifications
+                <span aria-hidden className="text-xl group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <div className="px-4 pb-4">
+                <VehicleSpecs vehicle={vehicle} />
+              </div>
+            </details>
+          </div>
+          {!sold && vehicle.disclosures && (
+            <p className="text-sm whitespace-pre-line text-muted-foreground italic">
+              {vehicle.disclosures}
+            </p>
+          )}
+        </div>
+
+        {/* the price box stays light on every site, like a price card */}
+        <aside
+          aria-label="Price"
+          className="light flex flex-col gap-3 rounded-md bg-background p-6 text-foreground shadow-lg lg:sticky lg:top-24"
+        >
+          <div className="text-center">
+            <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
+          </div>
+          {!sold && price !== null && dealer.features.calculator && (
+            <a
+              href="#calculator"
+              className="flex min-h-11 items-center text-sm font-semibold text-[color:var(--heading-accent,var(--brand))] hover:underline"
+            >
+              Estimate your payments ›
+            </a>
+          )}
+          <Link
+            prefetch={false}
+            href={askHref}
+            className={cn(brandButton, "w-full")}
+          >
+            {sold ? "Contact us" : "Request information"}
+          </Link>
+          {available && dealer.features.testDrive && (
+            <Link
+              prefetch={false}
+              href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
+              className={outlined}
+            >
+              Book a test drive
+            </Link>
+          )}
+          {!sold && dealer.features.financing && (
+            <a
+              href={financing}
+              className={outlined}
+              {...(financing.startsWith("https://")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
+              Apply for financing
+            </a>
+          )}
+          {dealer.phone && (
+            <a href={telHref(dealer.phone)} className={outlined}>
+              Call {dealer.phone}
+            </a>
+          )}
+          {sold && (
+            <p className="text-sm text-muted-foreground">
+              This car has been sold. See similar cars below.
+            </p>
+          )}
+        </aside>
+      </div>
+    </>
+  );
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 pb-24 md:pb-6">
       <JsonLd data={carLd(dealer, vehicle)} />
@@ -102,107 +253,115 @@ export default async function VehiclePage({
         Back to inventory
       </Link>
 
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <VehicleGallery photos={vehicle.photos} title={title} />
+      {classic ? (
+        classicTop
+      ) : (
+        <>
+          <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+            <VehicleGallery photos={vehicle.photos} title={title} />
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-            {!available && <StatusBadge status={vehicle.status} />}
-          </div>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
+                {!available && <StatusBadge status={vehicle.status} />}
+              </div>
 
-          <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
-          {!sold && vehicle.disclosures && (
-            <p className="rounded-md bg-muted p-3 text-sm whitespace-pre-line">
-              {vehicle.disclosures}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Link prefetch={false} href={askHref} className={brandButton}>
-              {sold ? "Contact us" : "Ask a question"}
-            </Link>
-            {available && dealer.features.testDrive && (
-              <Link
-                prefetch={false}
-                href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
-                className={plainButton}
-              >
-                Book a test drive
-              </Link>
-            )}
-            {dealer.phone && (
-              <a href={telHref(dealer.phone)} className={plainButton}>
-                Call {dealer.phone}
-              </a>
-            )}
-            {!sold && dealer.features.financing && (
-              <a
-                href={financing}
-                className={plainButton}
-                {...(financing.startsWith("https://")
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-              >
-                Apply for financing
-              </a>
-            )}
-          </div>
-          {/* the history report, right under the buttons beside the price */}
-          {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
-            <a
-              href={vehicle.historyReportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={
-                historyBadge
-                  ? "flex min-h-11 items-center self-start rounded-md"
-                  : cn(plainButton, "self-start")
-              }
-            >
-              {historyBadge ? (
-                // the dealer's own badge for their history report provider
-                <img
-                  src={historyBadge}
-                  alt="View the vehicle history report"
-                  width={200}
-                  height={64}
-                  className="h-14 w-auto max-w-56 object-contain"
-                />
-              ) : (
-                "View the vehicle history report"
+              <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
+              {!sold && vehicle.disclosures && (
+                <p className="rounded-md bg-muted p-3 text-sm whitespace-pre-line">
+                  {vehicle.disclosures}
+                </p>
               )}
-            </a>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <Link prefetch={false} href={askHref} className={brandButton}>
+                  {sold ? "Contact us" : "Ask a question"}
+                </Link>
+                {available && dealer.features.testDrive && (
+                  <Link
+                    prefetch={false}
+                    href={`/book-a-test-drive?vehicle=${vehicle.slug}`}
+                    className={plainButton}
+                  >
+                    Book a test drive
+                  </Link>
+                )}
+                {dealer.phone && (
+                  <a href={telHref(dealer.phone)} className={plainButton}>
+                    Call {dealer.phone}
+                  </a>
+                )}
+                {!sold && dealer.features.financing && (
+                  <a
+                    href={financing}
+                    className={plainButton}
+                    {...(financing.startsWith("https://")
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    Apply for financing
+                  </a>
+                )}
+              </div>
+              {/* the history report, right under the buttons beside the price */}
+              {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
+                <a
+                  href={vehicle.historyReportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    historyBadge
+                      ? "flex min-h-11 items-center self-start rounded-md"
+                      : cn(plainButton, "self-start")
+                  }
+                >
+                  {historyBadge ? (
+                    // the dealer's own badge for their history report provider
+                    <img
+                      src={historyBadge}
+                      alt="View the vehicle history report"
+                      width={200}
+                      height={64}
+                      className="h-14 w-auto max-w-56 object-contain"
+                    />
+                  ) : (
+                    "View the vehicle history report"
+                  )}
+                </a>
+              )}
+              {sold && (
+                <p className="text-sm text-muted-foreground">
+                  This car has been sold. See similar cars below.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">Details</h2>
+            <VehicleSpecs vehicle={vehicle} />
+          </section>
+
+          {vehicle.description && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-xl font-semibold">Description</h2>
+              <p className="max-w-3xl whitespace-pre-line">
+                {vehicle.description}
+              </p>
+            </section>
           )}
-          {sold && (
-            <p className="text-sm text-muted-foreground">
-              This car has been sold. See similar cars below.
-            </p>
+
+          {vehicle.features.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-xl font-semibold">Features</h2>
+              <ul className="grid list-inside list-disc gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                {vehicle.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            </section>
           )}
-        </div>
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Details</h2>
-        <VehicleSpecs vehicle={vehicle} />
-      </section>
-
-      {vehicle.description && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">Description</h2>
-          <p className="max-w-3xl whitespace-pre-line">{vehicle.description}</p>
-        </section>
-      )}
-
-      {vehicle.features.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">Features</h2>
-          <ul className="grid list-inside list-disc gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-            {vehicle.features.map((feature) => (
-              <li key={feature}>{feature}</li>
-            ))}
-          </ul>
-        </section>
+        </>
       )}
 
       {!sold && (
@@ -220,7 +379,7 @@ export default async function VehiclePage({
       )}
 
       {!sold && price !== null && dealer.features.calculator && (
-        <section className="flex flex-col gap-3">
+        <section id="calculator" className="flex scroll-mt-24 flex-col gap-3">
           <h2 className="text-xl font-semibold">Payment calculator</h2>
           <PaymentCalculator
             defaults={{

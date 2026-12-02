@@ -5,13 +5,18 @@ import { useRef, useState } from "react";
 import type { Photo } from "@/lib/db/models";
 import { cn } from "@/lib/utils";
 
-type Props = { photos: Photo[]; title: string };
+type Props = {
+  photos: Photo[];
+  title: string;
+  // wide screens: one large photo and four small ones (SPEC 27.1)
+  mosaic?: boolean;
+};
 
 const roundButton =
   "flex size-11 items-center justify-center rounded-full bg-background/90 text-foreground shadow";
 
 // swipeable photo viewer with thumbnails and a full-screen view
-export function VehicleGallery({ photos, title }: Props) {
+export function VehicleGallery({ photos, title, mosaic = false }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const fullTrack = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,10 +49,11 @@ export function VehicleGallery({ photos, title }: Props) {
   const go = (index: number, element: HTMLDivElement | null) =>
     scrollTo(element, Math.max(0, Math.min(photos.length - 1, index)));
 
-  const openFull = () => {
+  const openFull = (at = current) => {
+    setCurrent(at);
     setFullOpen(true);
     dialog.current?.showModal();
-    scrollTo(fullTrack.current, current, false);
+    scrollTo(fullTrack.current, at, false);
   };
 
   const closeFull = () => {
@@ -108,9 +114,51 @@ export function VehicleGallery({ photos, title }: Props) {
   const trackClass =
     "flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]";
 
+  const grid = mosaic && photos.length >= 3;
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-lg bg-muted">
+      {grid && (
+        <ul
+          aria-label={`Photos of ${title}`}
+          className="hidden grid-cols-4 grid-rows-2 gap-1 md:grid"
+        >
+          {photos.slice(0, 5).map((photo, index) => (
+            <li
+              key={photo.id}
+              className={cn(index === 0 && "col-span-2 row-span-2")}
+            >
+              <button
+                type="button"
+                aria-label={`Open photo ${index + 1} of ${photos.length} full screen`}
+                onClick={() => openFull(index)}
+                className="relative block size-full overflow-hidden bg-muted"
+              >
+                <img
+                  src={index === 0 ? photo.fullUrl : photo.thumbUrl}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  className="aspect-[4/3] size-full object-cover transition-transform hover:scale-[1.02]"
+                />
+                {index === 4 && photos.length > 5 && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
+                    +{photos.length - 5} photos
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-lg bg-muted",
+          grid && "md:hidden",
+        )}
+      >
         <div
           ref={track}
           onScroll={fullOpen ? undefined : onScroll}
@@ -123,7 +171,7 @@ export function VehicleGallery({ photos, title }: Props) {
         <button
           type="button"
           aria-label="View photos full screen"
-          onClick={openFull}
+          onClick={() => openFull()}
           className={cn(roundButton, "absolute right-2 bottom-2")}
         >
           <Expand aria-hidden className="size-5" />
@@ -134,7 +182,9 @@ export function VehicleGallery({ photos, title }: Props) {
       </div>
 
       {photos.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto pb-1">
+        <ul
+          className={cn("flex gap-2 overflow-x-auto pb-1", grid && "md:hidden")}
+        >
           {photos.map((photo, index) => (
             <li key={photo.id} className="shrink-0">
               <button
