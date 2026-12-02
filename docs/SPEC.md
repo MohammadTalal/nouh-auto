@@ -1794,3 +1794,42 @@ groupings are pure functions in `lib/analytics`, with unit tests.
   browser from the numbers on the page.
 - A chart with no data shows "No data yet".
 - Dates follow the dealer's time zone.
+
+## 26. Google reviews
+
+The dealer's Google reviews show on the public site, from the Google Places API
+(New). Google gives at most **5** reviews, in its own order ("most relevant");
+there is no way to ask for more or for the newest.
+
+### 26.1 Setup
+
+- **[HUMAN]** Talal makes a Google Cloud project with a billing account, turns on
+  "Places API (New)", and makes an API key restricted to that API. He sets a
+  quota of 100 Place Details requests a day so the bill cannot grow. The key
+  goes in `GOOGLE_PLACES_API_KEY` (server only, never `NEXT_PUBLIC_`) on
+  Netlify and in `.env.local`. No key means no Google reviews; nothing breaks.
+- Each dealer saves its **Google Place ID** in Settings, Profile
+  (`dealers.google_place_id`, a new column). Place IDs may be stored for good.
+
+### 26.2 Fetching
+
+- `lib/google/reviews.ts` asks for
+  `GET https://places.googleapis.com/v1/places/{placeId}` with the field mask
+  `rating,userRatingCount,googleMapsUri,reviews`. Only the place ID is sent.
+- The answer is cached for **one day** per dealer (`use cache`, tagged
+  `dealer:{id}:google-reviews`). Saving a new Place ID refreshes it. One dealer
+  makes about 30 calls a month, inside the free 1,000 a month of the
+  "Place Details Enterprise + Atmosphere" SKU. Talal chose the one-day copy
+  knowing that Google's policies say not to store review text (see DECISIONS).
+- A failed call is not cached. The site then shows the dealer's own reviews.
+  Nothing about the reviews goes to logs.
+
+### 26.3 Showing them
+
+- Home page reviews section and `/reviews`: the Google rating, the number of
+  reviews and up to 5 reviews, then the dealer's own reviews (Content,
+  Reviews). With no Google reviews, only the dealer's own show, as before.
+- Google's rules for showing them: the text **Google Maps** (not translated,
+  `translate="no"`) as attribution; each review shows its author's photo,
+  name (linked to the author's profile), stars, how long ago it was written, and
+  a link to the review on Google Maps; the text is shown as Google gives it.

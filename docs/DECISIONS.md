@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-01: Google reviews with a one-day copy (Phase 2D)
+
+- What: Google reviews from the Places API (New), at most 5, kept for one day per dealer.
+- Why: Talal chose it. Google's policies say not to store review text and give no allowed caching period for reviews. Fetching on every page view would pass the free 1,000 calls a month at about 33 views a day, then cost about $25 per 1,000. Talal accepted the risk that Google could object to the one-day copy. If Google ever does, switch to showing Google reviews only on `/reviews` with no cache and a daily quota.
+- The key is a server secret. Talal sets a daily quota in Google Cloud so the bill cannot grow.
+
 ## 2026-12-01: admin look and analytics (Phase 2C)
 
 - SPEC §20's "the admin is plain" is replaced by §20.1 Admin look, at Talal's request: icons, a fixed admin palette with a colour per section, status colours, and light and dark mode.

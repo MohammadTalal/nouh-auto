@@ -1,7 +1,7 @@
 # PLAN: Dealer Website Platform
 
-Eleven phases, 109 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
-0.8, 0.9, 7.12, 7.13 and all of Phases 2B and 2C are new. They were added after
+Twelve phases, 113 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
+0.8, 0.9, 7.12, 7.13 and all of Phases 2B, 2C and 2D are new. They were added after
 Phase 7 had started, so they are built out of order, when Talal asks.
 
 ## For now
@@ -128,6 +128,20 @@ Goal: an admin that is quick to scan, in light or dark, and an Analytics page bu
 - [x] **2C.8 Tests and guide** Browser tests (dark mode, analytics numbers, CSV), a contrast check, a short part in `docs/dealer-guide.md`.
 
 **Done when:** a staff user switches the admin to dark and back, every admin page has its icon and section colour, and on Analytics they see the last 30 days' numbers that match the database, change the range, and download a CSV; another dealer's numbers never show.
+
+---
+
+## Phase 2D: Google reviews (1 day)
+
+Goal: the dealer's Google reviews on the home page and the reviews page, at $0. Read §26 first.
+
+- [x] **2D.1 Docs** §26, this phase and the decision.
+- [ ] **2D.2 Place ID** A migration for `dealers.google_place_id`, the field in Settings, Profile, with a link to Google's Place ID finder (§26.1).
+- [ ] **2D.3 Fetch** `lib/google/reviews.ts`: the call, a one-day cache per dealer, a schema for the answer, unit tests with a made-up answer (§26.2).
+- [ ] **2D.4 Show** The rating, the reviews and Google's attribution on the home page and `/reviews`; a browser test against a local stand-in for Google (§26.3).
+- [ ] **2D.5 [HUMAN]** Talal makes the Google Cloud key with a daily quota and adds it to Netlify and `.env.local` (§26.1).
+
+**Done when:** with a key and a Place ID, the home page shows the Google rating and up to 5 Google reviews with their authors and links, and without a key the site shows the dealer's own reviews as before.
 
 ---
 
