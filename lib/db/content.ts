@@ -33,7 +33,7 @@ export async function listReviews(dealerId: string): Promise<Review[]> {
 
   const { data } = await publicClient()
     .from("reviews")
-    .select("id, author, rating, body, source, review_date")
+    .select("id, author, rating, body, source_label, review_date")
     .eq("dealer_id", dealerId)
     .eq("is_published", true)
     .order("sort_order")
@@ -43,7 +43,7 @@ export async function listReviews(dealerId: string): Promise<Review[]> {
     author: row.author,
     rating: row.rating,
     body: row.body,
-    source: row.source,
+    source: row.source_label,
     reviewDate: row.review_date,
   }));
 }

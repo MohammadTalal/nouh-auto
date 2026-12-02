@@ -181,7 +181,7 @@ Goal: the dealer's Google reviews imported every week into a Customer reviews ta
 
 - [x] **4B.1 Docs** §26, this phase, CLAUDE.md rule 6, the decisions.
 - [x] **4B.2 Remove the Places version** Phase 2D's code, its settings field, its test stand-in, and a migration dropping `google_place_id`.
-- [ ] **4B.3 Data** Migration: the new `reviews` columns and trigger, the `dealer_private` columns with the token kept from `authenticated`, `dealers.google_maps_url`. RLS and leak tests (§26.3).
+- [x] **4B.3 Data** Migration: the new `reviews` columns and trigger, the `dealer_private` columns with the token kept from `authenticated`, `dealers.google_maps_url`. RLS and leak tests (§26.3).
 - [ ] **4B.4 Customer reviews tab** `/admin/reviews`: list, filters, publish switch, bulk publish, featured with drag, add and edit manual reviews; Content > Reviews moves here (§26.6).
 - [ ] **4B.5 Public site** Published only, featured on the home page, the Google label and link (§26.7).
 - [ ] **4B.6 Connect Google** Settings > Integrations, the OAuth start and callback routes, token encryption, location pick, disconnect (§26.5).

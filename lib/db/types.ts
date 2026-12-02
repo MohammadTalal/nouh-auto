@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"dealer_private": {
                   Row: {
-                    "dealer_id": string,"internal_notes": string | null,"lead_emails": (string)[],"updated_at": string
+                    "dealer_id": string,"google_account": string | null,"google_connected_by": string | null,"google_location": string | null,"google_location_title": string | null,"google_rating": number | null,"google_refresh_token": string | null,"google_review_count": number | null,"google_sync_error": string | null,"google_synced_at": string | null,"internal_notes": string | null,"lead_emails": (string)[],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "dealer_id": string,"internal_notes"?: string | null,"lead_emails"?: (string)[],"updated_at"?: string
+                    "dealer_id": string,"google_account"?: string | null,"google_connected_by"?: string | null,"google_location"?: string | null,"google_location_title"?: string | null,"google_rating"?: number | null,"google_refresh_token"?: string | null,"google_review_count"?: number | null,"google_sync_error"?: string | null,"google_synced_at"?: string | null,"internal_notes"?: string | null,"lead_emails"?: (string)[],"updated_at"?: string
                   }
                   Update: {
-                    "dealer_id"?: string,"internal_notes"?: string | null,"lead_emails"?: (string)[],"updated_at"?: string
+                    "dealer_id"?: string,"google_account"?: string | null,"google_connected_by"?: string | null,"google_location"?: string | null,"google_location_title"?: string | null,"google_rating"?: number | null,"google_refresh_token"?: string | null,"google_review_count"?: number | null,"google_sync_error"?: string | null,"google_synced_at"?: string | null,"internal_notes"?: string | null,"lead_emails"?: (string)[],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"dealers": {
                   Row: {
-                    "about_blurb": string | null,"address_line": string | null,"city": string | null,"contract_text": Json | null,"country": string,"created_at": string,"dealer_registration_number": string | null,"default_interest_rate_bps": number,"default_term_months": number,"email": string | null,"favicon_path": string | null,"fax": string | null,"features": NonNullable<Json>,"financing_url": string | null,"hero_headline": string | null,"hero_image_path": string | null,"hero_subheadline": string | null,"hero_video_url": string | null,"home_sections": NonNullable<Json>,"hours": NonNullable<Json>,"id": string,"is_active": boolean,"legal_name": string | null,"logo_path": string | null,"map_embed_url": string | null,"name": string,"phone": string | null,"postal_code": string | null,"price_disclaimer": string,"province": string | null,"registration_note": string | null,"slug": string,"socials": NonNullable<Json>,"tax_id": string | null,"tax_rate_bps": number,"theme": NonNullable<Json>,"timezone": string,"updated_at": string
+                    "about_blurb": string | null,"address_line": string | null,"city": string | null,"contract_text": Json | null,"country": string,"created_at": string,"dealer_registration_number": string | null,"default_interest_rate_bps": number,"default_term_months": number,"email": string | null,"favicon_path": string | null,"fax": string | null,"features": NonNullable<Json>,"financing_url": string | null,"google_maps_url": string | null,"hero_headline": string | null,"hero_image_path": string | null,"hero_subheadline": string | null,"hero_video_url": string | null,"home_sections": NonNullable<Json>,"hours": NonNullable<Json>,"id": string,"is_active": boolean,"legal_name": string | null,"logo_path": string | null,"map_embed_url": string | null,"name": string,"phone": string | null,"postal_code": string | null,"price_disclaimer": string,"province": string | null,"registration_note": string | null,"slug": string,"socials": NonNullable<Json>,"tax_id": string | null,"tax_rate_bps": number,"theme": NonNullable<Json>,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "about_blurb"?: string | null,"address_line"?: string | null,"city"?: string | null,"contract_text"?: Json | null,"country"?: string,"created_at"?: string,"dealer_registration_number"?: string | null,"default_interest_rate_bps"?: number,"default_term_months"?: number,"email"?: string | null,"favicon_path"?: string | null,"fax"?: string | null,"features"?: NonNullable<Json>,"financing_url"?: string | null,"hero_headline"?: string | null,"hero_image_path"?: string | null,"hero_subheadline"?: string | null,"hero_video_url"?: string | null,"home_sections"?: NonNullable<Json>,"hours"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"legal_name"?: string | null,"logo_path"?: string | null,"map_embed_url"?: string | null,"name": string,"phone"?: string | null,"postal_code"?: string | null,"price_disclaimer"?: string,"province"?: string | null,"registration_note"?: string | null,"slug": string,"socials"?: NonNullable<Json>,"tax_id"?: string | null,"tax_rate_bps"?: number,"theme"?: NonNullable<Json>,"timezone"?: string,"updated_at"?: string
+                    "about_blurb"?: string | null,"address_line"?: string | null,"city"?: string | null,"contract_text"?: Json | null,"country"?: string,"created_at"?: string,"dealer_registration_number"?: string | null,"default_interest_rate_bps"?: number,"default_term_months"?: number,"email"?: string | null,"favicon_path"?: string | null,"fax"?: string | null,"features"?: NonNullable<Json>,"financing_url"?: string | null,"google_maps_url"?: string | null,"hero_headline"?: string | null,"hero_image_path"?: string | null,"hero_subheadline"?: string | null,"hero_video_url"?: string | null,"home_sections"?: NonNullable<Json>,"hours"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"legal_name"?: string | null,"logo_path"?: string | null,"map_embed_url"?: string | null,"name": string,"phone"?: string | null,"postal_code"?: string | null,"price_disclaimer"?: string,"province"?: string | null,"registration_note"?: string | null,"slug": string,"socials"?: NonNullable<Json>,"tax_id"?: string | null,"tax_rate_bps"?: number,"theme"?: NonNullable<Json>,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "about_blurb"?: string | null,"address_line"?: string | null,"city"?: string | null,"contract_text"?: Json | null,"country"?: string,"created_at"?: string,"dealer_registration_number"?: string | null,"default_interest_rate_bps"?: number,"default_term_months"?: number,"email"?: string | null,"favicon_path"?: string | null,"fax"?: string | null,"features"?: NonNullable<Json>,"financing_url"?: string | null,"hero_headline"?: string | null,"hero_image_path"?: string | null,"hero_subheadline"?: string | null,"hero_video_url"?: string | null,"home_sections"?: NonNullable<Json>,"hours"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"legal_name"?: string | null,"logo_path"?: string | null,"map_embed_url"?: string | null,"name"?: string,"phone"?: string | null,"postal_code"?: string | null,"price_disclaimer"?: string,"province"?: string | null,"registration_note"?: string | null,"slug"?: string,"socials"?: NonNullable<Json>,"tax_id"?: string | null,"tax_rate_bps"?: number,"theme"?: NonNullable<Json>,"timezone"?: string,"updated_at"?: string
+                    "about_blurb"?: string | null,"address_line"?: string | null,"city"?: string | null,"contract_text"?: Json | null,"country"?: string,"created_at"?: string,"dealer_registration_number"?: string | null,"default_interest_rate_bps"?: number,"default_term_months"?: number,"email"?: string | null,"favicon_path"?: string | null,"fax"?: string | null,"features"?: NonNullable<Json>,"financing_url"?: string | null,"google_maps_url"?: string | null,"hero_headline"?: string | null,"hero_image_path"?: string | null,"hero_subheadline"?: string | null,"hero_video_url"?: string | null,"home_sections"?: NonNullable<Json>,"hours"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"legal_name"?: string | null,"logo_path"?: string | null,"map_embed_url"?: string | null,"name"?: string,"phone"?: string | null,"postal_code"?: string | null,"price_disclaimer"?: string,"province"?: string | null,"registration_note"?: string | null,"slug"?: string,"socials"?: NonNullable<Json>,"tax_id"?: string | null,"tax_rate_bps"?: number,"theme"?: NonNullable<Json>,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -199,14 +199,14 @@ isOneToOne: false
                   ]
                 },"reviews": {
                   Row: {
-                    "author": string,"body": string,"created_at": string,"dealer_id": string,"id": string,"is_published": boolean,"rating": number | null,"review_date": string | null,"sort_order": number,"source": string | null
+                    "author": string,"author_photo_url": string | null,"body": string,"created_at": string,"dealer_id": string,"external_id": string | null,"featured_order": number | null,"id": string,"is_published": boolean,"last_synced_at": string | null,"rating": number | null,"removed_at": string | null,"reply_text": string | null,"review_date": string | null,"sort_order": number,"source": string,"source_label": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author": string,"body": string,"created_at"?: string,"dealer_id": string,"id"?: string,"is_published"?: boolean,"rating"?: number | null,"review_date"?: string | null,"sort_order"?: number,"source"?: string | null
+                    "author": string,"author_photo_url"?: string | null,"body": string,"created_at"?: string,"dealer_id": string,"external_id"?: string | null,"featured_order"?: number | null,"id"?: string,"is_published"?: boolean,"last_synced_at"?: string | null,"rating"?: number | null,"removed_at"?: string | null,"reply_text"?: string | null,"review_date"?: string | null,"sort_order"?: number,"source"?: string,"source_label"?: string | null
                   }
                   Update: {
-                    "author"?: string,"body"?: string,"created_at"?: string,"dealer_id"?: string,"id"?: string,"is_published"?: boolean,"rating"?: number | null,"review_date"?: string | null,"sort_order"?: number,"source"?: string | null
+                    "author"?: string,"author_photo_url"?: string | null,"body"?: string,"created_at"?: string,"dealer_id"?: string,"external_id"?: string | null,"featured_order"?: number | null,"id"?: string,"is_published"?: boolean,"last_synced_at"?: string | null,"rating"?: number | null,"removed_at"?: string | null,"reply_text"?: string | null,"review_date"?: string | null,"sort_order"?: number,"source"?: string,"source_label"?: string | null
                   }
                   Relationships: [
                     {
@@ -347,7 +347,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "dealer_team":
+            "clear_google_connection":
+{ Args: { "target_dealer": string }; Returns: undefined
+                           },
+"dealer_team":
 { Args: { "target_dealer": string }; Returns: {
               "email": string,"full_name": string,"joined_at": string,"registration_number": string,"role": Database["public"]['Enums']["dealer_role"],"user_id": string
             }[]
@@ -359,6 +362,9 @@ isOneToOne: false
 { Args: { "secret_hash": string }; Returns: {
               "dealer_id": string,"email": string
             }[]
+                           },
+"set_google_connection":
+{ Args: { "account": string,"location": string,"location_title": string,"maps_url": string,"target_dealer": string,"token_cipher": string }; Returns: undefined
                            }
           }
           Enums: {

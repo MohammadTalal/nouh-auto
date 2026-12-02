@@ -32,7 +32,7 @@ export async function adminListReviews(
     author: row.author,
     rating: row.rating ?? undefined,
     body: row.body,
-    source: row.source ?? undefined,
+    source: row.source_label ?? undefined,
     reviewDate: row.review_date ?? undefined,
     isPublished: row.is_published,
   }));
@@ -86,7 +86,7 @@ export async function adminSaveReview(
     author: values.author,
     rating: values.rating ?? null,
     body: values.body,
-    source: values.source ?? null,
+    source_label: values.source ?? null,
     review_date: values.reviewDate ?? null,
   };
   if (id) {

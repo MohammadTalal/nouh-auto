@@ -549,7 +549,7 @@ async function seedDealer(index: number) {
           author: `Sample Reviewer ${order + 1}`,
           rating: 5 - (order % 2),
           body,
-          source: "Sample",
+          source_label: "Sample",
           sort_order: order,
         })),
       )
