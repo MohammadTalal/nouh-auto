@@ -45,7 +45,8 @@ import {
   type HeroSpot,
 } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
-import { BODY_TYPES, labelFor } from "@/lib/validation/constants";
+import { labelFor } from "@/lib/validation/constants";
+import { BODY_GROUPS, bodyGroupHref } from "@/lib/inventory/body-groups";
 import { isGoogleMapsUrl } from "@/lib/validation/urls";
 import type { Highlight } from "@/lib/validation/dealer-settings";
 import { BodyStyleDrawing } from "./BodyStyleDrawing";
@@ -523,11 +524,16 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
   );
 }
 
-// every body type is shown, with or without cars in stock ("Other" is left out)
-const allBodies = (stocked: FacetOption[]): FacetOption[] =>
-  BODY_TYPES.filter((value) => value !== "other").map((value) => ({
-    value,
-    count: stocked.find((body) => body.value === value)?.count ?? 0,
+// the fixed body groups, shown with or without cars in stock
+const bodyGroups = (stocked: FacetOption[]) =>
+  BODY_GROUPS.map((group) => ({
+    ...group,
+    href: bodyGroupHref(group.bodies),
+    count: stocked
+      .filter((body) =>
+        (group.bodies as readonly string[]).includes(body.value),
+      )
+      .reduce((sum, body) => sum + body.count, 0),
   }));
 
 export function BodyStylesSection({
@@ -537,7 +543,7 @@ export function BodyStylesSection({
   bodies: FacetOption[];
   look?: DealerPublic["theme"]["bodyStyleLook"];
 }) {
-  const bodies = allBodies(stocked);
+  const groups = bodyGroups(stocked);
   if (look === "drawings") {
     return (
       <section className={section}>
@@ -545,19 +551,19 @@ export function BodyStylesSection({
           <Heading>Search by body style</Heading>
         </div>
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-8">
-          {bodies.map((body) => (
-            <li key={body.value} className="w-[calc(50%-0.5rem)] sm:w-40">
+          {groups.map((body) => (
+            <li key={body.label} className="w-[calc(50%-0.5rem)] sm:w-44">
               <Link
                 prefetch={false}
-                href={`/inventory?body=${body.value}`}
+                href={body.href}
                 className="group flex min-h-11 flex-col items-center gap-3 text-center"
               >
                 <BodyStyleDrawing
-                  body={body.value}
-                  className="h-16 w-32 text-brand transition-transform group-hover:scale-105"
+                  body={body.drawing}
+                  className="h-16 w-40 text-brand transition-transform group-hover:scale-105"
                 />
                 <span className="font-semibold">
-                  {labelFor(body.value)}
+                  {body.label}
                   <span className="sr-only">
                     , {body.count} {body.count === 1 ? "car" : "cars"}
                   </span>
@@ -573,16 +579,16 @@ export function BodyStylesSection({
     <section className={section}>
       <Heading>Search by body style</Heading>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {bodies.map((body) => (
-          <li key={body.value}>
+        {groups.map((body) => (
+          <li key={body.label}>
             <Link
               prefetch={false}
-              href={`/inventory?body=${body.value}`}
+              href={body.href}
               className="flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-site-accent"
             >
               <CarFront aria-hidden className="size-7 shrink-0" />
               <span className="flex flex-col">
-                <span className="font-semibold">{labelFor(body.value)}</span>
+                <span className="font-semibold">{body.label}</span>
                 <span className="text-sm text-muted-foreground">
                   {body.count} {body.count === 1 ? "car" : "cars"}
                 </span>
