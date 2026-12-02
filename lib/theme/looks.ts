@@ -164,6 +164,43 @@ export function lookFields(theme: Theme, dark: boolean): LookFields {
 
 export const LOOKS: Look[] = [
   look("Modern", "Clean and light.", "Clean light", {}),
+  // modelled on a traditional dealer site (SPEC 27, docs/design/classic-theme.md)
+  look(
+    "Classic",
+    "Black header with contact details, grey pages, gold-style buttons.",
+    "Charcoal",
+    {
+      font: "titillium",
+      headingFont: "match",
+      radius: "sm",
+      heroLayout: "full",
+      heroTextPosition: "center",
+      heroSearchPosition: "below",
+      cardStyle: "flat",
+      headerStyle: "classic",
+      menuStyle: "grouped",
+      floatingDock: "show",
+      topBar: "show",
+      topBarContent: "none",
+      topBarAlign: "center",
+      sectionStyle: "plain",
+      headingStyle: "centered",
+      headingTone: "twoTone",
+      bodyStyleLook: "drawings",
+      featuredLayout: "carousel",
+      reviewsLayout: "carousel",
+      aboutStyle: "photoPanel",
+      inventoryView: "list",
+      filterStyle: "dropdowns",
+      filterPlace: "top",
+      carPageLayout: "classic",
+      footerStyle: "four",
+      footerTone: "secondary",
+      footerHours: "show",
+      footerSocials: "text",
+      footerAddressBar: "show",
+    },
+  ),
   look("Showroom", "Dark with bold headings.", "Dark showroom", {
     footerStyle: "four",
     footerHours: "show",
@@ -506,7 +543,7 @@ const GROUPS: Array<{ title: string; note: string; palettes: string[] }> = [
   {
     title: "Dark",
     note: "Dark pages.",
-    palettes: ["Dark showroom", "Midnight", "Slate"],
+    palettes: ["Dark showroom", "Midnight", "Slate", "Charcoal"],
   },
   {
     title: "Bold colour",

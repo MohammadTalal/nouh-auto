@@ -282,6 +282,20 @@ export function suggestPalettes(logoColours: string[]): SuggestedPalette[] {
       secondary: hslToHex([secondHue, 0.4, 0.16]),
       accent: hslToHex([hue, clamp(rich * 0.8, 0.3, 0.8), 0.72]),
     }),
+    // the Classic theme's colours (SPEC 27): grey pages, a near-black header
+    // and footer, the logo colour on buttons; the grey is just dark enough for
+    // a gold or yellow logo colour to keep 4.5:1 on it
+    finish(
+      "Charcoal",
+      "Grey pages, a black header and footer, your logo colour on buttons.",
+      {
+        background: "#424240",
+        neutral: "#ffffff",
+        primary: main,
+        secondary: "#1e1e1e",
+        accent: main,
+      },
+    ),
     finish(
       "Black and brand",
       "Black buttons, with your logo colour as the highlight.",

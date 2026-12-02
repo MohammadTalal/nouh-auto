@@ -12,9 +12,9 @@ const form = (values: Record<string, string>) => {
 };
 
 describe("ready-made themes", () => {
-  it("has thirty-five themes with unique names", () => {
-    expect(LOOKS).toHaveLength(35);
-    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(35);
+  it("has thirty-six themes with unique names", () => {
+    expect(LOOKS).toHaveLength(36);
+    expect(new Set(LOOKS.map((look) => look.name)).size).toBe(36);
   });
 
   it("uses a palette that exists and saves through the branding form", () => {
@@ -111,5 +111,40 @@ describe("layout choices", () => {
         }),
       ).ok,
     ).toBe(false);
+  });
+});
+
+describe("the Classic theme", () => {
+  it("turns on every Classic part and uses the Charcoal colours", () => {
+    const classic = LOOKS.find((item) => item.name === "Classic")!;
+    expect(classic).toMatchObject({
+      palette: "Charcoal",
+      font: "titillium",
+      headerStyle: "classic",
+      menuStyle: "grouped",
+      floatingDock: "show",
+      headingTone: "twoTone",
+      bodyStyleLook: "drawings",
+      featuredLayout: "carousel",
+      reviewsLayout: "carousel",
+      aboutStyle: "photoPanel",
+      inventoryView: "list",
+      filterStyle: "dropdowns",
+      carPageLayout: "classic",
+    });
+    // gold buttons keep 4.5:1 on its page colour
+    const charcoal = suggestPalettes(["#cdab54"]).find(
+      (palette) => palette.name === "Charcoal",
+    )!;
+    expect(charcoal.primary).toBe("#cdab54");
+    expect(charcoal.background).toBe("#424240");
+  });
+
+  it("leaves the Classic parts off in every other theme", () => {
+    for (const item of LOOKS.filter((one) => one.name !== "Classic")) {
+      expect(item.headerStyle, item.name).not.toBe("classic");
+      expect(item.carPageLayout, item.name).toBe("standard");
+      expect(item.menuStyle, item.name).toBe("flat");
+    }
   });
 });
