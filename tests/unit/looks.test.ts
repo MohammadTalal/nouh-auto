@@ -122,7 +122,7 @@ describe("the Classic theme", () => {
       font: "titillium",
       headerStyle: "classic",
       menuStyle: "grouped",
-      floatingDock: "show",
+      floatingDock: "bottomLeft",
       headingTone: "twoTone",
       bodyStyleLook: "drawings",
       featuredLayout: "carousel",

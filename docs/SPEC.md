@@ -1930,20 +1930,20 @@ no "Powered by" for its provider.
 Each is a `LAYOUT_OPTIONS` key with its default first, so other presets and
 existing dealers do not change. The Classic preset turns them on.
 
-| Key              | Values                | What it does                                                                                                                                                                  |
-| ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `font`           | adds `titillium`      | Titillium Web (free Google font, weights 300 to 700), loaded only when used                                                                                                   |
-| `headerStyle`    | adds `classic`        | a black band with the logo and three contact blocks (phone, email, address, each with a brand-colour label), then a menu bar with the last item as a slanted brand-colour tab |
-| `menuStyle`      | `flat`, `grouped`     | grouped puts pages under three dropdowns: Inventory (all, coming soon, sold), Financing (payment calculator, the dealer's financing link), Dealership (about, team, reviews)  |
-| `floatingDock`   | `hide`, `show`        | small call, map and first social buttons fixed at the left edge (bottom edge on phones)                                                                                       |
-| `headingTone`    | `plain`, `twoTone`    | section headings in capitals, the last word in the brand colour                                                                                                               |
-| `bodyStyleLook`  | `tiles`, `drawings`   | the body-style section as line drawings of car shapes (our own SVGs)                                                                                                          |
-| `featuredLayout` | `grid`, `carousel`    | featured cars in a carousel with arrows and dots                                                                                                                              |
-| `reviewsLayout`  | `grid`, `carousel`    | home page reviews in a carousel                                                                                                                                               |
-| `aboutStyle`     | `band`, `photoPanel`  | the about section on a full-width photo (uploaded in Settings, Home page) with a see-through dark panel                                                                       |
-| `inventoryView`  | `grid`, `list`        | the starting view; a list/grid switch shows on the inventory page in both                                                                                                     |
-| `filterStyle`    | adds `dropdowns`      | filters as a row of dropdowns above the cars                                                                                                                                  |
-| `carPageLayout`  | `standard`, `classic` | a photo grid (one large, four small), spec tiles with icons, collapsible feature lists and a white price box with outlined buttons                                            |
+| Key              | Values                                      | What it does                                                                                                                                                                  |
+| ---------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font`           | adds `titillium`                            | Titillium Web (free Google font, weights 300 to 700), loaded only when used                                                                                                   |
+| `headerStyle`    | adds `classic`                              | a black band with the logo and three contact blocks (phone, email, address, each with a brand-colour label), then a menu bar with the last item as a slanted brand-colour tab |
+| `menuStyle`      | `flat`, `grouped`                           | grouped puts pages under three dropdowns: Inventory (all, coming soon, sold), Financing (payment calculator, the dealer's financing link), Dealership (about, team, reviews)  |
+| `floatingDock`   | `hide`, `show`, `bottomLeft`, `bottomRight` | small call, map and first social buttons: `show` at the middle of the left edge, or in a bottom corner 16 px from the edges; wide screens only                                |
+| `headingTone`    | `plain`, `twoTone`                          | section headings in capitals, the last word in the brand colour                                                                                                               |
+| `bodyStyleLook`  | `tiles`, `drawings`                         | the body-style section as line drawings of car shapes (our own SVGs)                                                                                                          |
+| `featuredLayout` | `grid`, `carousel`                          | featured cars in a carousel with arrows and dots                                                                                                                              |
+| `reviewsLayout`  | `grid`, `carousel`                          | home page reviews in a carousel                                                                                                                                               |
+| `aboutStyle`     | `band`, `photoPanel`                        | the about section on a full-width photo (uploaded in Settings, Home page) with a see-through dark panel                                                                       |
+| `inventoryView`  | `grid`, `list`                              | the starting view; a list/grid switch shows on the inventory page in both                                                                                                     |
+| `filterStyle`    | adds `dropdowns`                            | filters as a row of dropdowns above the cars                                                                                                                                  |
+| `carPageLayout`  | `standard`, `classic`                       | a photo grid (one large, four small), spec tiles with icons, collapsible feature lists and a white price box with outlined buttons                                            |
 
 The hero search "below" the picture is the existing `heroSearchPosition:
 "below"`; the Classic preset uses it with a dark band.

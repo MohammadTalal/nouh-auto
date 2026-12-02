@@ -2,12 +2,26 @@ import { MapPin, Phone } from "lucide-react";
 import { SOCIAL_NAMES, SocialIcon } from "@/components/site/SocialIcon";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
+import { cn } from "@/lib/utils";
 import type { Socials } from "@/lib/validation/dealer-settings";
 import { mapsSearchUrl } from "./ClassicHeader";
 
-// Small call, map and social buttons fixed at the left edge (SPEC 27.1).
+// where the buttons sit: against the middle of the left edge, or in a corner with a gap
+const PLACES = {
+  show: "top-1/2 left-0 -translate-y-1/2 rounded-r-lg",
+  bottomLeft: "bottom-4 left-4 rounded-lg",
+  bottomRight: "right-4 bottom-4 rounded-lg",
+} as const;
+
+// Small call, map and social buttons fixed on the screen (SPEC 27.1).
 // Wide screens only: on a phone the header's own buttons do the same.
-export function FloatingDock({ dealer }: { dealer: DealerPublic }) {
+export function FloatingDock({
+  dealer,
+  place,
+}: {
+  dealer: DealerPublic;
+  place: keyof typeof PLACES;
+}) {
   const maps = mapsSearchUrl(dealer);
   const social = (
     Object.entries(dealer.socials) as Array<[keyof Socials, string]>
@@ -18,7 +32,10 @@ export function FloatingDock({ dealer }: { dealer: DealerPublic }) {
   return (
     <aside
       aria-label="Quick contact"
-      className="fixed top-1/2 left-0 z-20 hidden -translate-y-1/2 flex-col rounded-r-lg bg-site-secondary/90 shadow-lg md:flex"
+      className={cn(
+        "fixed z-20 hidden flex-col bg-site-secondary/90 shadow-lg md:flex",
+        PLACES[place],
+      )}
     >
       {dealer.phone && (
         <a

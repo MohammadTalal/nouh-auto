@@ -179,7 +179,7 @@ export const LOOKS: Look[] = [
       cardStyle: "flat",
       headerStyle: "classic",
       menuStyle: "grouped",
-      floatingDock: "show",
+      floatingDock: "bottomLeft",
       topBar: "show",
       topBarContent: "none",
       topBarAlign: "center",

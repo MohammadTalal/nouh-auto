@@ -64,9 +64,12 @@ test("the Classic theme turns on every part, and switching away restores the def
       .getByRole("link", { name: "Sold" }),
   ).toBeVisible();
   await expect(menu.getByRole("link", { name: "Contact" })).toBeVisible();
-  await expect(
-    page.getByRole("complementary", { name: "Quick contact" }),
-  ).toBeVisible();
+  const dock = page.getByRole("complementary", { name: "Quick contact" });
+  await expect(dock).toBeVisible();
+  // bottom left, with a gap from both edges
+  const spot = (await dock.boundingBox())!;
+  expect(spot.x).toBe(16);
+  expect(900 - (spot.y + spot.height)).toBe(16);
 
   // the font and two-tone headings
   const font = await page.evaluate(

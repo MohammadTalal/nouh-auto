@@ -49,7 +49,9 @@ export default async function SiteLayout({
         {children}
       </div>
       <SiteFooter dealer={dealer} />
-      {theme.floatingDock === "show" && <FloatingDock dealer={dealer} />}
+      {theme.floatingDock !== "hide" && (
+        <FloatingDock dealer={dealer} place={theme.floatingDock} />
+      )}
       {theme.motion !== "off" && <MotionReveal />}
     </div>
   );

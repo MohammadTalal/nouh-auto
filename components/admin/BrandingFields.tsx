@@ -520,7 +520,9 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 onChange={(floatingDock) => setLook({ ...look, floatingDock })}
                 options={[
                   ["hide", "Do not show"],
-                  ["show", "Call, map and social buttons at the side"],
+                  ["show", "Left side, in the middle"],
+                  ["bottomLeft", "Bottom left corner"],
+                  ["bottomRight", "Bottom right corner"],
                 ]}
               />
             </div>

@@ -100,7 +100,8 @@ export const LAYOUT_OPTIONS = {
   motion: ["off", "subtle", "lively"],
   // the Classic theme's parts (SPEC 27.1); each is off for every other look
   menuStyle: ["flat", "grouped"],
-  floatingDock: ["hide", "show"],
+  // "show" is the middle of the left edge
+  floatingDock: ["hide", "show", "bottomLeft", "bottomRight"],
   headingTone: ["plain", "twoTone"],
   bodyStyleLook: ["tiles", "drawings"],
   featuredLayout: ["grid", "carousel"],
