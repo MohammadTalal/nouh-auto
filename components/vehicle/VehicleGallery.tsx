@@ -121,7 +121,8 @@ export function VehicleGallery({ photos, title, mosaic = false }: Props) {
       {grid && (
         <ul
           aria-label={`Photos of ${title}`}
-          className="hidden grid-cols-4 grid-rows-2 gap-1 md:grid"
+          // light boxes, so a photo with its own text or frame shows in full
+          className="light hidden grid-cols-4 grid-rows-2 gap-1 bg-background md:grid"
         >
           {photos.slice(0, 5).map((photo, index) => (
             <li
@@ -141,7 +142,7 @@ export function VehicleGallery({ photos, title, mosaic = false }: Props) {
                   height={photo.height}
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
-                  className="aspect-[4/3] size-full object-cover transition-transform hover:scale-[1.02]"
+                  className="aspect-[4/3] size-full object-contain transition-opacity hover:opacity-90"
                 />
                 {index === 4 && photos.length > 5 && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
