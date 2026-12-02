@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-02: the Classic theme (Phase 4C)
+
+- Talal approved the study in `docs/design/classic-theme.md` and items 1 to 11 of its section 10 as theme options; print window sticker and a financing form stay out (§21); review cards keep the "Google" label instead of Google's logo.
+- The reference screenshots folder `docs/design/nouhauto/` did not exist, so the live site was studied directly; screenshots stay outside the repo.
+- The font is Titillium Web, the same free Google font the old site uses. It is set not to preload, so other dealers' pages do not download it.
+- Nouh Auto is switched to Classic in Settings, not by code or a database change, so no dealer detail goes in code.
+
 ## 2026-12-02: building Phase 4B
 
 - The weekly route is `/api/cron/google-reviews` on any dealer address, called with the `SITE_URL` secret, because the platform address does not exist until Phase 8.

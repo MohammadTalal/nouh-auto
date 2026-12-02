@@ -1,7 +1,7 @@
 # PLAN: Dealer Website Platform
 
-Thirteen phases, 117 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
-0.8, 0.9, 7.12, 7.13 and all of Phases 2B, 2C, 2D and 4B are new. They were added after
+Fourteen phases, 126 subtasks. Work top to bottom. Subtask numbers match the PDF plan;
+0.8, 0.9, 7.12, 7.13 and all of Phases 2B, 2C, 2D, 4B and 4C are new. They were added after
 Phase 7 had started, so they are built out of order, when Talal asks.
 
 ## For now
@@ -190,6 +190,24 @@ Goal: the dealer's Google reviews imported every week into a Customer reviews ta
 - [x] **4B.9 Tests and guide** Leak tests for the new columns, browser tests for the tab, a part in `docs/dealer-guide.md`.
 
 **Done when:** staff add a review by hand and publish it; with Google connected, Sync now brings in every review unpublished, staff publish and feature some, and the home page shows the featured ones with the Google label and link; a review deleted on Google is hidden after the next sync.
+
+---
+
+## Phase 4C: Classic theme (4 to 5 days)
+
+Goal: a "Classic" preset that makes a dealer site look like nouhauto.ca, built only from our own components and stored values. Read §27 and `docs/design/classic-theme.md` first.
+
+- [x] **4C.1 Docs** §27, this phase, the design study.
+- [ ] **4C.2 Font and headings** Titillium Web as a font choice (loaded only when used), two-tone section headings.
+- [ ] **4C.3 Header** The classic header band and menu bar, grouped dropdown menus, the floating dock (§27.1).
+- [ ] **4C.4 Home sections** Body-style drawings, the about photo panel, the dark search band.
+- [ ] **4C.5 Carousels** Featured cars and reviews, with arrows, dots, keyboard use and reduced motion.
+- [ ] **4C.6 Inventory** The list view with its spec table and buttons, the list/grid switch, dropdown filters above the cars (§27.2).
+- [ ] **4C.7 Car page** The classic layout: photo grid, spec tiles, collapsible lists, white price box.
+- [ ] **4C.8 The preset** "Classic" in the theme list with Nouh Auto's colours as its palette; switching away restores the default look.
+- [ ] **4C.9 Tests and check** Browser tests for every option, side-by-side screenshots with the reference on desktop and phone, accessibility, Lighthouse.
+
+**Done when:** side by side on desktop and phone, the home, inventory and car pages look like the reference, and switching the preset off brings back the default theme.
 
 ---
 

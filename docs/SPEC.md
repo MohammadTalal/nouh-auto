@@ -1916,3 +1916,53 @@ Migrations also drop `dealers.google_place_id` (Phase 2D).
 - `/reviews`: every published review, newest first.
 - A Google review shows its photo, name, stars, date, the text as written, the
   label "Google" and a link to the dealer's Google page.
+
+## 27. The Classic theme
+
+A ready-made look in Settings, Branding, modelled on nouhauto.ca (study in
+`docs/design/classic-theme.md`). Like every preset it is only stored values:
+any dealer can pick it, with their own colours, logo, photos and text. Nothing
+from the old site's code, CSS, scripts or theme images is copied, and there is
+no "Powered by" for its provider.
+
+### 27.1 New theme options
+
+Each is a `LAYOUT_OPTIONS` key with its default first, so other presets and
+existing dealers do not change. The Classic preset turns them on.
+
+| Key              | Values                | What it does                                                                                                                                                                  |
+| ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font`           | adds `titillium`      | Titillium Web (free Google font, weights 300 to 700), loaded only when used                                                                                                   |
+| `headerStyle`    | adds `classic`        | a black band with the logo and three contact blocks (phone, email, address, each with a brand-colour label), then a menu bar with the last item as a slanted brand-colour tab |
+| `menuStyle`      | `flat`, `grouped`     | grouped puts pages under three dropdowns: Inventory (all, coming soon, sold), Financing (payment calculator, the dealer's financing link), Dealership (about, team, reviews)  |
+| `floatingDock`   | `hide`, `show`        | small call, map and first social buttons fixed at the left edge (bottom edge on phones)                                                                                       |
+| `headingTone`    | `plain`, `twoTone`    | section headings in capitals, the last word in the brand colour                                                                                                               |
+| `bodyStyleLook`  | `tiles`, `drawings`   | the body-style section as line drawings of car shapes (our own SVGs)                                                                                                          |
+| `featuredLayout` | `grid`, `carousel`    | featured cars in a carousel with arrows and dots                                                                                                                              |
+| `reviewsLayout`  | `grid`, `carousel`    | home page reviews in a carousel                                                                                                                                               |
+| `aboutStyle`     | `band`, `photoPanel`  | the about section on a full-width photo (uploaded in Settings, Home page) with a see-through dark panel                                                                       |
+| `inventoryView`  | `grid`, `list`        | the starting view; a list/grid switch shows on the inventory page in both                                                                                                     |
+| `filterStyle`    | adds `dropdowns`      | filters as a row of dropdowns above the cars                                                                                                                                  |
+| `carPageLayout`  | `standard`, `classic` | a photo grid (one large, four small), spec tiles with icons, collapsible feature lists and a white price box with outlined buttons                                            |
+
+The hero search "below" the picture is the existing `heroSearchPosition:
+"below"`; the Classic preset uses it with a dark band.
+
+### 27.2 The list view
+
+Each car is a wide row: photo with photo count on the left; the title, VIN and
+stock number, a spec table (engine, transmission, drivetrain, colours,
+odometer, fuel economy) in the middle; the price (special price with the old
+one struck out) and the history report badge on the right; three buttons:
+View details, Book a test drive, and the dealer's financing link if set.
+
+### 27.3 Not built
+
+Print window sticker and a financing application form (§21). A Google logo on
+review cards (§26 keeps the "Google" label).
+
+### 27.4 Nouh Auto
+
+Nouh Auto switches to Classic in Settings, Branding (one click, no code). The
+old site's look is matched with his own logo, photos and text stored in his
+settings and content.
