@@ -12,6 +12,7 @@ import {
   ReviewsSection,
 } from "@/components/site/HomeSections";
 import { listReviews } from "@/lib/db/content";
+import { getGoogleReviews } from "@/lib/google/reviews";
 import { getDealerBySlug } from "@/lib/db/dealers";
 import { getFacets, listFeaturedVehicles } from "@/lib/db/vehicles";
 import { autoDealerLd } from "@/lib/seo/jsonld";
@@ -52,6 +53,10 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
       : null,
     keys.includes("reviews") ? listReviews(dealer.id) : [],
   ]);
+  const google =
+    keys.includes("reviews") && dealer.features.reviews
+      ? await getGoogleReviews(dealer)
+      : null;
 
   const section = (key: (typeof keys)[number]) => {
     switch (key) {
@@ -68,7 +73,14 @@ export default async function HomePage({ params }: PageProps<"/[dealer]">) {
       case "about":
         return <AboutSection key={key} dealer={dealer} />;
       case "reviews":
-        return <ReviewsSection key={key} reviews={reviews} dealer={dealer} />;
+        return (
+          <ReviewsSection
+            key={key}
+            reviews={reviews}
+            google={google}
+            dealer={dealer}
+          />
+        );
       case "location":
         return <LocationSection key={key} dealer={dealer} />;
       case "contact":

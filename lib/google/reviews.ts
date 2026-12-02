@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { parseGoogleReviews, type GoogleReviews } from "./parse";
 
 const FIELDS = "rating,userRatingCount,googleMapsUri,reviews";
+const WAIT_MS = 4000;
 const GOOGLE = "https://places.googleapis.com";
 // the browser tests point this at a local stand-in for Google; only a
 // local address is accepted, so the key can never go anywhere else
@@ -42,7 +43,13 @@ export async function getGoogleReviews(dealer: {
 }): Promise<GoogleReviews | null> {
   if (!dealer.googlePlaceId || !process.env.GOOGLE_PLACES_API_KEY) return null;
   try {
-    const reviews = await fetchReviews(dealer.id, dealer.googlePlaceId);
+    // the page never waits more than a few seconds for Google
+    const reviews = await Promise.race([
+      fetchReviews(dealer.id, dealer.googlePlaceId),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("too slow")), WAIT_MS),
+      ),
+    ]);
     return reviews.reviews.length > 0 ? reviews : null;
   } catch (cause) {
     // only the dealer id and the reason: nothing from the reviews

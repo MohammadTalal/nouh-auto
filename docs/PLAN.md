@@ -138,7 +138,7 @@ Goal: the dealer's Google reviews on the home page and the reviews page, at $0. 
 - [x] **2D.1 Docs** §26, this phase and the decision.
 - [x] **2D.2 Place ID** A migration for `dealers.google_place_id`, the field in Settings, Profile, with a link to Google's Place ID finder (§26.1).
 - [x] **2D.3 Fetch** `lib/google/reviews.ts`: the call, a one-day cache per dealer, a schema for the answer, unit tests with a made-up answer (§26.2).
-- [ ] **2D.4 Show** The rating, the reviews and Google's attribution on the home page and `/reviews`; a browser test against a local stand-in for Google (§26.3).
+- [x] **2D.4 Show** The rating, the reviews and Google's attribution on the home page and `/reviews`; a browser test against a local stand-in for Google (§26.3).
 - [ ] **2D.5 [HUMAN]** Talal makes the Google Cloud key with a daily quota and adds it to Netlify and `.env.local` (§26.1).
 
 **Done when:** with a key and a Place ID, the home page shows the Google rating and up to 5 Google reviews with their authors and links, and without a key the site shows the dealer's own reviews as before.

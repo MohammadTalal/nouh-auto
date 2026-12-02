@@ -99,6 +99,13 @@ Press **Analytics**. The top row shows cars in stock, cars sold, revenue, new le
 
 Press **Dark mode** in the menu to switch the admin to dark, and again to go back. It is remembered on that phone or computer. Your public website does not change.
 
+## Show your Google reviews
+
+1. Find your Google Place ID with Google's Place ID finder (developers.google.com/maps/documentation/places/web-service/place-id): search for your dealership and copy the ID.
+2. Paste it in **Settings → Profile → Google Place ID** and press Save.
+
+Your Google rating and 5 of your Google reviews then show on the home page and the Reviews page. Google picks which 5. They update once a day. The reviews you add yourself in **Content → Reviews** still show on the Reviews page.
+
 ## Change your website
 
 - **Settings → Profile:** phone, address, map and social links.

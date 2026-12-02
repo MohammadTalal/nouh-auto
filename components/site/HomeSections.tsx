@@ -50,7 +50,9 @@ import { HeroSlideshow } from "./HeroSlideshow";
 import { AddressBar } from "@/components/site/AddressBar";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
+import { GoogleReviews } from "./GoogleReviews";
 import { ReviewList } from "./ReviewList";
+import type { GoogleReviews as GoogleReviewsData } from "@/lib/google/parse";
 
 const brandButton = cn(
   buttonVariants(),
@@ -629,12 +631,16 @@ export function AboutSection({ dealer }: { dealer: DealerPublic }) {
 
 export function ReviewsSection({
   reviews,
+  google,
   dealer,
 }: {
   reviews: Review[];
+  // the dealer's Google reviews, shown instead of its own when there are some
+  google: GoogleReviewsData | null;
   dealer: DealerPublic;
 }) {
-  if (!dealer.features.reviews || reviews.length === 0) return null;
+  if (!dealer.features.reviews) return null;
+  if (!google && reviews.length === 0) return null;
   return (
     <section className={section}>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -647,7 +653,11 @@ export function ReviewsSection({
           Read all reviews
         </Link>
       </div>
-      <ReviewList reviews={reviews.slice(0, 3)} />
+      {google ? (
+        <GoogleReviews data={google} clamp />
+      ) : (
+        <ReviewList reviews={reviews.slice(0, 3)} />
+      )}
     </section>
   );
 }

@@ -1821,14 +1821,16 @@ there is no way to ask for more or for the newest.
   makes about 30 calls a month, inside the free 1,000 a month of the
   "Place Details Enterprise + Atmosphere" SKU. Talal chose the one-day copy
   knowing that Google's policies say not to store review text (see DECISIONS).
-- A failed call is not cached. The site then shows the dealer's own reviews.
+- A failed or slow call (over 4 seconds) is not cached. The site then shows the
+  dealer's own reviews, and the next visit tries again.
   Nothing about the reviews goes to logs.
 
 ### 26.3 Showing them
 
-- Home page reviews section and `/reviews`: the Google rating, the number of
-  reviews and up to 5 reviews, then the dealer's own reviews (Content,
-  Reviews). With no Google reviews, only the dealer's own show, as before.
+- Home page reviews section: the Google rating, the number of reviews and up
+  to 5 Google reviews, in place of the dealer's own. `/reviews`: the Google
+  reviews, then the dealer's own (Content, Reviews). With no Google reviews,
+  only the dealer's own show, as before. The Reviews feature switch hides both.
 - Google's rules for showing them: the text **Google Maps** (not translated,
   `translate="no"`) as attribution; each review shows its author's photo,
   name (linked to the author's profile), stars, how long ago it was written, and
