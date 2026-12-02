@@ -59,6 +59,8 @@ const filtersSchema = z.object({
   color: list,
   sort: z.enum(SORTS).catch("newest"),
   page: whole(1, 10_000).transform((page) => page ?? 1),
+  // grid or list (SPEC 27.1); unset follows the dealer's choice
+  view: z.enum(["grid", "list"]).optional().catch(undefined),
 });
 
 export type InventoryFilters = z.infer<typeof filtersSchema>;

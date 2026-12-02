@@ -41,6 +41,7 @@ export function inventoryHref(
   }
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   if (filters.page > 1) params.set("page", String(filters.page));
+  if (filters.view) params.set("view", filters.view);
   const query = params.toString();
   return query ? `${basePath}?${query}` : basePath;
 }
@@ -54,5 +55,7 @@ export function canonicalInventoryPath(
     filters.page === 1 &&
     filters.sort === "newest" &&
     countActiveFilters({ ...filters, make: [], body: [] }) === 0;
-  return onlyMakeAndBody ? inventoryHref(basePath, filters) : basePath;
+  return onlyMakeAndBody
+    ? inventoryHref(basePath, { ...filters, view: undefined })
+    : basePath;
 }

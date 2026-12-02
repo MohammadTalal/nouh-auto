@@ -72,11 +72,17 @@ export type VehicleCardData = {
   callForPrice: boolean;
   cover: Photo | null;
   photoCount: number;
+  // for the list view's spec table
+  stockNumber: string;
+  vin: string | null;
+  engine: string | null;
+  exteriorColor: string | null;
+  interiorColor: string | null;
+  fuelCityL100km: number | null;
+  fuelHwyL100km: number | null;
 };
 
 export type VehicleDetail = VehicleCardData & {
-  stockNumber: string;
-  vin: string | null;
   bodyType: string | null;
   exteriorColor: string | null;
   interiorColor: string | null;

@@ -202,7 +202,7 @@ Goal: a "Classic" preset that makes a dealer site look like nouhauto.ca, built o
 - [x] **4C.3 Header** The classic header band and menu bar, grouped dropdown menus, the floating dock (§27.1).
 - [x] **4C.4 Home sections** Body-style drawings, the about photo panel, the dark search band.
 - [x] **4C.5 Carousels** Featured cars and reviews, with arrows, dots, keyboard use and reduced motion.
-- [ ] **4C.6 Inventory** The list view with its spec table and buttons, the list/grid switch, dropdown filters above the cars (§27.2).
+- [x] **4C.6 Inventory** The list view with its spec table and buttons, the list/grid switch, dropdown filters above the cars (§27.2).
 - [ ] **4C.7 Car page** The classic layout: photo grid, spec tiles, collapsible lists, white price box.
 - [ ] **4C.8 The preset** "Classic" in the theme list with Nouh Auto's colours as its palette; switching away restores the default look.
 - [ ] **4C.9 Tests and check** Browser tests for every option, side-by-side screenshots with the reference on desktop and phone, accessibility, Lighthouse.
