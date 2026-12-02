@@ -6,6 +6,7 @@ import { EmptyState, PageTitle, ToneIcon } from "@/components/admin/AdminParts";
 import { FeaturedOrder } from "@/components/admin/reviews/FeaturedOrder";
 import { ManualReviewFields } from "@/components/admin/reviews/ReviewParts";
 import { ReviewList } from "@/components/admin/reviews/ReviewList";
+import { SyncNow } from "@/components/admin/reviews/SyncNow";
 import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
 import {
@@ -20,6 +21,7 @@ import {
   saveManualReviewAction,
   setFeaturedReviewsAction,
   setReviewsPublishedAction,
+  syncGoogleReviewsAction,
 } from "./actions";
 
 const filtersSchema = z.object({
@@ -100,6 +102,7 @@ export default async function AdminCustomerReviewsPage({
             </div>
           )}
         </div>
+        {google.connected && <SyncNow sync={syncGoogleReviewsAction} />}
         {!google.connected && (
           <Link
             href="/admin/settings?tab=integrations"

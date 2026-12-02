@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import type { ActionResult } from "@/lib/action-result";
 import { requireDealerMember } from "@/lib/auth/guards";
 import {
@@ -16,31 +15,14 @@ import {
   adminListTeam,
   adminRemoveMember,
 } from "@/lib/db/invites";
-import type { DealerPublic } from "@/lib/db/models";
 import { sendEmail } from "@/lib/email/send";
 import { inviteEmail } from "@/lib/email/templates";
-import { dealerOrigin } from "@/lib/seo/meta";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
-import { normalizeHost } from "@/lib/tenant/host";
-import { lookupHost } from "@/lib/tenant/lookup";
+import { requestOrigin } from "@/lib/tenant/origin";
 import { inviteSchema } from "@/lib/validation/auth";
 
 export type InviteSent = { email: string; link: string; emailed: boolean };
-
-// The address the link should open on. The request's own host is used only when
-// it really is this dealer's; a made-up Host header must never reach an email.
-async function linkOrigin(dealer: DealerPublic): Promise<string | null> {
-  const host = ((await headers()).get("host") ?? "").trim().toLowerCase();
-  // the lookup knows hosts without a port; the link keeps the port (local testing)
-  const known = await lookupHost(normalizeHost(host));
-  const fallback = !known && process.env.DEFAULT_DEALER_SLUG === dealer.slug;
-  if (host && (known?.slug === dealer.slug || fallback)) {
-    const local = host.startsWith("localhost") || host.includes(".localhost");
-    return `${local ? "http" : "https"}://${host}`;
-  }
-  return dealerOrigin(dealer);
-}
 
 // makes an invitation, emails its link, and hands the link back to copy
 export async function inviteMemberAction(
@@ -72,7 +54,7 @@ export async function inviteMemberAction(
     };
   }
 
-  const origin = await linkOrigin(dealer);
+  const origin = await requestOrigin(dealer);
   if (!origin) return { ok: false, error: "Could not make the link." };
   const { token, hash } = createInviteToken();
   const saved = await adminCreateInvite(supabase, {

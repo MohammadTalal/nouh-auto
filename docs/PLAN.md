@@ -184,10 +184,10 @@ Goal: the dealer's Google reviews imported every week into a Customer reviews ta
 - [x] **4B.3 Data** Migration: the new `reviews` columns and trigger, the `dealer_private` columns with the token kept from `authenticated`, `dealers.google_maps_url`. RLS and leak tests (§26.3).
 - [x] **4B.4 Customer reviews tab** `/admin/reviews`: list, filters, publish switch, bulk publish, featured with drag, add and edit manual reviews; Content > Reviews moves here (§26.6).
 - [x] **4B.5 Public site** Published only, featured on the home page, the Google label and link (§26.7).
-- [ ] **4B.6 Connect Google** Settings > Integrations, the OAuth start and callback routes, token encryption, location pick, disconnect (§26.5).
-- [ ] **4B.7 Import** `lib/google`: list reviews, the sync rules (new, changed, removed, 30-day delete), Sync now, the cron route, the weekly workflow (§26.4). Unit tests with a made-up Google answer; a browser test against a local stand-in.
+- [x] **4B.6 Connect Google** Settings > Integrations, the OAuth start and callback routes, token encryption, location pick, disconnect (§26.5).
+- [x] **4B.7 Import** `lib/google`: list reviews, the sync rules (new, changed, removed, 30-day delete), Sync now, the cron route, the weekly workflow (§26.4). Unit tests with a made-up Google answer; a browser test against a local stand-in.
 - [ ] **4B.8 [HUMAN]** Talal: Google Cloud project, Business Profile API access request, OAuth client and consent screen set to "In production", the four secrets in Netlify, `.env.local` and GitHub (§26.5).
-- [ ] **4B.9 Tests and guide** Leak tests for the new columns, browser tests for the tab, a part in `docs/dealer-guide.md`.
+- [x] **4B.9 Tests and guide** Leak tests for the new columns, browser tests for the tab, a part in `docs/dealer-guide.md`.
 
 **Done when:** staff add a review by hand and publish it; with Google connected, Sync now brings in every review unpublished, staff publish and feature some, and the home page shows the featured ones with the Google label and link; a review deleted on Google is hidden after the next sync.
 

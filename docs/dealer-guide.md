@@ -99,6 +99,17 @@ Press **Analytics**. The top row shows cars in stock, cars sold, revenue, new le
 
 Press **Dark mode** in the menu to switch the admin to dark, and again to go back. It is remembered on that phone or computer. Your public website does not change.
 
+## Customer reviews
+
+Press **Reviews** in the menu.
+
+- **Add a review by hand:** only real reviews from real customers. It shows on your site at once.
+- **Google reviews:** once Google is connected (**Settings → Integrations → Connect Google**, signed in with the Google account that owns your Business Profile), every Google review comes in once a week, or now with **Sync now**. New ones wait, hidden, until you turn on their switch.
+- **Publish many at once:** tick them, then press **Publish**.
+- **Home page:** press **Feature on the home page** on up to 6 reviews, then drag them, or use the arrows, to set the order. With none picked, the home page shows the 3 newest.
+- A review deleted on Google is hidden from your site and marked **Removed on Google**.
+- Google reviews cannot be edited, and Google's rules delete them if Google is disconnected for 30 days.
+
 ## Change your website
 
 - **Settings → Profile:** phone, address, map and social links.

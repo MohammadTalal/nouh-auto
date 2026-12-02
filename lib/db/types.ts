@@ -348,7 +348,7 @@ isOneToOne: false
           }
           Functions: {
             "clear_google_connection":
-{ Args: { "target_dealer": string }; Returns: undefined
+{ Args: { "target_dealer": string }; Returns: string
                            },
 "dealer_team":
 { Args: { "target_dealer": string }; Returns: {

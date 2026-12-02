@@ -1858,9 +1858,12 @@ Migrations also drop `dealers.google_place_id` (Phase 2D).
 ### 26.4 Import
 
 - **Weekly:** a GitHub Actions workflow (free), Mondays 08:00 UTC, calls
-  `POST /api/cron/google-reviews` on the platform address with
-  `Authorization: Bearer {CRON_SECRET}`. The route checks the secret first
-  (constant-time), then imports for every connected dealer, one at a time.
+  `POST /api/cron/google-reviews` on the site's address (the `SITE_URL`
+  secret the keep-alive job already uses) with
+  `Authorization: Bearer {CRON_SECRET}`. The route answers on every dealer's
+  address and works on every connected dealer; it checks the secret first
+  (constant-time, at least 32 characters), and with no secret set nothing gets
+  in. It moves to the platform address when that exists (Phase 8).
 - **Sync now** button in the tab: a server action for a member of that dealer;
   at most once every 10 minutes per dealer.
 - Per dealer: read every page of reviews; insert new ones (unpublished), update

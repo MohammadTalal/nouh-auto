@@ -34,7 +34,9 @@ export type SettingsKind =
   | "home"
   | "features"
   | "leadEmails"
-  | "contract";
+  | "contract"
+  // a page of its own, with no Save button
+  | "integrations";
 
 const TRY_AGAIN = "Could not save. Please try again.";
 const ASSET_COLUMNS: Record<"logo" | "favicon" | "hero", AssetColumn> = {

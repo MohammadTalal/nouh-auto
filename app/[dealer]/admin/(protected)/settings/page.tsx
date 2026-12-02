@@ -6,6 +6,14 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AssetUploader } from "@/components/admin/AssetUploader";
 import { BrandingFields } from "@/components/admin/BrandingFields";
 import { ContractTextFields } from "@/components/admin/ContractTextFields";
+import { GoogleIntegration } from "@/components/admin/GoogleIntegration";
+import { adminGoogleStatus } from "@/lib/db/reviews";
+import { googleConfigured } from "@/lib/google/api";
+import { readPick } from "@/lib/google/connect";
+import {
+  disconnectGoogleAction,
+  pickGoogleLocationAction,
+} from "./google-actions";
 import { FooterBadges } from "@/components/admin/FooterBadges";
 import { HeroPhotoPicker } from "@/components/admin/HeroPhotoPicker";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
@@ -45,6 +53,7 @@ const TABS: Array<[SettingsKind, string]> = [
   ["features", "Features"],
   ["leadEmails", "Lead emails"],
   ["contract", "Contract"],
+  ["integrations", "Integrations"],
 ];
 
 const DAYS = [
@@ -103,6 +112,16 @@ export default async function AdminSettingsPage({
     tab === "home"
       ? await listDealerSlides(await sessionClient(), dealer.id)
       : [];
+  // Google's connection, only needed on the Integrations tab
+  const google =
+    tab === "integrations"
+      ? {
+          status: await adminGoogleStatus(await sessionClient(), dealer.id),
+          choices: ((await readPick())?.locations ?? []).map(
+            ({ location, title }) => ({ location, title }),
+          ),
+        }
+      : null;
   const asset = (kind: "logo" | "favicon" | "hero") =>
     saveAssetAction.bind(null, kind);
 
@@ -452,6 +471,17 @@ export default async function AdminSettingsPage({
             initial={resolveContractText(row.contract_text)}
           />
         </ActionForm>
+      )}
+
+      {tab === "integrations" && google && (
+        <GoogleIntegration
+          status={google.status}
+          configured={googleConfigured()}
+          result={typeof query.google === "string" ? query.google : null}
+          choices={google.choices}
+          pick={pickGoogleLocationAction}
+          disconnect={disconnectGoogleAction}
+        />
       )}
     </main>
   );

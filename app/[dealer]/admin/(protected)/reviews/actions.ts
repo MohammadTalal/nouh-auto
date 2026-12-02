@@ -11,6 +11,8 @@ import {
   adminSetPublished,
   MAX_FEATURED,
 } from "@/lib/db/reviews";
+import { lastSyncedAt } from "@/lib/db/google-sync";
+import { syncDealer } from "@/lib/google/sync";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import { FORM_PARSERS } from "@/lib/validation/forms";
@@ -108,4 +110,32 @@ export async function deleteManualReviewAction(
   if (!deleted) return { ok: false, error: "Could not delete this review." };
   changed(dealer.id);
   return { ok: true };
+}
+
+const SYNC_EVERY_MS = 10 * 60 * 1000;
+
+// "Sync now": brings in this dealer's Google reviews at once (SPEC 26.4)
+export async function syncGoogleReviewsAction(): Promise<
+  ActionResult<{ added: number; removed: number }>
+> {
+  const { dealer } = await requireDealerMember(await currentDealerSlug());
+  const last = await lastSyncedAt(dealer.id);
+  if (last && Date.now() - Date.parse(last) < SYNC_EVERY_MS) {
+    return {
+      ok: false,
+      error: "Google was checked a few minutes ago. Try again in 10 minutes.",
+    };
+  }
+  const outcome = await syncDealer(dealer.id);
+  if (!outcome.ok) {
+    return {
+      ok: false,
+      error: `Google could not be checked: ${outcome.error}`,
+    };
+  }
+  refresh();
+  return {
+    ok: true,
+    data: { added: outcome.added, removed: outcome.removed },
+  };
 }

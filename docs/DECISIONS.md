@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-02: building Phase 4B
+
+- The weekly route is `/api/cron/google-reviews` on any dealer address, called with the `SITE_URL` secret, because the platform address does not exist until Phase 8.
+- Connecting and disconnecting run as the signed-in member through two database functions (`set_google_connection`, `clear_google_connection`) that check membership. So only the weekly route and Sync now need the secret key (CLAUDE.md rule 6).
+- The refresh token column is not granted to signed-in users at all; the encrypted token is written and read only by those functions and the import.
+- Content > Reviews moved to the new Customer reviews tab; its old address leads there.
+- Browser tests use a local stand-in for Google (`tests/e2e/google-stub.mjs`). Picking among several Google locations is built but only tested through its parts, since the stand-in has one location.
+- On this Windows computer the first connection from a process to a local server can stall for about 20 seconds; the tests retry. It does not affect Netlify.
+
 ## 2026-12-02: Google reviews through the Business Profile API (Phase 4B)
 
 - Talal asked for §25 and "Phase 4B". §25 is Analytics, so this is §26, which replaces the Places API version (Phase 2D). Its code and the `google_place_id` column are removed.

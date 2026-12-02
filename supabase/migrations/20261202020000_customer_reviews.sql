@@ -126,16 +126,21 @@ begin
 end;
 $$;
 
+-- returns the encrypted token it removed, so the server can ask Google to revoke it
 create function public.clear_google_connection(target_dealer uuid)
-returns void
+returns text
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  removed text;
 begin
   if not private.is_dealer_member(target_dealer) then
     raise exception 'not a member of this dealer';
   end if;
+  select google_refresh_token into removed
+  from public.dealer_private where dealer_id = target_dealer;
   update public.dealer_private
   set google_refresh_token = null,
       google_account = null,
@@ -144,6 +149,7 @@ begin
       google_connected_by = null,
       google_sync_error = null
   where dealer_id = target_dealer;
+  return removed;
 end;
 $$;
 

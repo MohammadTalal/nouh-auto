@@ -65,6 +65,11 @@ test("Google reviews arrive hidden; staff publish, feature and order them", asyn
   page,
 }) => {
   await login(page);
+  // the Google link was set straight in the database; saving the profile
+  // refreshes the site's copy of the dealer, as connecting Google does
+  await page.goto("/admin/settings?tab=profile");
+  await page.getByRole("button", { name: /^Save/ }).first().click();
+  await expect(page.getByText("Saved.").first()).toBeVisible();
   await page.getByRole("link", { name: "Reviews" }).click();
   await expect(page).toHaveURL(/\/admin\/reviews$/);
   await expect(
