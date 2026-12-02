@@ -45,7 +45,7 @@ import {
   type HeroSpot,
 } from "@/lib/theme/layout";
 import { cn } from "@/lib/utils";
-import { labelFor } from "@/lib/validation/constants";
+import { BODY_TYPES, labelFor } from "@/lib/validation/constants";
 import { isGoogleMapsUrl } from "@/lib/validation/urls";
 import type { Highlight } from "@/lib/validation/dealer-settings";
 import { BodyStyleDrawing } from "./BodyStyleDrawing";
@@ -523,23 +523,30 @@ export function HighlightsSection({ dealer }: { dealer: DealerPublic }) {
   );
 }
 
+// every body type is shown, with or without cars in stock ("Other" is left out)
+const allBodies = (stocked: FacetOption[]): FacetOption[] =>
+  BODY_TYPES.filter((value) => value !== "other").map((value) => ({
+    value,
+    count: stocked.find((body) => body.value === value)?.count ?? 0,
+  }));
+
 export function BodyStylesSection({
-  bodies,
+  bodies: stocked,
   look = "tiles",
 }: {
   bodies: FacetOption[];
   look?: DealerPublic["theme"]["bodyStyleLook"];
 }) {
-  if (bodies.length === 0) return null;
+  const bodies = allBodies(stocked);
   if (look === "drawings") {
     return (
       <section className={section}>
         <div className="flex justify-center [&_[data-heading]]:text-center [&_[data-heading-bar]]:mx-auto">
           <Heading>Search by body style</Heading>
         </div>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-8">
           {bodies.map((body) => (
-            <li key={body.value}>
+            <li key={body.value} className="w-[calc(50%-0.5rem)] sm:w-40">
               <Link
                 prefetch={false}
                 href={`/inventory?body=${body.value}`}

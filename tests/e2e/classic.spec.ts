@@ -80,6 +80,11 @@ test("the Classic theme turns on every part, and switching away restores the def
   await expect(
     page.locator('a[href^="/inventory?body="] svg').first(),
   ).toBeVisible();
+  // every body type shows, even with no cars of that type in stock
+  await expect(page.locator('a[href^="/inventory?body="]')).toHaveCount(9);
+  await expect(
+    page.locator('a[href="/inventory?body=convertible"]'),
+  ).toBeVisible();
   const carousel = page.getByRole("region", { name: "Featured cars" });
   await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
   await expect(carousel.getByRole("button", { name: "Next" })).toBeEnabled();
