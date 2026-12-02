@@ -53,7 +53,8 @@ import { HeroSlideshow } from "./HeroSlideshow";
 import { AddressBar } from "@/components/site/AddressBar";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
-import { ReviewList } from "./ReviewList";
+import { ReviewCard, ReviewList } from "./ReviewList";
+import { Carousel } from "./Carousel";
 
 const brandButton = cn(
   buttonVariants(),
@@ -608,7 +609,16 @@ export function FeaturedSection({
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      {dealer.theme.motion === "lively" && vehicles.length >= 3 ? (
+      {dealer.theme.featuredLayout === "carousel" && vehicles.length > 1 ? (
+        <Carousel
+          label="Featured cars"
+          itemClassName="basis-full sm:basis-1/2 lg:basis-1/3 [&>article]:flex-1"
+        >
+          {vehicles.map((vehicle) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} dealer={dealer} />
+          ))}
+        </Carousel>
+      ) : dealer.theme.motion === "lively" && vehicles.length >= 3 ? (
         <FeaturedStrip vehicles={vehicles} dealer={dealer} />
       ) : (
         <ul className={cn("grid gap-6", carGridClass(dealer.theme))}>
@@ -740,7 +750,23 @@ export function ReviewsSection({
           Read all reviews
         </Link>
       </div>
-      <ReviewList reviews={reviews} googleUrl={dealer.googleMapsUrl} clamp />
+      {dealer.theme.reviewsLayout === "carousel" && reviews.length > 1 ? (
+        <Carousel
+          label="Customer reviews"
+          itemClassName="basis-full sm:basis-1/2 lg:basis-1/3"
+        >
+          {reviews.map((review) => (
+            <ReviewCard
+              key={review.id}
+              review={review}
+              googleUrl={dealer.googleMapsUrl}
+              clamp
+            />
+          ))}
+        </Carousel>
+      ) : (
+        <ReviewList reviews={reviews} googleUrl={dealer.googleMapsUrl} clamp />
+      )}
     </section>
   );
 }
