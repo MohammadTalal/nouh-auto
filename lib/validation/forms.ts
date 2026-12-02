@@ -101,15 +101,6 @@ const profileSchema = z.object({
     .max(1000)
     .refine(isGoogleMapsUrl, "The map link must be a Google Maps embed link.")
     .optional(),
-  // for the Google reviews (SPEC 26)
-  googlePlaceId: z
-    .string()
-    .trim()
-    .regex(
-      /^[A-Za-z0-9_-]{10,300}$/,
-      "Paste the Place ID only, for example ChIJ followed by letters and numbers.",
-    )
-    .optional(),
 });
 export type ProfileValues = z.infer<typeof profileSchema> & {
   socials: Socials;

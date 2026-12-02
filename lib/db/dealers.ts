@@ -42,7 +42,6 @@ export async function getDealerBySlug(
     province: row.province,
     postalCode: row.postal_code,
     mapEmbedUrl: row.map_embed_url,
-    googlePlaceId: row.google_place_id,
     timezone: row.timezone,
     logoUrl: publicFileUrl("dealer-assets", row.logo_path),
     faviconUrl: publicFileUrl("dealer-assets", row.favicon_path),

@@ -21,8 +21,6 @@ export type DealerPublic = {
   province: string | null;
   postalCode: string | null;
   mapEmbedUrl: string | null;
-  // for the Google reviews (SPEC 26)
-  googlePlaceId: string | null;
   timezone: string;
   logoUrl: string | null;
   faviconUrl: string | null;

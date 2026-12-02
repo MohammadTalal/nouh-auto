@@ -1,7 +1,5 @@
 import { inCity } from "@/lib/seo/meta";
-import { GoogleReviews } from "@/components/site/GoogleReviews";
 import { ReviewList } from "@/components/site/ReviewList";
-import { getGoogleReviews } from "@/lib/google/reviews";
 import { listReviews } from "@/lib/db/content";
 import { InfoPage } from "../_shared/InfoPage";
 import { siteMetadata } from "../_shared/metadata";
@@ -30,21 +28,7 @@ export default async function ReviewsPage({
       title={() => "Customer reviews"}
       isOn={(dealer) => dealer.features.reviews}
     >
-      {async (dealer) => {
-        const [google, reviews] = await Promise.all([
-          getGoogleReviews(dealer),
-          listReviews(dealer.id),
-        ]);
-        // Google's reviews first, then the ones the dealer added itself
-        return (
-          <>
-            {google && <GoogleReviews data={google} />}
-            {(!google || reviews.length > 0) && (
-              <ReviewList reviews={reviews} />
-            )}
-          </>
-        );
-      }}
+      {async (dealer) => <ReviewList reviews={await listReviews(dealer.id)} />}
     </InfoPage>
   );
 }
