@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DealerPublic, VehicleDetail } from "@/lib/db/models";
 import { canonicalInventoryPath, parseFilters } from "@/lib/inventory/filters";
-import { siteNavItems } from "@/lib/inventory/links";
+import { siteNavGroups, siteNavItems } from "@/lib/inventory/links";
 import { autoDealerLd, carLd } from "@/lib/seo/jsonld";
 import { buildMetadata, dealerOrigin } from "@/lib/seo/meta";
 import { shouldNoIndex } from "@/lib/tenant/host";
@@ -177,5 +177,53 @@ describe("the public menu", () => {
       calculator: false,
     });
     expect(hidden).toEqual(["/inventory", "/contact"]);
+  });
+});
+
+describe("the grouped menu", () => {
+  const groups = (
+    features: Record<string, boolean>,
+    financingUrl: string | null = null,
+  ) =>
+    siteNavGroups({
+      ...dealer,
+      financingUrl,
+      features: { ...dealer.features, ...features },
+    }).map((entry) =>
+      entry.items
+        ? `${entry.label}: ${entry.items.map((item) => item.href).join(" ")}`
+        : entry.href,
+    );
+
+  it("puts pages under Inventory, Financing and Dealership", () => {
+    expect(groups({ financing: true }, "https://finance.example.com")).toEqual([
+      "/",
+      "Inventory: /inventory /coming-soon /sold",
+      "/book-a-test-drive",
+      "/trade-in",
+      "Financing: /payment-calculator https://finance.example.com",
+      "Dealership: /about /team /reviews",
+      "/contact",
+    ]);
+  });
+
+  it("turns a group of one into a link and drops an empty one", () => {
+    expect(
+      groups({
+        comingSoon: false,
+        sold: false,
+        financing: false,
+        about: false,
+        team: false,
+        reviews: false,
+      }),
+    ).toEqual([
+      "/",
+      "/inventory",
+      "/book-a-test-drive",
+      "/trade-in",
+      "/payment-calculator",
+      "/contact",
+    ]);
   });
 });

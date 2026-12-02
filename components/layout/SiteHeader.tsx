@@ -2,8 +2,10 @@ import { MapPin, Menu, Phone } from "lucide-react";
 import Link from "next/link";
 import type { DealerPublic } from "@/lib/db/models";
 import { telHref } from "@/lib/inventory/format";
-import { siteNavItems } from "@/lib/inventory/links";
+import { siteNavGroups, siteNavItems } from "@/lib/inventory/links";
 import { cn } from "@/lib/utils";
+import { ClassicHeader } from "./ClassicHeader";
+import { PhoneNav, SiteNav } from "./SiteNav";
 
 const BAR_ALIGN = {
   spread: "justify-between",
@@ -14,7 +16,11 @@ const BAR_ALIGN = {
 
 // built only from the dealer's settings; no dealer text lives in code
 export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
-  const items = siteNavItems(dealer);
+  // one row of links, or grouped under dropdowns (SPEC 27.1)
+  const entries =
+    dealer.theme.menuStyle === "grouped"
+      ? siteNavGroups(dealer)
+      : siteNavItems(dealer);
   const place = [dealer.addressLine, dealer.city].filter(Boolean).join(", ");
   // the thin bar above the menu: the dealer picks what it shows and where
   const { theme } = dealer;
@@ -32,39 +38,52 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
   // on wide screens: logo in the middle, menu on a second row
   const centered = dealer.theme.headerStyle === "centered";
 
-  return (
-    <>
-      {showBar && (
-        <div className="bg-brand text-sm text-brand-foreground dark:border-b dark:bg-site-secondary dark:text-site-secondary-foreground">
-          <div
+  const classic = theme.headerStyle === "classic";
+  const bar = showBar && (
+    <div
+      className={
+        classic
+          ? "bg-[color-mix(in_oklab,var(--site-secondary)_42%,white)] text-sm font-semibold text-site-secondary uppercase"
+          : "bg-brand text-sm text-brand-foreground dark:border-b dark:bg-site-secondary dark:text-site-secondary-foreground"
+      }
+    >
+      <div
+        className={cn(
+          "mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-1.5",
+          BAR_ALIGN[theme.topBarAlign],
+        )}
+      >
+        {barText && <p className="min-w-0">{barText}</p>}
+        {barPlace && (
+          <p className="flex min-w-0 items-center gap-1.5">
+            <MapPin aria-hidden className="size-4 shrink-0" />
+            <span className="truncate">{barPlace}</span>
+          </p>
+        )}
+        {barPhone && (
+          <a
+            href={telHref(barPhone)}
             className={cn(
-              "mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-1.5",
-              BAR_ALIGN[theme.topBarAlign],
+              "shrink-0 items-center gap-1.5 font-semibold",
+              // on a phone the Call button below already shows the number
+              barText || barPlace ? "hidden sm:flex" : "flex",
             )}
           >
-            {barText && <p className="min-w-0">{barText}</p>}
-            {barPlace && (
-              <p className="flex min-w-0 items-center gap-1.5">
-                <MapPin aria-hidden className="size-4 shrink-0" />
-                <span className="truncate">{barPlace}</span>
-              </p>
-            )}
-            {barPhone && (
-              <a
-                href={telHref(barPhone)}
-                className={cn(
-                  "shrink-0 items-center gap-1.5 font-semibold",
-                  // on a phone the Call button below already shows the number
-                  barText || barPlace ? "hidden sm:flex" : "flex",
-                )}
-              >
-                <Phone aria-hidden className="size-4" />
-                {barPhone}
-              </a>
-            )}
-          </div>
-        </div>
-      )}
+            <Phone aria-hidden className="size-4" />
+            {barPhone}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+
+  if (classic) {
+    return <ClassicHeader dealer={dealer} entries={entries} strip={bar} />;
+  }
+
+  return (
+    <>
+      {bar}
 
       <header className="sticky top-0 z-30 border-b bg-background shadow-sm">
         <div
@@ -105,16 +124,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
                 "xl:col-span-3 xl:row-start-2 xl:ml-0 xl:justify-center",
             )}
           >
-            {items.map((item) => (
-              <Link
-                prefetch={false}
-                key={item.href}
-                href={item.href}
-                className="flex min-h-11 items-center border-b-2 border-transparent px-2.5 text-sm font-medium whitespace-nowrap hover:border-site-accent dark:text-[0.78rem] dark:tracking-wide dark:uppercase"
-              >
-                {item.label}
-              </Link>
-            ))}
+            <SiteNav entries={entries} />
           </nav>
 
           {dealer.phone && (
@@ -144,16 +154,7 @@ export function SiteHeader({ dealer }: { dealer: DealerPublic }) {
               aria-label="Main, phone"
               className="absolute right-0 mt-2 flex w-60 flex-col rounded-lg border bg-background p-2 text-foreground shadow-lg"
             >
-              {items.map((item) => (
-                <Link
-                  prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  className="flex min-h-11 items-center rounded-md px-3 hover:bg-muted"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              <PhoneNav entries={entries} />
             </nav>
           </details>
         </div>

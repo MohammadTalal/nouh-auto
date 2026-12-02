@@ -199,7 +199,7 @@ Goal: a "Classic" preset that makes a dealer site look like nouhauto.ca, built o
 
 - [x] **4C.1 Docs** §27, this phase, the design study.
 - [x] **4C.2 Font and headings** Titillium Web as a font choice (loaded only when used), two-tone section headings.
-- [ ] **4C.3 Header** The classic header band and menu bar, grouped dropdown menus, the floating dock (§27.1).
+- [x] **4C.3 Header** The classic header band and menu bar, grouped dropdown menus, the floating dock (§27.1).
 - [ ] **4C.4 Home sections** Body-style drawings, the about photo panel, the dark search band.
 - [ ] **4C.5 Carousels** Featured cars and reviews, with arrows, dots, keyboard use and reduced motion.
 - [ ] **4C.6 Inventory** The list view with its spec table and buttons, the list/grid switch, dropdown filters above the cars (§27.2).

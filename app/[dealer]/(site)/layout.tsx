@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { FloatingDock } from "@/components/layout/FloatingDock";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MotionReveal } from "@/components/site/MotionReveal";
 import { getDealerBySlug } from "@/lib/db/dealers";
@@ -48,6 +49,7 @@ export default async function SiteLayout({
         {children}
       </div>
       <SiteFooter dealer={dealer} />
+      {theme.floatingDock === "show" && <FloatingDock dealer={dealer} />}
       {theme.motion !== "off" && <MotionReveal />}
     </div>
   );

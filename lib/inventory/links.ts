@@ -47,3 +47,32 @@ export function vehicleTitle(vehicle: {
     .filter(Boolean)
     .join(" ");
 }
+
+export type NavEntry = NavItem & { items?: NavItem[] };
+
+// The menu in groups (SPEC 27.1): Inventory, Financing and Dealership open a
+// list. A group with one page left becomes a plain link; an empty one goes.
+export function siteNavGroups(dealer: DealerPublic): NavEntry[] {
+  const pages = new Map(siteNavItems(dealer).map((item) => [item.href, item]));
+  const take = (...hrefs: string[]) =>
+    hrefs.flatMap((href) => (pages.has(href) ? [pages.get(href)!] : []));
+  const financing = financingHref(dealer);
+  const group = (label: string, items: NavItem[]): NavEntry[] => {
+    if (items.length === 0) return [];
+    if (items.length === 1) return [items[0]];
+    return [{ href: items[0].href, label, items }];
+  };
+  return [
+    { href: "/", label: "Home" },
+    ...group("Inventory", take("/inventory", "/coming-soon", "/sold")),
+    ...take("/book-a-test-drive", "/trade-in"),
+    ...group("Financing", [
+      ...take("/payment-calculator"),
+      ...(financing.startsWith("https://")
+        ? [{ href: financing, label: "Apply for financing" }]
+        : []),
+    ]),
+    ...group("Dealership", take("/about", "/team", "/reviews")),
+    ...take("/contact"),
+  ];
+}
