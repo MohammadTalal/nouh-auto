@@ -42,11 +42,12 @@ type CardRow = Pick<
   | "interior_color"
   | "fuel_city_l100km"
   | "fuel_hwy_l100km"
+  | "history_report_url"
 > & { vehicle_photos: PhotoRow[] };
 
 const PHOTO_COLUMNS =
   "vehicle_photos(id, path_full, path_thumb, width, height, alt, sort_order)";
-const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, ${PHOTO_COLUMNS}`;
+const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, history_report_url, ${PHOTO_COLUMNS}`;
 
 const listTag = (dealerId: string) => `dealer:${dealerId}:vehicles`;
 
@@ -92,6 +93,7 @@ function toCard(row: CardRow): VehicleCardData {
     interiorColor: row.interior_color,
     fuelCityL100km: row.fuel_city_l100km,
     fuelHwyL100km: row.fuel_hwy_l100km,
+    historyReportUrl: row.history_report_url,
   };
 }
 

@@ -80,6 +80,8 @@ export type VehicleCardData = {
   interiorColor: string | null;
   fuelCityL100km: number | null;
   fuelHwyL100km: number | null;
+  // the list view links its history badge here
+  historyReportUrl: string | null;
 };
 
 export type VehicleDetail = VehicleCardData & {

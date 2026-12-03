@@ -112,16 +112,34 @@ export function VehicleListRow({
           )}
           <div className="flex flex-col items-start gap-2 lg:w-52 lg:items-end lg:text-right">
             <PriceBlock vehicle={vehicle} dealer={dealer} size="card" />
-            {historyBadge && (
-              <img
-                src={historyBadge}
-                alt="Vehicle history report available"
-                width={120}
-                height={40}
-                loading="lazy"
-                className="h-8 w-auto"
-              />
-            )}
+            {historyBadge &&
+              (vehicle.status !== "sold" &&
+              vehicle.historyReportUrl?.startsWith("https://") ? (
+                <a
+                  href={vehicle.historyReportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center rounded-md"
+                >
+                  <img
+                    src={historyBadge}
+                    alt="View the vehicle history report"
+                    width={120}
+                    height={40}
+                    loading="lazy"
+                    className="h-8 w-auto"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={historyBadge}
+                  alt="Vehicle history report available"
+                  width={120}
+                  height={40}
+                  loading="lazy"
+                  className="h-8 w-auto"
+                />
+              ))}
           </div>
         </div>
 
