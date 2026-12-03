@@ -860,8 +860,15 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
 
   // the map from edge to edge of the screen, with the rest in the usual column
   if (full) {
+    // a map at the bottom meets the next section with no gap
+    const mapLast = !mapFirst || !detailsBlock;
     return (
-      <section className="flex w-full flex-col gap-8 py-(--section-y)">
+      <section
+        className={cn(
+          "flex w-full flex-col gap-8",
+          mapLast ? "pt-(--section-y)" : "py-(--section-y)",
+        )}
+      >
         <div className="mx-auto w-full max-w-7xl px-4">
           <Heading>Visit us</Heading>
         </div>
