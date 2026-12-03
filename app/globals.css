@@ -354,6 +354,26 @@
     animation-play-state: paused;
   }
 }
+/* the home page reviews strip moves for every motion setting; it pauses under
+   the pointer (only where hover is real, so a tap does not stick), while the
+   keyboard is inside it, or while a touch holds it */
+@media (prefers-reduced-motion: no-preference) {
+  [data-review-strip] {
+    overflow: hidden;
+  }
+  [data-review-strip-track] {
+    animation: marquee var(--marquee-seconds, 64s) linear infinite;
+  }
+  [data-review-strip]:is([data-paused], :has(:focus-visible))
+    [data-review-strip-track] {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-review-strip-track]:hover {
+    animation-play-state: paused;
+  }
+}
 /* without motion the strip is a row to swipe, with no second copy */
 @media (prefers-reduced-motion: reduce) {
   [data-marquee-copy] {

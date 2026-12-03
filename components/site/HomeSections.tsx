@@ -54,7 +54,8 @@ import { HeroSlideshow } from "./HeroSlideshow";
 import { AddressBar } from "@/components/site/AddressBar";
 import { HoursTable } from "./HoursTable";
 import { MapEmbed } from "./MapEmbed";
-import { ReviewCard, ReviewList } from "./ReviewList";
+import { ReviewList } from "./ReviewList";
+import { ReviewStrip } from "./ReviewStrip";
 import { Carousel } from "./Carousel";
 
 const brandButton = cn(
@@ -754,21 +755,8 @@ export function ReviewsSection({
   return (
     <section className={section}>
       <Heading>What our customers say</Heading>
-      {dealer.theme.reviewsLayout === "carousel" && reviews.length > 1 ? (
-        <Carousel
-          label="Customer reviews"
-          itemClassName="basis-full sm:basis-1/2 lg:basis-1/3"
-          autoPlay
-        >
-          {reviews.map((review) => (
-            <ReviewCard
-              key={review.id}
-              review={review}
-              googleUrl={dealer.googleMapsUrl}
-              clamp
-            />
-          ))}
-        </Carousel>
+      {dealer.theme.reviewsLayout === "carousel" && reviews.length > 2 ? (
+        <ReviewStrip reviews={reviews} googleUrl={dealer.googleMapsUrl} />
       ) : (
         <ReviewList reviews={reviews} googleUrl={dealer.googleMapsUrl} clamp />
       )}

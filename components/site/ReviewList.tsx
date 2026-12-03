@@ -1,6 +1,7 @@
 import { ExternalLink, Star } from "lucide-react";
 import type { Review } from "@/lib/db/content";
 import { cn } from "@/lib/utils";
+import { ReviewText } from "./ReviewText";
 
 const day = (date: string) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -14,10 +15,16 @@ export function ReviewCard({
   review,
   googleUrl,
   clamp = false,
+  readMore = false,
+  focusable = true,
 }: {
   review: Review;
   googleUrl: string | null;
   clamp?: boolean;
+  // cut to a few lines with a "Read more" button
+  readMore?: boolean;
+  // false for a repeated copy: it can be clicked but is never tabbed to
+  focusable?: boolean;
 }) {
   return (
     <div
@@ -71,11 +78,15 @@ export function ReviewCard({
           ))}
         </p>
       )}
-      <blockquote
-        className={cn("flex-1 whitespace-pre-line", clamp && "line-clamp-6")}
-      >
-        {review.body}
-      </blockquote>
+      {readMore ? (
+        <ReviewText text={review.body} focusable={focusable} />
+      ) : (
+        <blockquote
+          className={cn("flex-1 whitespace-pre-line", clamp && "line-clamp-6")}
+        >
+          {review.body}
+        </blockquote>
+      )}
       {review.source === "google" ? (
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <span
@@ -89,6 +100,7 @@ export function ReviewCard({
               href={googleUrl}
               target="_blank"
               rel="noopener noreferrer"
+              tabIndex={focusable ? undefined : -1}
               className="inline-flex min-h-11 items-center gap-1 underline"
             >
               See our reviews on Google

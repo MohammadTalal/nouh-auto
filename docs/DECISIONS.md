@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, what, why.
 
+## 2026-12-02: home page reviews as a moving strip
+
+- What: the `reviewsLayout: "carousel"` option (SPEC 27, 4C.5) now shows a strip that moves right to left without end, with no arrows or dots, instead of a carousel. The stored value stays `carousel` so no data changes; Settings calls it "A strip that moves by itself". It needs at least 3 reviews, else the grid shows.
+- How: CSS transform animation only; the set is repeated so the loop has no gap, and only the first copy reaches screen readers and the keyboard. Hover, a touch, or keyboard focus pauses it. With reduced motion it is a still row to scroll by hand. Long reviews are cut to five lines with "Read more".
+- Why: Talal asked for it. The home page "Read all reviews" button was also removed at Talal's request; `/reviews` stays.
+
 ## 2026-12-02: the Classic theme (Phase 4C)
 
 - Talal approved the study in `docs/design/classic-theme.md` and items 1 to 11 of its section 10 as theme options; print window sticker and a financing form stay out (§21); review cards keep the "Google" label instead of Google's logo.

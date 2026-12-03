@@ -1043,7 +1043,7 @@ export function BrandingFields({ theme, logoUrl, heroUrl }: Props) {
                 }
                 options={[
                   ["grid", "A grid"],
-                  ["carousel", "A carousel with arrows"],
+                  ["carousel", "A strip that moves by itself"],
                 ]}
               />
               <Choice
