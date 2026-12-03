@@ -95,6 +95,13 @@ test("the Classic theme turns on every part, and switching away restores the def
   await expect(
     carousel.getByRole("button", { name: "Previous" }),
   ).toBeEnabled();
+  // Visit us: only the map, the full width of the window
+  expect(
+    (await page.locator("[data-visit-map]").boundingBox())!.width,
+  ).toBeGreaterThan(1400);
+  await expect(page.getByRole("link", { name: "Get directions" })).toHaveCount(
+    0,
+  );
   await snap(page, "home-desktop");
 
   // inventory: list rows, dropdown filters, the grid switch

@@ -193,6 +193,10 @@ export const LOOKS: Look[] = [
       inventoryView: "list",
       filterStyle: "dropdowns",
       filterPlace: "top",
+      // Visit us: only the map, edge to edge, under its address strip
+      visitContent: "map",
+      visitMapPlace: "top",
+      visitMapSize: "full",
       carPageLayout: "classic",
       footerStyle: "four",
       footerTone: "secondary",
