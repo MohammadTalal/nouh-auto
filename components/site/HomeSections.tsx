@@ -804,7 +804,10 @@ export function LocationSection({ dealer }: { dealer: DealerPublic }) {
           "rounded-none",
           beside
             ? "aspect-[4/3] md:aspect-auto md:min-h-80 md:flex-1"
-            : "aspect-[4/3] md:aspect-[21/9]",
+            : // edge to edge it is a low band, not as tall as the screen
+              full
+              ? "aspect-[4/3] md:aspect-auto md:h-[26rem]"
+              : "aspect-[4/3] md:aspect-[21/9]",
         )}
       />
     </div>
