@@ -21,9 +21,12 @@ import {
 } from "@/lib/storage/video-rules";
 import { sessionClient, type SessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
+import { resolveAbout } from "@/lib/site/about";
 import {
   MAX_FOOTER_BADGES,
+  parseDealerSettings,
   themeSchema,
+  type HomeSections,
 } from "@/lib/validation/dealer-settings";
 import { FORM_PARSERS } from "@/lib/validation/forms";
 
@@ -52,6 +55,24 @@ async function currentTheme(supabase: SessionClient, dealerId: string) {
     themeSchema.safeParse(settings?.dealer.theme).data ?? themeSchema.parse({})
   );
 }
+
+// the stored home sections and theme, read together
+async function currentHome(supabase: SessionClient, dealerId: string) {
+  const settings = await adminGetSettings(supabase, dealerId);
+  return settings ? parseDealerSettings(settings.dealer) : null;
+}
+
+// puts the About picture into the About entry of the home sections
+const withAboutPhoto = (
+  sections: HomeSections,
+  about: ReturnType<typeof resolveAbout>,
+  photo: string | undefined,
+): HomeSections =>
+  sections.map((section) =>
+    section.key === "about"
+      ? { ...section, about: { ...about, photo } }
+      : section,
+  );
 
 // saves one settings tab and refreshes the public site
 export async function saveSettingsAction(
@@ -123,14 +144,27 @@ export async function saveSettingsAction(
       );
     });
     if (foreign) return { ok: false, error: TRY_AGAIN };
+    // the About picture is saved on its own; keep the one on file
+    const stored = await currentHome(supabase, dealer.id);
+    if (!stored) return { ok: false, error: TRY_AGAIN };
+    const photo = resolveAbout(stored.homeSections, stored.theme).photo;
+    const kept = stored.homeSections.find((one) => one.key === "about")?.about;
+    const homeSections = value.homeSections.map((section) =>
+      section.key !== "about"
+        ? section
+        : {
+            ...section,
+            about: section.about ? { ...section.about, photo } : kept,
+          },
+    );
     saved = await adminUpdateDealer(supabase, dealer.id, {
       hero_headline: value.heroHeadline ?? null,
       hero_subheadline: value.heroSubheadline ?? null,
       hero_video_url: value.heroVideoUrl ?? null,
       about_blurb: value.aboutBlurb ?? null,
-      home_sections: value.homeSections,
+      home_sections: homeSections,
       theme: {
-        ...(await currentTheme(supabase, dealer.id)),
+        ...stored.theme,
         highlights: value.highlights,
         heroSlides: value.heroSlides,
         heroSlideSeconds: value.heroSlideSeconds,
@@ -274,13 +308,22 @@ export async function saveAboutPhotoAction(
   }
 
   const supabase = await sessionClient();
-  const theme = await currentTheme(supabase, dealer.id);
+  const stored = await currentHome(supabase, dealer.id);
+  if (!stored) return { ok: false, error: TRY_AGAIN };
+  // kept in the About settings (SPEC 28); the older theme field is cleared
+  const about = resolveAbout(stored.homeSections, stored.theme);
   const saved = await adminUpdateDealer(supabase, dealer.id, {
-    theme: { ...theme, aboutPhoto: path ?? undefined },
+    home_sections: withAboutPhoto(
+      stored.homeSections,
+      about,
+      path ?? undefined,
+    ),
+    theme: { ...stored.theme, aboutPhoto: undefined },
   });
   if (!saved) return { ok: false, error: TRY_AGAIN };
-  if (theme.aboutPhoto && theme.aboutPhoto !== path) {
-    await removeFiles(supabase, "dealer-assets", [theme.aboutPhoto]);
+  const previous = about.photo;
+  if (previous && previous !== path) {
+    await removeFiles(supabase, "dealer-assets", [previous]);
   }
 
   updateTag(`dealer:${dealer.id}`);

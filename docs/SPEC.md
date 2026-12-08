@@ -1966,3 +1966,24 @@ review cards (§26 keeps the "Google" label).
 Nouh Auto switches to Classic in Settings, Branding (one click, no code). The
 old site's look is matched with his own logo, photos and text stored in his
 settings and content.
+
+## 28. The About section
+
+The About section on the home page is set up in Settings > Home page, in the "About section" box. Its text is the dealer's `about_blurb`. Everything else is stored in the "about" entry of `home_sections` (no new column), checked by `aboutSettingsSchema` in `lib/validation/about.ts`. The same schema checks the form in the browser and on the server.
+
+| Setting                                   | Values                                                                    | Notes                                                                                                                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`                                   | text, up to 120                                                           | `**word**` shows that word in the accent colour. Empty: "About {name}", or "Welcome to {name}" on a background picture. Without marks, a two-tone theme still colours the last word. |
+| `accentLine`                              | on, off                                                                   | the short bar above the title                                                                                                                                                        |
+| `titleAlign`                              | `left`, `center`, `right`                                                 | beats the theme's centred headings                                                                                                                                                   |
+| `buttonShow`, `buttonLabel`, `buttonHref` | on/off, up to 40, a page (`/about`) or an `https` link                    | empty label: "More about us" (or "Read more" on a picture); empty link: the About page, and no button when that page is off                                                          |
+| `layout`                                  | `left`, `right`, `background`, `none`                                     | picture beside the text, behind it, or none. With no picture uploaded the section shows as `none`.                                                                                   |
+| `photoWidth`, `corners`, `align`          | `30`/`40`/`50` %, `square`/`rounded`, `top`/`center`/`bottom`             | left and right only. On phones the picture stacks above the text.                                                                                                                    |
+| `focus`, `overlay`, `height`              | `top`/`center`/`bottom`/`left`/`right`, 0 to 80 %, `auto`/`medium`/`tall` | background only. The text is white on a black overlay of that strength.                                                                                                              |
+| `photoAlt`                                | text, up to 200                                                           | empty means the picture is only for looks                                                                                                                                            |
+| `photo`                                   | a dealer-assets path, kind `about`                                        | uploaded through `lib/storage`, saved by its own action; never taken from the Home form                                                                                              |
+
+- A dealer who never saved these settings gets them from older ones: the Classic theme's photo panel (`aboutStyle: photoPanel` with `aboutPhoto`) becomes `background`. Uploading a new picture moves it into `home_sections` and clears `theme.aboutPhoto`.
+- Contrast: on `left`, `right` and `none` the text uses the site's own colours (4.5:1 by the palette rules). On `background`, Settings reads a small copy of the picture and works out white text against its bright end (90th percentile) under the chosen overlay. Below 4.5:1 it shows a warning and the overlay needed.
+- Settings shows a live preview drawn by the same component as the site (`components/site/AboutBlock.tsx`).
+- Pictures load lazily, with width and height set. Uploads are resized to 1920 px wide.

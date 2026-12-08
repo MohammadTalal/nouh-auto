@@ -33,6 +33,8 @@ import { resolveContractText } from "@/lib/sales/contract-text";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 import { parseDealerSettings } from "@/lib/validation/dealer-settings";
+import { resolveAbout } from "@/lib/site/about";
+import { AboutEditor } from "@/components/admin/AboutEditor";
 import { FEATURE_KEYS, SOCIAL_KEYS } from "@/lib/validation/forms";
 import {
   addFooterBadgeAction,
@@ -102,6 +104,12 @@ export default async function AdminSettingsPage({
   const row = settings.dealer;
   const { theme, hours, socials, features, homeSections } =
     parseDealerSettings(row);
+  // the About section's settings and picture (SPEC 28)
+  const { photo: aboutPhoto, ...aboutForm } = resolveAbout(homeSections, theme);
+  const aboutPhotoUrl =
+    aboutPhoto && isDealerAssetPath(aboutPhoto, dealer.id, "about")
+      ? publicFileUrl("dealer-assets", aboutPhoto)
+      : null;
   const tab = TABS.find(([key]) => key === query.tab)?.[0] ?? "profile";
   const save = saveSettingsAction.bind(null, tab);
   // the dealer's own uploaded background videos, only needed on the Home page tab
@@ -361,10 +369,13 @@ export default async function AdminSettingsPage({
               uploads={videos}
               remove={deleteHeroVideoAction}
             />
-            <AreaField
-              name="aboutBlurb"
-              label="About text"
-              defaultValue={row.about_blurb}
+            <AboutEditor
+              initial={aboutForm}
+              text={row.about_blurb ?? ""}
+              photoUrl={aboutPhotoUrl}
+              dealerName={row.name}
+              aboutPage={features.about}
+              theme={theme}
             />
             <HeroSlidesEditor
               saved={theme.heroSlides ?? []}
@@ -393,16 +404,11 @@ export default async function AdminSettingsPage({
           />
           <HeroPhotoPicker dealerId={dealer.id} save={asset("hero")} />
           <AssetUploader
-            label="About section photo"
-            hint="A wide photo behind your About section, when Branding shows it on a photo (the Classic theme does)."
+            label="About section picture"
+            hint="Shown beside or behind your About text; pick where in the About section above. A wide photo works best."
             kind="about"
             dealerId={dealer.id}
-            currentUrl={
-              theme.aboutPhoto &&
-              isDealerAssetPath(theme.aboutPhoto, dealer.id, "about")
-                ? publicFileUrl("dealer-assets", theme.aboutPhoto)
-                : null
-            }
+            currentUrl={aboutPhotoUrl}
             save={saveAboutPhotoAction}
           />
         </>

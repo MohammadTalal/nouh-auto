@@ -109,6 +109,8 @@ test("the Classic theme turns on every part, and switching away restores the def
   await expect(page.locator("[data-list-row]").first()).toBeVisible();
   await expect(page.locator("[data-list-row]").first()).toContainText("Stock");
   const filters = page.locator("[data-filter-dropdowns]");
+  // the cached list is swapped for the live one; wait until one remains
+  await expect(filters).toHaveCount(1);
   await expect(filters).toBeVisible();
   await snap(page, "inventory-desktop");
   await filters

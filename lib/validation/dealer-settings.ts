@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aboutSettingsSchema } from "./about";
 import { MAX_SLIDES } from "@/lib/storage/slides";
 import { contrast, readableOn } from "@/lib/theme/palette";
 
@@ -391,6 +392,8 @@ export const homeSectionsSchema = z.array(
     enabled: z.boolean(),
     // this section's own background, over the pattern
     background: hexColor.optional().catch(undefined),
+    // the About section's title, button and picture (SPEC 28)
+    about: aboutSettingsSchema.optional().catch(undefined),
   }),
 );
 

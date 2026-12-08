@@ -1,5 +1,6 @@
 // One parser per admin form, used in the browser and again on the server (rule 8).
 import { z } from "zod";
+import { aboutFormSchema, type AboutForm } from "./about";
 import { isGoogleMapsUrl } from "./urls";
 import {
   contractTextSchema,
@@ -368,6 +369,19 @@ function parseHome(form: FormData): Parsed<HomeValues> {
     }
     if (parsed.data.length > 0) heroSlides = parsed.data;
   }
+  // the About section's settings (SPEC 28); the picture path is kept by the server
+  // when the form has none, the stored ones are kept
+  let about: AboutForm | undefined;
+  const ownAbout = read(form, "about");
+  if (ownAbout) {
+    try {
+      const parsed = aboutFormSchema.safeParse(JSON.parse(ownAbout));
+      if (!parsed.success) return failure(parsed.error);
+      about = parsed.data;
+    } catch {
+      return { ok: false, error: "The About settings are not valid." };
+    }
+  }
   const seconds = Number(read(form, "heroSlideSeconds"));
   const heroSlideSeconds = SLIDE_SECONDS.some((value) => value === seconds)
     ? seconds
@@ -376,7 +390,11 @@ function parseHome(form: FormData): Parsed<HomeValues> {
     ok: true,
     data: {
       ...base.data,
-      homeSections: sections.data,
+      homeSections: sections.data.map((section) =>
+        section.key === "about" && about
+          ? { ...section, about: { ...about, photo: undefined } }
+          : { ...section, about: undefined },
+      ),
       highlights,
       heroSlides,
       heroSlideSeconds,

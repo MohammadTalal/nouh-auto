@@ -57,6 +57,8 @@ import { MapEmbed } from "./MapEmbed";
 import { ReviewList } from "./ReviewList";
 import { ReviewStrip } from "./ReviewStrip";
 import { Carousel } from "./Carousel";
+import { AboutBlock } from "./AboutBlock";
+import { resolveAbout } from "@/lib/site/about";
 
 const brandButton = cn(
   buttonVariants(),
@@ -685,62 +687,22 @@ function FeaturedStrip({
   );
 }
 
+// the About section, as the dealer set it up in Settings (SPEC 28)
 export function AboutSection({ dealer }: { dealer: DealerPublic }) {
   if (!dealer.aboutBlurb) return null;
-  const photo =
-    dealer.theme.aboutStyle === "photoPanel" &&
-    dealer.theme.aboutPhoto &&
-    isDealerAssetPath(dealer.theme.aboutPhoto, dealer.id, "about")
-      ? publicFileUrl("dealer-assets", dealer.theme.aboutPhoto)
+  const settings = resolveAbout(dealer.homeSections, dealer.theme);
+  const photoUrl =
+    settings.photo && isDealerAssetPath(settings.photo, dealer.id, "about")
+      ? publicFileUrl("dealer-assets", settings.photo)
       : null;
-  if (photo) {
-    return (
-      <section data-about-photo className="relative isolate overflow-hidden">
-        <img
-          src={photo}
-          alt=""
-          width={1920}
-          height={1080}
-          loading="lazy"
-          className="absolute inset-0 -z-10 size-full object-cover"
-        />
-        <div className="mx-auto w-full max-w-7xl px-4 py-(--section-y)">
-          {/* a see-through dark panel: white text stays readable on any photo */}
-          <div className="dark flex max-w-xl flex-col gap-6 bg-black/70 p-8 text-white backdrop-blur-[2px] [--background:transparent] [--foreground:white]">
-            <Heading>Welcome to {dealer.name}</Heading>
-            <p className="text-lg whitespace-pre-line">{dealer.aboutBlurb}</p>
-            {dealer.features.about && (
-              <Link
-                prefetch={false}
-                href="/about"
-                className={cn(brandButton, "self-start")}
-              >
-                Read more
-              </Link>
-            )}
-          </div>
-        </div>
-      </section>
-    );
-  }
   return (
-    <section data-band className="border-y bg-muted/50 dark:bg-card">
-      <div className={section}>
-        <Heading>About {dealer.name}</Heading>
-        <p className="max-w-3xl text-lg whitespace-pre-line">
-          {dealer.aboutBlurb}
-        </p>
-        {dealer.features.about && (
-          <Link
-            prefetch={false}
-            href="/about"
-            className={cn(plainButton, "self-start")}
-          >
-            More about us
-          </Link>
-        )}
-      </div>
-    </section>
+    <AboutBlock
+      settings={settings}
+      text={dealer.aboutBlurb}
+      photoUrl={photoUrl}
+      dealerName={dealer.name}
+      aboutPage={dealer.features.about}
+    />
   );
 }
 

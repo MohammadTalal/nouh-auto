@@ -89,6 +89,8 @@ export function AssetUploader({
             variant="ghost"
             className="h-11 px-4"
             disabled={pending}
+            // several uploaders share a page; say which picture goes
+            aria-label={`Remove ${label.toLowerCase()}`}
             onClick={() =>
               startTransition(async () => finish(await save(null)))
             }

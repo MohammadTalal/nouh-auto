@@ -211,6 +211,16 @@ Goal: a "Classic" preset that makes a dealer site look like nouhauto.ca, built o
 
 ---
 
+## Phase 4D: About section settings (1 day)
+
+Goal: the dealer sets up the home page About section in Settings > Home page. Read §28 first.
+
+- [x] **4D.1 About section** Title with highlighted words, accent line and alignment; text; button; picture beside or behind the text with its options; live preview; contrast warning; tests.
+
+**Done when:** every option in Settings shows on the home page and in the preview, phones stack the picture above the text, and a hard-to-read background picture is flagged.
+
+---
+
 ## Phase 5: Forms, leads and payment calculator (3 to 4 days)
 
 Goal: every shopper action becomes a lead the dealer can see and answer.
