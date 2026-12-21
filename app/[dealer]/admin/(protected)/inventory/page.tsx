@@ -51,6 +51,7 @@ export default async function AdminInventoryPage({
       <VehicleTable
         rows={rows}
         filters={filters}
+        timeZone={dealer.timezone}
         setStatus={setVehicleStatusAction}
       />
     </main>

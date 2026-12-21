@@ -20,6 +20,14 @@ export type AdminVehicleListItem = {
   specialPriceCents: number | null;
   callForPrice: boolean;
   daysInStock: number;
+  vin: string;
+  exteriorColor: string;
+  odometerKm: number | null;
+  isFeatured: boolean;
+  transmission: string;
+  bodyType: string;
+  createdAt: string;
+  updatedAt: string;
   thumbUrl: string | null;
   photoCount: number;
   views30Days: number;
@@ -158,7 +166,7 @@ export async function adminListVehicles(
   let query = supabase
     .from("vehicles")
     .select(
-      "id, status, year, make, model, trim, stock_number, price_cents, special_price_cents, call_for_price, created_at, sold_at, vehicle_photos(path_thumb, sort_order)",
+      "id, status, year, make, model, trim, stock_number, vin, exterior_color, odometer_km, is_featured, transmission, body_type, price_cents, special_price_cents, call_for_price, created_at, updated_at, sold_at, vehicle_photos(path_thumb, sort_order)",
     )
     .eq("dealer_id", dealerId);
 
@@ -220,6 +228,14 @@ export async function adminListVehicles(
         0,
         Math.floor((end - new Date(row.created_at).getTime()) / DAY_MS),
       ),
+      vin: row.vin ?? "",
+      exteriorColor: row.exterior_color ?? "",
+      odometerKm: row.odometer_km,
+      isFeatured: row.is_featured,
+      transmission: row.transmission ?? "",
+      bodyType: row.body_type ?? "",
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
       thumbUrl: publicFileUrl("vehicle-photos", photos[0]?.path_thumb ?? null),
       photoCount: photos.length,
       views30Days: views.get(row.id) ?? 0,

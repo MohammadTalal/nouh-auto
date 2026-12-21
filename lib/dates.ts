@@ -24,3 +24,16 @@ export function localDate(iso: string, timeZone: string): string {
   }).format(new Date(iso));
   return contractDate(day);
 }
+
+// a timestamp as the dealer's local "12/01/2026" and "05:06 PM"
+export function localDateTime(
+  iso: string,
+  timeZone: string,
+): { date: string; time: string } {
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+  return { date: localDate(iso, timeZone), time };
+}

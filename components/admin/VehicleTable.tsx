@@ -8,14 +8,16 @@ import type {
   AdminVehicleFilters,
   AdminVehicleListItem,
 } from "@/lib/db/admin-vehicles";
-import { formatPrice } from "@/lib/inventory/format";
+import { localDate, localDateTime } from "@/lib/dates";
+import { formatKm, formatPrice } from "@/lib/inventory/format";
 import { cn } from "@/lib/utils";
-import { VEHICLE_STATUSES } from "@/lib/validation/constants";
+import { labelFor, VEHICLE_STATUSES } from "@/lib/validation/constants";
 import { QuickStatusButton } from "./QuickStatusButton";
 
 type Props = {
   rows: AdminVehicleListItem[];
   filters: AdminVehicleFilters;
+  timeZone: string;
   setStatus: (
     vehicleId: string,
     status: string,
@@ -35,10 +37,45 @@ const selectClass =
 
 function priceText(row: AdminVehicleListItem) {
   if (row.callForPrice || row.priceCents === null) return "Call for price";
-  return formatPrice(row.specialPriceCents ?? row.priceCents);
+  return formatPrice(row.priceCents);
 }
 
-export function VehicleTable({ rows, filters, setStatus }: Props) {
+// green under 30 days, amber under 90, red after
+function ageClass(days: number) {
+  if (days < 30)
+    return "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200";
+  if (days < 90)
+    return "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200";
+  return "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200";
+}
+
+function Stamp({ iso, timeZone }: { iso: string; timeZone: string }) {
+  const { date, time } = localDateTime(iso, timeZone);
+  return (
+    <span className="flex flex-col text-xs">
+      <span>{date}</span>
+      <span className="text-muted-foreground">{time}</span>
+    </span>
+  );
+}
+
+const COLUMNS = [
+  "Car",
+  "Days in stock",
+  "Price",
+  "Special price",
+  "Ext. colour",
+  "Odometer",
+  "Featured",
+  "Transmission",
+  "Body type",
+  "Status",
+  "Views (30 days)",
+  "Created",
+  "Modified",
+];
+
+export function VehicleTable({ rows, filters, timeZone, setStatus }: Props) {
   const filtered = Boolean(filters.q || filters.status);
 
   return (
@@ -127,21 +164,14 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
         </EmptyState>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
-                <th className="p-3 font-medium">Car</th>
-                <th className="hidden p-3 font-medium sm:table-cell">
-                  Stock #
-                </th>
-                <th className="p-3 font-medium">Price</th>
-                <th className="p-3 font-medium">Status</th>
-                <th className="hidden p-3 font-medium lg:table-cell">
-                  Days in stock
-                </th>
-                <th className="hidden p-3 font-medium lg:table-cell">
-                  Views (30 days)
-                </th>
+                {COLUMNS.map((column) => (
+                  <th key={column} className="p-3 font-medium">
+                    {column}
+                  </th>
+                ))}
                 <th className="p-3 font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -153,37 +183,83 @@ export function VehicleTable({ rows, filters, setStatus }: Props) {
                   <td className="p-3">
                     <Link
                       href={`/admin/inventory/${row.id}`}
-                      className="flex min-h-11 items-center gap-3 font-medium hover:underline"
+                      className="group flex min-h-11 items-center gap-3"
                     >
-                      {row.thumbUrl ? (
-                        <img
-                          src={row.thumbUrl}
-                          alt=""
-                          width={64}
-                          height={48}
-                          loading="lazy"
-                          className="h-12 w-16 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground">
-                          No photo
+                      <span className="relative shrink-0">
+                        {row.thumbUrl ? (
+                          <img
+                            src={row.thumbUrl}
+                            alt=""
+                            width={64}
+                            height={48}
+                            loading="lazy"
+                            className="h-12 w-16 rounded object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-12 w-16 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground">
+                            No photo
+                          </span>
+                        )}
+                        {row.photoCount > 0 && (
+                          <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] leading-4 text-white">
+                            {row.photoCount}
+                            <span className="sr-only"> photos</span>
+                          </span>
+                        )}
+                      </span>
+                      <span className="flex flex-col">
+                        <span className="font-medium group-hover:underline">
+                          {row.title}
                         </span>
-                      )}
-                      {row.title}
+                        <span className="text-xs text-muted-foreground">
+                          {[row.vin, `Stock ${row.stockNumber}`]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </span>
                     </Link>
                   </td>
-                  <td className="hidden p-3 sm:table-cell">
-                    {row.stockNumber}
+                  <td className="p-3">
+                    <span className="flex flex-col items-start gap-1">
+                      <span
+                        className={cn(
+                          "min-w-10 rounded px-2 py-0.5 text-center text-xs font-semibold",
+                          ageClass(row.daysInStock),
+                        )}
+                      >
+                        {row.daysInStock}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {localDate(row.createdAt, timeZone)}
+                      </span>
+                    </span>
                   </td>
-                  <td className="p-3 whitespace-nowrap">{priceText(row)}</td>
+                  <td className="p-3">{priceText(row)}</td>
+                  <td className="p-3">
+                    {row.specialPriceCents === null || row.callForPrice
+                      ? "—"
+                      : formatPrice(row.specialPriceCents)}
+                  </td>
+                  <td className="p-3">{row.exteriorColor || "—"}</td>
+                  <td className="p-3">
+                    {row.odometerKm === null ? "—" : formatKm(row.odometerKm)}
+                  </td>
+                  <td className="p-3">{row.isFeatured ? "Yes" : "No"}</td>
+                  <td className="p-3">
+                    {row.transmission ? labelFor(row.transmission) : "—"}
+                  </td>
+                  <td className="p-3">
+                    {row.bodyType ? labelFor(row.bodyType) : "—"}
+                  </td>
                   <td className="p-3">
                     <AdminStatusBadge status={row.status} />
                   </td>
-                  <td className="hidden p-3 lg:table-cell">
-                    {row.daysInStock}
+                  <td className="p-3">{row.views30Days}</td>
+                  <td className="p-3">
+                    <Stamp iso={row.createdAt} timeZone={timeZone} />
                   </td>
-                  <td className="hidden p-3 lg:table-cell">
-                    {row.views30Days}
+                  <td className="p-3">
+                    <Stamp iso={row.updatedAt} timeZone={timeZone} />
                   </td>
                   <td className="p-3 text-right">
                     <QuickStatusButton
