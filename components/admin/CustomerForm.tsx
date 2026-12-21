@@ -118,8 +118,14 @@ export function CustomerForm({
         onPhoto={(file, fields) => {
           setPhoto(file);
           setMessage(null);
-          // what the card says replaces what was typed; phone and email stay
-          if (fields) setValues((current) => ({ ...current, ...fields }));
+          // what the card says replaces what was typed; phone, email and
+          // anything the card left out stay
+          if (fields) {
+            const read = Object.fromEntries(
+              Object.entries(fields).filter(([, value]) => value !== ""),
+            );
+            setValues((current) => ({ ...current, ...read }));
+          }
         }}
       />
       {photo && (

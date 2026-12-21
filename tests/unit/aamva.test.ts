@@ -4,7 +4,6 @@ import {
   licenceDate,
   parseLicence,
   provinceName,
-  UNREADABLE_LICENCE,
 } from "@/lib/licence/aamva";
 
 // Every person and number here is made up. Nothing comes from a real licence.
@@ -137,9 +136,6 @@ describe("parseLicence", () => {
     // text that is not a licence at all
     expect(parseLicence("hello").missing).toHaveLength(8);
     expect(parseLicence("").missing).toHaveLength(8);
-    expect(UNREADABLE_LICENCE).toBe(
-      "We could not read this licence. Please upload a clearer photo of the back of the card.",
-    );
   });
 });
 

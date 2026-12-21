@@ -60,3 +60,67 @@ describe("licence photo path", () => {
     ).toBe(false);
   });
 });
+
+describe("licence photo attempts", () => {
+  it("scales a large phone photo down and keeps a small one as it is", async () => {
+    const { attemptSize } = await import("@/lib/licence/read");
+    const straight = {
+      angle: 0,
+      longSide: 1600,
+      binarizer: "LocalAverage" as const,
+      contrast: false,
+    };
+    expect(attemptSize(4032, 3024, straight)).toEqual({
+      scale: 1600 / 4032,
+      outWidth: 1600,
+      outHeight: 1200,
+    });
+    expect(attemptSize(800, 600, straight)).toEqual({
+      scale: 1,
+      outWidth: 800,
+      outHeight: 600,
+    });
+    // turned 90 degrees, the frame swaps its sides
+    const turned = attemptSize(800, 600, { ...straight, angle: 90 });
+    expect([turned.outWidth, turned.outHeight]).toEqual([600, 800]);
+  });
+
+  it("straightens a card held at a slant, both ways", async () => {
+    const { ATTEMPTS } = await import("@/lib/licence/read");
+    const angles = new Set(ATTEMPTS.map((attempt) => attempt.angle));
+    for (const angle of [0, -5, 5, -10, 10])
+      expect(angles.has(angle)).toBe(true);
+  });
+
+  it("tries several ways, each one different", async () => {
+    const { ATTEMPTS } = await import("@/lib/licence/read");
+    expect(ATTEMPTS.length).toBeGreaterThanOrEqual(6);
+    const keys = ATTEMPTS.map((attempt) => JSON.stringify(attempt));
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("stretches a dull grey photo to black and white", async () => {
+    const { stretchContrast } = await import("@/lib/licence/read");
+    // half the pixels at grey 100, half at grey 140
+    const data = new Uint8ClampedArray(400 * 4);
+    for (let i = 0; i < 400; i++) {
+      const grey = i < 200 ? 100 : 140;
+      data.set([grey, grey, grey, 255], i * 4);
+    }
+    stretchContrast(data);
+    expect([...data.slice(0, 4)]).toEqual([0, 0, 0, 255]);
+    expect([...data.slice(399 * 4)]).toEqual([255, 255, 255, 255]);
+  });
+});
+
+describe("licence messages", () => {
+  it("names the details the barcode left out", async () => {
+    const { partlyRead } = await import("@/lib/licence/messages");
+    expect(partlyRead(["city"])).toBe(
+      "Licence read, but without the city. Please fill it in and check the rest.",
+    );
+    expect(partlyRead(["addressLine", "city", "postalCode"])).toBe(
+      "Licence read, but without the address, city and postal code. Please fill them in and check the rest.",
+    );
+  });
+});

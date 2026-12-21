@@ -19,7 +19,7 @@ export type LicenceFields = {
 export type LicenceField = keyof LicenceFields;
 
 // a licence is "read" only when all of these came out of the barcode
-const NEEDED: LicenceField[] = [
+export const NEEDED: LicenceField[] = [
   "firstName",
   "lastName",
   "addressLine",
@@ -29,9 +29,6 @@ const NEEDED: LicenceField[] = [
   "licenceNumber",
   "licenceExpiry",
 ];
-
-export const UNREADABLE_LICENCE =
-  "We could not read this licence. Please upload a clearer photo of the back of the card.";
 
 const PROVINCES: Record<string, string> = {
   AB: "Alberta",
