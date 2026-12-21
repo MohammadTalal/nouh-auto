@@ -415,3 +415,9 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - What: migration `20261221155527_deals.sql` adds `cancelled` to `sale_status`, and `deal_type`, `wholesale` and `co_customer_id` to `sales`. The final-sale check is renamed `sales_final_has_snapshot` and now reads `status <> 'final' or ...`.
 - Why: Talal asked for a Create deal page and Deals list like his old system. A deal reuses `sales` instead of a new table, so contracts, RLS and the final-sale lock stay as they are. The check is written without the new enum value, because Postgres cannot use a value in the transaction that adds it.
 - The cloud database needs this migration: Talal runs `supabase db push`.
+
+## 2026-12-21: Payment calculator popup
+
+- What: on the car page the calculator opens in a popup (shadcn Dialog) instead of sitting inline. Every input has a slider and a number box, and the buyer can change the tax rate. The term is a number box (0 to 120 months) instead of a list. `/payment-calculator` keeps the calculator on the page.
+- Why: Talal asked for a popup like his old system's calculator. Its "Additional fees" field is left out (rule 11, SPEC §17), it has one tax instead of two (Ontario has only HST), and payments update live, so there is no Calculate button. Talal chose all three.
+- Dialog and Slider come from `@base-ui/react`, already installed. No new dependency.

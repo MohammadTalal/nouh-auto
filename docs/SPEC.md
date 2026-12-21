@@ -1245,6 +1245,10 @@ The component starts from the dealer's `tax_rate_bps`, `default_interest_rate_bp
 and `default_term_months`, and from the car's price on a car page. It always shows:
 "Estimate only. Not an offer of credit. Ask us for exact terms."
 
+Each input has a slider and a number box. The buyer may change the tax rate.
+On a car page the calculator opens in a popup from a button near the price;
+`/payment-calculator` shows it on the page. No fee field (§17).
+
 ## 16. SEO
 
 - Titles (via `generateMetadata`):

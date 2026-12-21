@@ -251,7 +251,7 @@ test("the calculator matches the SPEC example and shows the estimate note", asyn
   await page.getByLabel("Trade-in value ($)").fill("5000");
   await page.getByLabel("Owed on your trade-in ($)").fill("2000");
   await page.getByLabel("Interest rate (%)").fill("7.99");
-  await page.getByLabel("Term").selectOption("60");
+  await page.getByLabel("Term (months)", { exact: true }).fill("60");
 
   await expect(page.getByTestId("pay-financed")).toHaveText("$17,950.00");
   await expect(page.getByTestId("pay-monthly")).toHaveText("$363.88");
@@ -263,9 +263,20 @@ test("the calculator matches the SPEC example and shows the estimate note", asyn
     ),
   ).toBeVisible();
 
-  // a car page starts the calculator from the car's price
+  // dragging a slider changes its box and the payments
+  await page
+    .getByRole("slider", { name: "Adjust down payment" })
+    .press("ArrowRight");
+  await expect(page.getByLabel("Down payment ($)")).toHaveValue("1100");
+  await expect(page.getByTestId("pay-financed")).toHaveText("$17,850.00");
+
+  // a car page opens the calculator in a popup, starting from the car's price
   await page.goto(CAR_PATH);
-  await expect(page.getByLabel("Car price ($)")).toHaveValue("18995");
+  await page.getByRole("button", { name: "Payment calculator" }).click();
+  const popup = page.getByRole("dialog", { name: "Payment calculator" });
+  await expect(popup.getByLabel("Car price ($)")).toHaveValue("18995");
+  await popup.getByRole("button", { name: "Close" }).last().click();
+  await expect(popup).toBeHidden();
 });
 
 test("Apply for financing follows the dealer's link", async ({ page }) => {
