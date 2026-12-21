@@ -1,6 +1,8 @@
 import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { AdminThemeSwitch } from "@/components/admin/AdminThemeSwitch";
+import { StaffPaymentCalculator } from "@/components/admin/StaffPaymentCalculator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AdminNav } from "./AdminNav";
@@ -9,6 +11,7 @@ type Props = {
   dealerName: string;
   newLeads: number;
   dark: boolean;
+  calculatorDefaults: ComponentProps<typeof StaffPaymentCalculator>["defaults"];
   logoutAction: () => Promise<void>;
   children: React.ReactNode;
 };
@@ -18,6 +21,7 @@ export function AdminShell({
   dealerName,
   newLeads,
   dark,
+  calculatorDefaults,
   logoutAction,
   children,
 }: Props) {
@@ -39,6 +43,7 @@ export function AdminShell({
         </div>
         <div className="flex items-center gap-2 md:flex-col md:items-stretch md:border-t md:p-3">
           <AdminThemeSwitch initialDark={dark} />
+          <StaffPaymentCalculator defaults={calculatorDefaults} />
           <Link
             href="/admin/account"
             className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm underline"

@@ -22,6 +22,11 @@ export default async function ProtectedLayout({
       dealerName={dealer.name}
       newLeads={newLeads}
       dark={dark}
+      calculatorDefaults={{
+        taxRateBps: dealer.taxRateBps,
+        annualRateBps: dealer.defaultInterestRateBps,
+        termMonths: dealer.defaultTermMonths,
+      }}
       logoutAction={logout}
     >
       {children}

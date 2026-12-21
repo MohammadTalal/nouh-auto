@@ -49,3 +49,21 @@ export function calculatePayments(input: PaymentInput): PaymentResult {
     weeklyCents: pay(52),
   };
 }
+
+export type StaffPaymentInput = Omit<PaymentInput, "taxRateBps"> & {
+  feesCents: number;
+  tax1Bps: number;
+  tax2Bps: number;
+};
+
+// the admin calculator (SPEC 15): fees are taxed with the price, and both taxes add up
+export function calculateStaffPayments(
+  input: StaffPaymentInput,
+): PaymentResult {
+  const { feesCents, tax1Bps, tax2Bps, ...rest } = input;
+  return calculatePayments({
+    ...rest,
+    priceCents: rest.priceCents + feesCents,
+    taxRateBps: tax1Bps + tax2Bps,
+  });
+}

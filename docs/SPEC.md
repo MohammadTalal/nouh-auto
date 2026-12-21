@@ -1245,9 +1245,12 @@ The component starts from the dealer's `tax_rate_bps`, `default_interest_rate_bp
 and `default_term_months`, and from the car's price on a car page. It always shows:
 "Estimate only. Not an offer of credit. Ask us for exact terms."
 
-Each input has a slider and a number box. The buyer may change the tax rate.
-On a car page the calculator opens in a popup from a button near the price;
-`/payment-calculator` shows it on the page. No fee field (§17).
+Admin calculator: a "Payment calculator" button in the admin menu opens a
+popup for staff. It adds Additional fees and a second tax to the inputs above,
+and every input has a slider and a number box. It uses the same function:
+price = vehicle price + fees, tax rate = tax 1 + tax 2. It starts from the
+dealer's tax, rate and term, with no price. It is for staff only and never
+shown on the public site, so the fee field does not break §17.
 
 ## 16. SEO
 

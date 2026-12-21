@@ -4,7 +4,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadForm } from "@/components/forms/LeadForm";
-import { PaymentCalculatorDialog } from "@/components/forms/PaymentCalculatorDialog";
+import { PaymentCalculator } from "@/components/forms/PaymentCalculator";
 import { buttonVariants } from "@/components/ui/button";
 import { PriceBlock } from "@/components/vehicle/PriceBlock";
 import { StatusBadge } from "@/components/vehicle/StatusBadge";
@@ -94,24 +94,6 @@ export default async function VehiclePage({
   );
   const financing = financingHref(dealer);
   const askHref = sold ? "/contact" : "#ask";
-
-  // the payment calculator opens in a popup from a button near the price
-  const calculator = (className: string, label: string) =>
-    !sold &&
-    price !== null &&
-    dealer.features.calculator && (
-      <PaymentCalculatorDialog
-        className={className}
-        defaults={{
-          priceCents: price,
-          taxRateBps: dealer.taxRateBps,
-          annualRateBps: dealer.defaultInterestRateBps,
-          termMonths: dealer.defaultTermMonths,
-        }}
-      >
-        {label}
-      </PaymentCalculatorDialog>
-    );
 
   // the Classic car page (SPEC 27.1): photo grid, detail tiles, price box
   const classic = dealer.theme.carPageLayout === "classic";
@@ -212,9 +194,13 @@ export default async function VehiclePage({
           <div className="text-center">
             <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
           </div>
-          {calculator(
-            "flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[color:var(--heading-accent,var(--brand))] hover:underline",
-            "Estimate your payments ›",
+          {!sold && price !== null && dealer.features.calculator && (
+            <a
+              href="#calculator"
+              className="flex min-h-11 items-center text-sm font-semibold text-[color:var(--heading-accent,var(--brand))] hover:underline"
+            >
+              Estimate your payments ›
+            </a>
           )}
           <Link
             prefetch={false}
@@ -322,7 +308,6 @@ export default async function VehiclePage({
                       Apply for financing
                     </a>
                   )}
-                  {calculator(plainButton, "Payment calculator")}
                 </div>
                 {/* the history report, right under the buttons beside the price */}
                 {!sold && vehicle.historyReportUrl?.startsWith("https://") && (
@@ -396,6 +381,20 @@ export default async function VehiclePage({
                 action={submitLeadAction}
               />
             </div>
+          </section>
+        )}
+
+        {!sold && price !== null && dealer.features.calculator && (
+          <section id="calculator" className="flex scroll-mt-24 flex-col gap-3">
+            <h2 className="text-xl font-semibold">Payment calculator</h2>
+            <PaymentCalculator
+              defaults={{
+                priceCents: price,
+                taxRateBps: dealer.taxRateBps,
+                annualRateBps: dealer.defaultInterestRateBps,
+                termMonths: dealer.defaultTermMonths,
+              }}
+            />
           </section>
         )}
 

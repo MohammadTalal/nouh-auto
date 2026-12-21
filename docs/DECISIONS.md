@@ -416,11 +416,11 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - Why: Talal asked for a Create deal page and Deals list like his old system. A deal reuses `sales` instead of a new table, so contracts, RLS and the final-sale lock stay as they are. The check is written without the new enum value, because Postgres cannot use a value in the transaction that adds it.
 - The cloud database needs this migration: Talal runs `supabase db push`.
 
-## 2026-12-21: Payment calculator popup
+## 2026-12-21: Staff payment calculator
 
-- What: on the car page the calculator opens in a popup (shadcn Dialog) instead of sitting inline. Every input has a slider and a number box, and the buyer can change the tax rate. The term is a number box (0 to 120 months) instead of a list. `/payment-calculator` keeps the calculator on the page.
-- Why: Talal asked for a popup like his old system's calculator. Its "Additional fees" field is left out (rule 11, SPEC §17), it has one tax instead of two (Ontario has only HST), and payments update live, so there is no Calculate button. Talal chose all three.
-- Dialog and Slider come from `@base-ui/react`, already installed. No new dependency.
+- What: a "Payment calculator" button in the admin menu opens a popup on every admin page. It has vehicle price, additional fees, trade-in, lien, down payment, duration, tax 1, tax 2 and interest rate, each with a slider and a number box, and payments update live. `calculateStaffPayments` in `lib/finance` feeds the SPEC 15 function with price + fees and tax 1 + tax 2, so fees are taxed with the price. The public calculator is unchanged.
+- Why: Talal asked for the calculator from his old system, for staff. The fee field is allowed because it is never shown on the public site; §17 is about advertised prices. A first version put a popup on the public car page; Talal wanted it in the admin instead, so that change was undone.
+- The popup is placed inside the admin frame (Dialog `container`), so it follows the admin's light or dark. Dialog and Slider come from `@base-ui/react`, already installed. No new dependency.
 
 ## 2026-12-21: Deal notes column
 

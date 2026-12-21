@@ -251,7 +251,7 @@ test("the calculator matches the SPEC example and shows the estimate note", asyn
   await page.getByLabel("Trade-in value ($)").fill("5000");
   await page.getByLabel("Owed on your trade-in ($)").fill("2000");
   await page.getByLabel("Interest rate (%)").fill("7.99");
-  await page.getByLabel("Term (months)", { exact: true }).fill("60");
+  await page.getByLabel("Term").selectOption("60");
 
   await expect(page.getByTestId("pay-financed")).toHaveText("$17,950.00");
   await expect(page.getByTestId("pay-monthly")).toHaveText("$363.88");
@@ -263,18 +263,58 @@ test("the calculator matches the SPEC example and shows the estimate note", asyn
     ),
   ).toBeVisible();
 
-  // dragging a slider changes its box and the payments
-  await page
-    .getByRole("slider", { name: "Adjust down payment" })
-    .press("ArrowRight");
-  await expect(page.getByLabel("Down payment ($)")).toHaveValue("1100");
-  await expect(page.getByTestId("pay-financed")).toHaveText("$17,850.00");
-
-  // a car page opens the calculator in a popup, starting from the car's price
+  // a car page starts the calculator from the car's price
   await page.goto(CAR_PATH);
+  await expect(page.getByLabel("Car price ($)")).toHaveValue("18995");
+});
+
+test("staff open the payment calculator from the admin menu", async ({
+  page,
+}) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+
   await page.getByRole("button", { name: "Payment calculator" }).click();
   const popup = page.getByRole("dialog", { name: "Payment calculator" });
-  await expect(popup.getByLabel("Car price ($)")).toHaveValue("18995");
+  // inside the admin frame, so it follows the admin's light or dark
+  await expect(
+    page.locator("[data-admin-shell]").getByRole("dialog"),
+  ).toBeVisible();
+  // starts from the dealer's tax, with no price
+  await expect(popup.getByLabel("Tax 1 (%)", { exact: true })).toHaveValue(
+    "13",
+  );
+  await expect(popup.getByTestId("staff-pay-financed")).toHaveText("$0.00");
+
+  // the SPEC example, with $1,000 of it as fees and the 13% split in two
+  const fill = (label: string, value: string) =>
+    popup.getByLabel(label, { exact: true }).fill(value);
+  await fill("Vehicle price ($)", "19000");
+  await fill("Additional fees ($)", "1000");
+  await fill("Trade-in value ($)", "5000");
+  await fill("Lien value ($)", "2000");
+  await fill("Down payment ($)", "1000");
+  await fill("Duration (months)", "60");
+  await fill("Tax 1 (%)", "10");
+  await fill("Tax 2 (%)", "3");
+  await fill("Interest rate (%)", "7.99");
+  await expect(popup.getByTestId("staff-pay-financed")).toHaveText(
+    "$17,950.00",
+  );
+  await expect(popup.getByTestId("staff-pay-monthly")).toHaveText("$363.88");
+
+  // a slider moves its box and the payments
+  await popup
+    .getByRole("slider", { name: "Adjust down payment" })
+    .press("ArrowRight");
+  await expect(popup.getByLabel("Down payment ($)")).toHaveValue("1100");
+  await expect(popup.getByTestId("staff-pay-financed")).toHaveText(
+    "$17,850.00",
+  );
+
   await popup.getByRole("button", { name: "Close" }).last().click();
   await expect(popup).toBeHidden();
 });
