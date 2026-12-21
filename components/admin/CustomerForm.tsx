@@ -23,6 +23,8 @@ type Props = {
     values: CustomerInput,
   ) => Promise<ActionResult<{ id: string }>>;
   savePhoto: (customerId: string, path: string) => Promise<ActionResult>;
+  // a new customer made from Create deal goes back there
+  forDeal?: boolean;
 };
 
 const FIELDS: Array<{
@@ -53,6 +55,7 @@ export function CustomerForm({
   today,
   save,
   savePhoto,
+  forDeal = false,
 }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
@@ -86,6 +89,13 @@ export function CustomerForm({
         }
       }
       if (photoSaved) setPhoto(null);
+      if (customerId === null && forDeal) {
+        // back to Create deal with this customer picked
+        router.push(
+          `/admin/sales/new?customer=${id}${photoSaved ? "" : "&photo=failed"}`,
+        );
+        return;
+      }
       if (customerId === null) {
         router.push(
           `/admin/customers/${id}${photoSaved ? "" : "?photo=failed"}`,

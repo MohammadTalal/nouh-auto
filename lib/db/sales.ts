@@ -9,6 +9,7 @@ import {
   type ContractText,
 } from "@/lib/sales/contract-text";
 import type { SessionClient } from "@/lib/supabase/session";
+import type { DealParts, DealType } from "@/lib/validation/deal";
 import type { SaleDetails } from "@/lib/validation/sale";
 import type { DealerPublic } from "./models";
 import type { Database, Json } from "./types";
@@ -18,12 +19,26 @@ import type { Database, Json } from "./types";
 
 export type SaleStatus = Database["public"]["Enums"]["sale_status"];
 
+// one line of the Deals list
 export type SaleRow = {
   id: string;
   status: SaleStatus;
   saleDate: string;
-  customerName: string;
+  dealType: DealType;
+  wholesale: boolean;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  coBuyer: string;
   car: string;
+  vin: string;
+  stockNumber: string;
+  odometer: string;
+  approvedBy: string;
+  salesPerson: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type SaleCar = ContractVehicle & {
@@ -38,8 +53,11 @@ export type Sale = {
   id: string;
   status: SaleStatus;
   customerId: string;
+  coCustomerId: string | null;
   vehicleId: string | null;
   saleDate: string;
+  dealType: DealType;
+  wholesale: boolean;
   details: Json;
   snapshot: Json | null;
   finalizedAt: string | null;
@@ -185,9 +203,11 @@ export async function adminGetParties(
   dealer: DealerPublic,
   customerId: string,
   vehicleId: string | null,
+  coCustomerId: string | null = null,
 ): Promise<{ parties: ContractParties; text: ContractText } | null> {
-  const [purchaser, car, settings] = await Promise.all([
+  const [purchaser, coPurchaser, car, settings] = await Promise.all([
     adminGetPurchaser(supabase, dealer.id, customerId),
+    coCustomerId ? adminGetPurchaser(supabase, dealer.id, coCustomerId) : null,
     vehicleId ? adminGetSaleCar(supabase, dealer.id, vehicleId) : null,
     adminGetContractSettings(supabase, dealer.id),
   ]);
@@ -207,6 +227,7 @@ export async function adminGetParties(
       registrationNumber: settings.registrationNumber,
     },
     purchaser,
+    coPurchaser,
     vehicle: { year, make, model, trim, colour, stockNumber, vin },
     taxRateBps: dealer.taxRateBps,
   };
@@ -219,7 +240,10 @@ export async function adminCreateSale(
   input: {
     dealerId: string;
     customerId: string;
+    coCustomerId: string | null;
     vehicleId: string;
+    dealType: DealType;
+    wholesale: boolean;
     userId: string;
     details: SaleDetails;
   },
@@ -229,7 +253,10 @@ export async function adminCreateSale(
     .insert({
       dealer_id: input.dealerId,
       customer_id: input.customerId,
+      co_customer_id: input.coCustomerId,
       vehicle_id: input.vehicleId,
+      deal_type: input.dealType,
+      wholesale: input.wholesale,
       created_by: input.userId,
       sale_date: input.details.saleDate,
       details: input.details,
@@ -239,6 +266,9 @@ export async function adminCreateSale(
   return data?.id ?? null;
 }
 
+const toDealType = (value: string): DealType =>
+  value === "finance" || value === "lease" ? value : "cash";
+
 export async function adminGetSale(
   supabase: SessionClient,
   dealerId: string,
@@ -247,7 +277,7 @@ export async function adminGetSale(
   const { data } = await supabase
     .from("sales")
     .select(
-      "id, status, customer_id, vehicle_id, sale_date, details, snapshot, finalized_at",
+      "id, status, customer_id, co_customer_id, vehicle_id, sale_date, deal_type, wholesale, details, snapshot, finalized_at",
     )
     .eq("dealer_id", dealerId)
     .eq("id", saleId)
@@ -257,8 +287,11 @@ export async function adminGetSale(
     id: data.id,
     status: data.status,
     customerId: data.customer_id,
+    coCustomerId: data.co_customer_id,
     vehicleId: data.vehicle_id,
     saleDate: data.sale_date,
+    dealType: toDealType(data.deal_type),
+    wholesale: data.wholesale,
     details: data.details,
     snapshot: data.snapshot,
     finalizedAt: data.finalized_at,
@@ -325,11 +358,53 @@ export async function adminDeleteDraft(
   return (data ?? []).length === 1;
 }
 
+// the type, wholesale label and second buyer of an open deal
+export async function adminUpdateDeal(
+  supabase: SessionClient,
+  dealerId: string,
+  saleId: string,
+  parts: DealParts,
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("sales")
+    .update({
+      deal_type: parts.dealType,
+      wholesale: parts.wholesale,
+      co_customer_id: parts.coCustomerId || null,
+    })
+    .eq("dealer_id", dealerId)
+    .eq("id", saleId)
+    .eq("status", "draft")
+    .select("id");
+  return (data ?? []).length === 1;
+}
+
+// cancels an open deal, or opens a cancelled one again; Delivered stays as is
+export async function adminSetDealStatus(
+  supabase: SessionClient,
+  dealerId: string,
+  saleId: string,
+  to: "draft" | "cancelled",
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("sales")
+    .update({ status: to })
+    .eq("dealer_id", dealerId)
+    .eq("id", saleId)
+    .eq("status", to === "draft" ? "cancelled" : "draft")
+    .select("id");
+  return (data ?? []).length === 1;
+}
+
 type Names = {
   name?: unknown;
   year?: unknown;
   make?: unknown;
   model?: unknown;
+  vin?: unknown;
+  stockNumber?: unknown;
+  phone?: unknown;
+  email?: unknown;
 };
 
 const part = (value: unknown) =>
@@ -341,48 +416,111 @@ function snapshotNames(snapshot: Json | null) {
     return null;
   }
   const purchaser = (snapshot.purchaser ?? {}) as Names;
+  const coPurchaser = (snapshot.coPurchaser ?? {}) as Names;
   const vehicle = (snapshot.vehicle ?? {}) as Names;
   return {
-    customerName: part(purchaser.name),
+    name: part(purchaser.name),
+    phone: part(purchaser.phone),
+    email: part(purchaser.email),
+    coBuyer: part(coPurchaser.name),
     car: [vehicle.year, vehicle.make, vehicle.model]
       .map(part)
       .filter(Boolean)
       .join(" "),
+    vin: part(vehicle.vin),
+    stockNumber: part(vehicle.stockNumber),
   };
 }
 
-// every sale of the dealer, or of one customer; newest first
+// a saved name as first and last; the last word is the last name
+function splitName(name: string) {
+  const words = name.trim().split(/\s+/);
+  const lastName = words.length > 1 ? (words.pop() ?? "") : "";
+  return { firstName: words.join(" "), lastName };
+}
+
+const detail = (details: Json, key: string) =>
+  details && typeof details === "object" && !Array.isArray(details)
+    ? part(details[key])
+    : "";
+
+// every word must appear in one of the deal's names, numbers or car
+function matches(row: SaleRow, words: string[]) {
+  const text = [
+    row.firstName,
+    row.lastName,
+    row.coBuyer,
+    row.phone,
+    row.email,
+    row.vin,
+    row.stockNumber,
+    row.car,
+  ]
+    .join(" ")
+    .toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+// every deal of the dealer, or of one customer (as buyer or second buyer);
+// newest first
 export async function adminListSales(
   supabase: SessionClient,
   dealerId: string,
-  customerId?: string,
+  options: { customerId?: string; search?: string } = {},
 ): Promise<SaleRow[]> {
   let query = supabase
     .from("sales")
     .select(
-      "id, status, sale_date, snapshot, customers(first_name, last_name), vehicles(year, make, model)",
+      "id, status, sale_date, deal_type, wholesale, details, snapshot, created_at, updated_at, buyer:customers!sales_customer_id_dealer_id_fkey(first_name, last_name, phone, email), co:customers!sales_co_customer_id_dealer_id_fkey(first_name, last_name), vehicles(year, make, model, vin, stock_number)",
     )
     .eq("dealer_id", dealerId)
     .order("created_at", { ascending: false })
     .limit(500);
-  if (customerId) query = query.eq("customer_id", customerId);
+  if (options.customerId) {
+    query = query.or(
+      `customer_id.eq.${options.customerId},co_customer_id.eq.${options.customerId}`,
+    );
+  }
   const { data } = await query;
-  return (data ?? []).map((row) => {
+  const rows = (data ?? []).map((row): SaleRow => {
     const saved = row.status === "final" ? snapshotNames(row.snapshot) : null;
+    const live = {
+      firstName: row.buyer?.first_name ?? "",
+      lastName: row.buyer?.last_name ?? "",
+    };
+    const odometer = detail(row.details, "odometer");
     return {
       id: row.id,
       status: row.status,
       saleDate: row.sale_date,
-      customerName:
-        saved?.customerName ||
-        (row.customers
-          ? `${row.customers.first_name} ${row.customers.last_name}`
-          : ""),
+      dealType: toDealType(row.deal_type),
+      wholesale: row.wholesale,
+      ...(saved?.name ? splitName(saved.name) : live),
+      phone: saved ? saved.phone : (row.buyer?.phone ?? ""),
+      email: saved ? saved.email : (row.buyer?.email ?? ""),
+      coBuyer:
+        saved?.coBuyer ||
+        (row.co ? `${row.co.first_name} ${row.co.last_name}` : ""),
       car:
         saved?.car ||
         (row.vehicles
           ? `${row.vehicles.year} ${row.vehicles.make} ${row.vehicles.model}`
           : "Car removed"),
+      vin: saved?.vin || (row.vehicles?.vin ?? ""),
+      stockNumber: saved?.stockNumber || (row.vehicles?.stock_number ?? ""),
+      odometer: odometer
+        ? `${odometer} ${detail(row.details, "odometerUnit") || "km"}`
+        : "",
+      approvedBy: detail(row.details, "managerName"),
+      salesPerson: detail(row.details, "salesPersonName"),
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
     };
   });
+  const words = (options.search ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 5);
+  return words.length ? rows.filter((row) => matches(row, words)) : rows;
 }

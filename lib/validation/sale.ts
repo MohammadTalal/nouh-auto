@@ -38,6 +38,13 @@ export const saleSchema = z.object({
   odometerUnknown: z.boolean(),
   odometerHigherYes: z.boolean(),
   deliveryDate: date,
+  // HH:MM from the time input; older drafts have none
+  deliveryTime: z
+    .union([
+      z.literal(""),
+      z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time."),
+    ])
+    .default(""),
 
   tradeYear: text(4),
   tradeMake: text(40),
@@ -114,6 +121,7 @@ export function newSaleDetails(start: {
     odometerUnknown: false,
     odometerHigherYes: false,
     deliveryDate: "",
+    deliveryTime: "",
     tradeYear: "",
     tradeMake: "",
     tradeModel: "",

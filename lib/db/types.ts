@@ -219,17 +219,23 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"customer_id": string,"dealer_id": string,"details": NonNullable<Json>,"finalized_at": string | null,"finalized_by": string | null,"id": string,"sale_date": string,"snapshot": Json | null,"status": Database["public"]['Enums']["sale_status"],"updated_at": string,"vehicle_id": string | null
+                    "co_customer_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string,"deal_type": string,"dealer_id": string,"details": NonNullable<Json>,"finalized_at": string | null,"finalized_by": string | null,"id": string,"sale_date": string,"snapshot": Json | null,"status": Database["public"]['Enums']["sale_status"],"updated_at": string,"vehicle_id": string | null,"wholesale": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"customer_id": string,"dealer_id": string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date": string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null
+                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"deal_type"?: string,"dealer_id": string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date": string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"dealer_id"?: string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date"?: string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null
+                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"deal_type"?: string,"dealer_id"?: string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date"?: string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sales_co_customer_id_dealer_id_fkey"
+      columns: ["co_customer_id","dealer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id","dealer_id"]
+    },{
       foreignKeyName: "sales_customer_id_dealer_id_fkey"
       columns: ["customer_id","dealer_id"]
 isOneToOne: false
@@ -368,7 +374,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "dealer_role": "owner"|"staff","lead_status": "new"|"contacted"|"closed","lead_type": "contact"|"vehicle_inquiry"|"test_drive"|"trade_in","sale_status": "draft"|"final","vehicle_status": "draft"|"coming_soon"|"available"|"sold"
+            "dealer_role": "owner"|"staff","lead_status": "new"|"contacted"|"closed","lead_type": "contact"|"vehicle_inquiry"|"test_drive"|"trade_in","sale_status": "draft"|"final"|"cancelled","vehicle_status": "draft"|"coming_soon"|"available"|"sold"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -488,7 +494,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "dealer_role": ["owner", "staff"],"lead_status": ["new", "contacted", "closed"],"lead_type": ["contact", "vehicle_inquiry", "test_drive", "trade_in"],"sale_status": ["draft", "final"],"vehicle_status": ["draft", "coming_soon", "available", "sold"]
+            "dealer_role": ["owner", "staff"],"lead_status": ["new", "contacted", "closed"],"lead_type": ["contact", "vehicle_inquiry", "test_drive", "trade_in"],"sale_status": ["draft", "final", "cancelled"],"vehicle_status": ["draft", "coming_soon", "available", "sold"]
           }
         }
 } as const

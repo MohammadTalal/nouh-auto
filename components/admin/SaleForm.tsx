@@ -331,6 +331,7 @@ export function SaleForm({
           {text("odometer", "Distance travelled")}
           {unit("odometerUnit", "Distance travelled in")}
           {text("deliveryDate", "Delivery date", { type: "date" })}
+          {text("deliveryTime", "Delivery time", { type: "time" })}
         </div>
         <div className="flex flex-col">
           {flag(

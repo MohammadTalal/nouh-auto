@@ -110,6 +110,7 @@ afterAll(async () => {
   if (ids.length > 0) {
     // final sales are locked against change, not against the clean-up of a test
     await service.from("sales").delete().in("customer_id", ids);
+    await service.from("sales").delete().in("co_customer_id", ids);
     await service.from("customers").delete().in("id", ids);
   }
   const { data: files } = await service.storage
@@ -235,6 +236,74 @@ describe("sales", () => {
       await userA
         .from("sales")
         .insert(draft({ dealer_id: dealerB }))
+        .select("id"),
+    );
+  });
+
+  it("refuses a second buyer from another dealer, or the same buyer twice", async () => {
+    expectBlocked(
+      await userA
+        .from("sales")
+        .insert(draft({ co_customer_id: customerB }))
+        .select("id"),
+    );
+    expectBlocked(
+      await userA
+        .from("sales")
+        .insert(draft({ co_customer_id: customerA }))
+        .select("id"),
+    );
+    expectBlocked(
+      await userA
+        .from("sales")
+        .insert(draft({ deal_type: "barter" }))
+        .select("id"),
+    );
+  });
+
+  it("can be cancelled and opened again, but a final one cannot be cancelled", async () => {
+    const co = await service
+      .from("customers")
+      .insert(person(dealerA))
+      .select("id")
+      .single();
+    const made = await userA
+      .from("sales")
+      .insert(draft({ co_customer_id: co.data!.id, deal_type: "lease" }))
+      .select("id")
+      .single();
+    expect(made.error).toBeNull();
+    const id = made.data!.id;
+    const cancelled = await userA
+      .from("sales")
+      .update({ status: "cancelled" })
+      .eq("id", id)
+      .select("status")
+      .single();
+    expect(cancelled.data?.status).toBe("cancelled");
+    const reopened = await userA
+      .from("sales")
+      .update({ status: "draft" })
+      .eq("id", id)
+      .select("status")
+      .single();
+    expect(reopened.data?.status).toBe("draft");
+
+    const final = await service
+      .from("sales")
+      .update({
+        status: "final",
+        snapshot: { ok: true },
+        finalized_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select("id");
+    expect(final.error).toBeNull();
+    expectBlocked(
+      await userA
+        .from("sales")
+        .update({ status: "cancelled" })
+        .eq("id", id)
         .select("id"),
     );
   });

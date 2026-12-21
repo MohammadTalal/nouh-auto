@@ -41,7 +41,7 @@ export default async function AdminCustomersPage({
           )}
         >
           <Receipt aria-hidden className="size-4" />
-          All sales
+          All deals
         </Link>
         <Link
           href="/admin/customers/new"

@@ -47,6 +47,8 @@ export type ContractVehicle = {
 export type ContractParties = {
   dealer: ContractDealer;
   purchaser: ContractPurchaser;
+  // the second buyer of the deal, printed under the first
+  coPurchaser: ContractPurchaser | null;
   vehicle: ContractVehicle;
   taxRateBps: number;
 };
@@ -74,6 +76,18 @@ export function buildContract(
 const words = z.string();
 const cents = z.number().int();
 
+const purchaserSchema = z.object({
+  name: words,
+  addressLine: words,
+  city: words,
+  province: words,
+  postalCode: words,
+  phone: words,
+  email: words,
+  licenceNumber: words,
+  licenceExpiry: words,
+});
+
 // a final sale's stored snapshot: read back exactly as it was written
 const snapshotSchema = z.object({
   dealer: z.object({
@@ -88,17 +102,9 @@ const snapshotSchema = z.object({
     taxId: words,
     registrationNumber: words,
   }),
-  purchaser: z.object({
-    name: words,
-    addressLine: words,
-    city: words,
-    province: words,
-    postalCode: words,
-    phone: words,
-    email: words,
-    licenceNumber: words,
-    licenceExpiry: words,
-  }),
+  purchaser: purchaserSchema,
+  // older snapshots have no second buyer
+  coPurchaser: purchaserSchema.nullable().default(null),
   vehicle: z.object({
     year: words,
     make: words,

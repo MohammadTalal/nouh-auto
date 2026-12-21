@@ -409,3 +409,9 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - Hostname lookups use only the 60-second memory cache. The `domains` cache tag is removed.
 - New subtasks 0.8 (host check) and 0.9 (CI).
 - Supabase Auth email goes through Resend SMTP. The built-in email only reaches project team members.
+
+## 2026-12-21: Deals schema change
+
+- What: migration `20261221155527_deals.sql` adds `cancelled` to `sale_status`, and `deal_type`, `wholesale` and `co_customer_id` to `sales`. The final-sale check is renamed `sales_final_has_snapshot` and now reads `status <> 'final' or ...`.
+- Why: Talal asked for a Create deal page and Deals list like his old system. A deal reuses `sales` instead of a new table, so contracts, RLS and the final-sale lock stay as they are. The check is written without the new enum value, because Postgres cannot use a value in the transaction that adds it.
+- The cloud database needs this migration: Talal runs `supabase db push`.

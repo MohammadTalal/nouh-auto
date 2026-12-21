@@ -188,6 +188,7 @@ describe("sale form", () => {
           licenceNumber: "",
           licenceExpiry: "",
         },
+        coPurchaser: null,
         vehicle: {
           year: "2019",
           make: "Test",
@@ -210,5 +211,11 @@ describe("sale form", () => {
     expect(readSnapshot(stored)).toEqual(contract);
     expect(readSnapshot({ ...contract, totals: null })).toBeNull();
     expect(readSnapshot(null)).toBeNull();
+    // a contract finalized before second buyers existed reads with none
+    const { coPurchaser, ...beforeCo } = contract;
+    expect(coPurchaser).toBeNull();
+    expect(readSnapshot(JSON.parse(JSON.stringify(beforeCo)))).toEqual(
+      contract,
+    );
   });
 });

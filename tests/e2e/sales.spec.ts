@@ -37,10 +37,10 @@ async function addCar(
 }
 
 // a customer typed by hand; every value is made up
-async function addCustomer(page: Page, lastName: string) {
+async function addCustomer(page: Page, lastName: string, firstName = "Jordan") {
   await page.goto("/admin/customers/new");
   await expect(async () => {
-    await page.getByLabel("First name").fill("Jordan");
+    await page.getByLabel("First name").fill(firstName);
     await page.getByLabel("Last name").fill(lastName);
     await page.getByLabel("Address").fill("123 Example Street");
     await page.getByLabel("City").fill("Toronto");
@@ -63,25 +63,50 @@ const total = (page: Page, label: string | RegExp) =>
     .filter({ hasText: label })
     .last();
 
-test("a sale is made, finalized and printed as a two-page contract", async ({
+test("a deal is made, finalized and printed as a two-page contract", async ({
   page,
 }) => {
   const stamp = String(Date.now()).slice(-7);
   const lastName = `Buyer${stamp}`;
+  const coName = `Cobuyer${stamp}`;
   await login(page);
   const { stockNumber, carUrl } = await addCar(page, stamp);
+  await addCustomer(page, coName, "Casey");
   await addCustomer(page, lastName);
 
-  await page.getByRole("link", { name: "New sale" }).click();
+  // Create deal opens with this customer picked
+  await page.getByRole("link", { name: "New deal" }).click();
   await expect(
-    page.getByRole("heading", { name: "New sale: pick the car" }),
+    page.getByRole("heading", { name: "Create new deal" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", {
-      name: `Sell 2019 Honda Sale${stamp}, stock ${stockNumber}`,
-    })
-    .click();
+  await expect(
+    page.getByRole("main").getByText(`Jordan ${lastName}`),
+  ).toBeVisible();
+  await expect(async () => {
+    await page.getByLabel("Secondary customer (optional)").fill(coName);
+    await page
+      .getByRole("button", { name: new RegExp(`Casey ${coName}`) })
+      .click({ timeout: 4000 });
+  }).toPass();
+  await expect(
+    page.getByRole("button", { name: "Clear secondary customer (optional)" }),
+  ).toBeVisible();
+  await page.getByLabel("Deal type").selectOption("finance");
+  const car = page.getByLabel("Car", { exact: true });
+  await car.selectOption({
+    label: await car
+      .locator("option", { hasText: `Stock ${stockNumber}` })
+      .innerText(),
+  });
+  await page.getByLabel("Delivery date").fill("2026-12-05");
+  await page.getByLabel("Delivery time").fill("14:30");
+  await page.getByRole("button", { name: "Create deal" }).click();
   await expect(page).toHaveURL(/\/admin\/sales\/[0-9a-f-]{36}$/);
+  await expect(page.getByLabel("Deal type")).toHaveValue("finance");
+  await expect(
+    page.getByRole("main").getByText(`Casey ${coName}`),
+  ).toBeVisible();
+  await expect(page.getByLabel("Delivery time")).toHaveValue("14:30");
 
   // what the app knows is filled in
   await expect(page.getByText(`Jordan ${lastName}`).first()).toBeVisible();
@@ -125,11 +150,28 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
 
   // listed with its status
   await page.goto("/admin/sales");
-  const row = page.getByRole("link", { name: new RegExp(lastName) });
-  await expect(row).toContainText("Draft");
+  const row = page.getByRole("row").filter({ hasText: lastName });
+  await expect(row).toContainText("Open");
+  await expect(row).toContainText("Finance");
+  await expect(row).toContainText(stockNumber);
+
+  // cancelled, then opened again
+  await row.getByRole("link").click();
+  await expect(async () => {
+    await page.getByRole("button", { name: "Cancel deal" }).click();
+    await page
+      .getByRole("button", { name: "Yes, cancel the deal" })
+      .click({ timeout: 4000 });
+  }).toPass();
+  await expect(page.getByText("This deal was cancelled.")).toBeVisible();
+  await page.goto("/admin/sales?q=" + lastName);
+  const cancelled = page.getByRole("row").filter({ hasText: lastName });
+  await expect(cancelled).toContainText("Cancelled");
+  await cancelled.getByRole("link").click();
+  await page.getByRole("button", { name: "Reopen deal" }).click();
+  await expect(page.getByRole("button", { name: "Cancel deal" })).toBeVisible();
 
   // a draft previews with a DRAFT mark
-  await row.click();
   await page
     .getByRole("link", { name: "Preview the saved draft as a contract" })
     .click();
@@ -146,7 +188,6 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
     });
   }).toPass();
   await page.getByLabel("Policy no.").fill("P-000111");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2026-12-05");
   await page.getByLabel("Sales person name").fill("Sam Seller");
   await page.getByLabel("Sales person reg no.").fill("1234567");
   await page.getByLabel("Manager's name").fill("Morgan Manager");
@@ -184,7 +225,8 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
   await expect(first).toContainText("Morgan Manager");
   await expect(first).toContainText("THE PURCHASER HEREBY CONSENTS TO");
   await expect(first).toContainText("Purchaser's Signature");
-  await expect(first).toContainText("Co-Signer's Name");
+  await expect(first).toContainText(`Co-Signer's Name: Casey ${coName}`);
+  await expect(first).toContainText("Co-purchaser’s full name");
   await expect(second).toContainText(
     "IMPORTANT INFORMATION RESPECTING MOTOR VEHICLE SALES",
   );
@@ -237,10 +279,10 @@ test("a sale is made, finalized and printed as a two-page contract", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Yes, delete the customer" }).click();
   await expect(page).toHaveURL(/\/admin\/customers$/);
-  await page.goto("/admin/sales");
-  const kept = page.getByRole("link", { name: new RegExp(lastName) });
-  await expect(kept).toContainText("Final");
-  await kept.click();
+  await page.goto("/admin/sales?q=" + lastName);
+  const kept = page.getByRole("row").filter({ hasText: lastName });
+  await expect(kept).toContainText("Delivered");
+  await kept.getByRole("link").click();
   await expect(
     page.getByRole("link", { name: "Open the contract" }),
   ).toBeVisible();

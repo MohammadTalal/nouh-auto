@@ -221,6 +221,16 @@ Goal: the dealer sets up the home page About section in Settings > Home page. Re
 
 ---
 
+## Phase 4E: Deals (1 day)
+
+Goal: a separate Create deal page and a Deals list. Read §29 first.
+
+- [x] **4E.1 Deals** Deal type, retail or wholesale, second buyer and Cancelled status; Create deal page; Deals table with search; Deal box with Cancel and Reopen; second buyer on the contract; tests.
+
+**Done when:** a deal is created with two buyers, shows in the list, can be cancelled and reopened, and prints both buyers on a two-page contract.
+
+---
+
 ## Phase 5: Forms, leads and payment calculator (3 to 4 days)
 
 Goal: every shopper action becomes a lead the dealer can see and answer.

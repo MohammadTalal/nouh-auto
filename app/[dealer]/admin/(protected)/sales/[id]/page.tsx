@@ -2,6 +2,8 @@ import { PageTitle } from "@/components/admin/AdminParts";
 import { FileText, Receipt } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DealBox, ReopenDeal } from "@/components/admin/DealBox";
+import { DealStatusBadge } from "@/components/admin/DealStatusBadge";
 import { SaleForm } from "@/components/admin/SaleForm";
 import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
@@ -12,14 +14,19 @@ import { contractMoney, parseMoney } from "@/lib/finance/sale";
 import { readSnapshot, vehicleTitle } from "@/lib/sales/contract";
 import { sessionClient } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
+import { DEAL_TYPE_LABEL } from "@/lib/validation/deal";
 import { saleSchema } from "@/lib/validation/sale";
 import {
   deleteSaleAction,
   finalizeSaleAction,
+  saveDealPartsAction,
   saveSaleAction,
+  searchCustomersAction,
+  setDealStatusAction,
 } from "../actions";
 
-// one sale: the form while it is a draft, a short summary once it is final. Never cached.
+// one deal: the form while it is open, a short summary once it is delivered
+// or cancelled. Never cached.
 export default async function AdminSalePage({
   params,
   searchParams,
@@ -42,16 +49,14 @@ export default async function AdminSalePage({
     return (
       <main className="flex max-w-4xl flex-col gap-4 p-4">
         <Link href="/admin/sales" className="text-sm underline">
-          Back to sales
+          Back to deals
         </Link>
         <PageTitle icon={Receipt} section="customers">
-          Sale: {vehicleTitle(contract.vehicle)}
+          Deal: {vehicleTitle(contract.vehicle)}
         </PageTitle>
         <p className="text-sm">
-          <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">
-            Final
-          </span>{" "}
-          This contract is final and can no longer be changed.
+          <DealStatusBadge status="final" /> This contract is final and can no
+          longer be changed.
         </p>
         {query.car === "not-marked" && (
           <p role="alert" className="text-sm text-destructive">
@@ -62,6 +67,11 @@ export default async function AdminSalePage({
         <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-2">
           {[
             ["Purchaser", contract.purchaser.name],
+            ["Co-purchaser", contract.coPurchaser?.name ?? ""],
+            [
+              "Deal type",
+              `${DEAL_TYPE_LABEL[sale.dealType]} · ${sale.wholesale ? "Wholesale" : "Retail"}`,
+            ],
             ["Date", contractDate(contract.details.saleDate)],
             ["Stock #", contract.vehicle.stockNumber],
             ["VIN #", contract.vehicle.vin],
@@ -92,12 +102,55 @@ export default async function AdminSalePage({
   }
 
   const [loaded, team] = await Promise.all([
-    adminGetParties(supabase, dealer, sale.customerId, sale.vehicleId),
+    adminGetParties(
+      supabase,
+      dealer,
+      sale.customerId,
+      sale.vehicleId,
+      sale.coCustomerId,
+    ),
     adminListTeam(supabase, dealer.id),
   ]);
   const details = saleSchema.safeParse(sale.details);
   if (!loaded || !details.success) notFound();
   const { parties } = loaded;
+  const title = vehicleTitle(parties.vehicle) || "car removed";
+
+  if (sale.status === "cancelled") {
+    return (
+      <main className="flex max-w-4xl flex-col gap-4 p-4">
+        <Link href="/admin/sales" className="text-sm underline">
+          Back to deals
+        </Link>
+        <PageTitle icon={Receipt} section="customers">
+          Deal: {title}
+        </PageTitle>
+        <p className="text-sm">
+          <DealStatusBadge status="cancelled" /> This deal was cancelled. It is
+          kept for your records.
+        </p>
+        <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-2">
+          {[
+            ["Purchaser", parties.purchaser.name],
+            ["Co-purchaser", parties.coPurchaser?.name ?? ""],
+            [
+              "Deal type",
+              `${DEAL_TYPE_LABEL[sale.dealType]} · ${sale.wholesale ? "Wholesale" : "Retail"}`,
+            ],
+            ["Date", contractDate(details.data.saleDate)],
+            ["Stock #", parties.vehicle.stockNumber],
+            ["VIN #", parties.vehicle.vin],
+          ].map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-medium">{value || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+        <ReopenDeal saleId={sale.id} setStatus={setDealStatusAction} />
+      </main>
+    );
+  }
 
   return (
     <main className="flex max-w-4xl flex-col gap-4 p-4">
@@ -108,14 +161,33 @@ export default async function AdminSalePage({
         Back to {parties.purchaser.name}
       </Link>
       <PageTitle icon={Receipt} section="customers">
-        Sale: {vehicleTitle(parties.vehicle) || "car removed"}
+        Deal: {title}
       </PageTitle>
       <p className="text-sm text-muted-foreground">
-        Draft. Nothing is final until you finalize the contract.{" "}
+        <DealStatusBadge status="draft" /> Nothing is final until you finalize
+        the contract.{" "}
         <Link href={contractLink} className="underline">
           Preview the saved draft as a contract
         </Link>
       </p>
+      <DealBox
+        saleId={sale.id}
+        customerId={sale.customerId}
+        dealType={sale.dealType}
+        wholesale={sale.wholesale}
+        coCustomer={
+          sale.coCustomerId && parties.coPurchaser
+            ? {
+                id: sale.coCustomerId,
+                name: parties.coPurchaser.name,
+                phone: parties.coPurchaser.phone,
+              }
+            : null
+        }
+        save={saveDealPartsAction}
+        setStatus={setDealStatusAction}
+        search={searchCustomersAction}
+      />
       <SaleForm
         saleId={sale.id}
         customerId={sale.customerId}

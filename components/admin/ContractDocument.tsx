@@ -1,7 +1,7 @@
 import "./contract.css";
 import { contractDate } from "@/lib/dates";
 import { contractMoney, parseMoney } from "@/lib/finance/sale";
-import type { ContractData } from "@/lib/sales/contract";
+import type { ContractData, ContractPurchaser } from "@/lib/sales/contract";
 import { headed } from "@/lib/sales/contract-text";
 
 type CellProps = { label: string; value?: string; height?: string };
@@ -26,6 +26,41 @@ function Row({
   return (
     <div className="contract-row" style={{ gridTemplateColumns: columns }}>
       {children}
+    </div>
+  );
+}
+
+// one buyer in half the width: three rows, like the full-width block
+function BuyerRows({
+  who,
+  buyer,
+  fax,
+}: {
+  who: string;
+  buyer: ContractPurchaser;
+  fax?: string;
+}) {
+  return (
+    <div>
+      <Row columns="1fr 0.6fr 0.45fr">
+        <Cell label={`${who} full name`} value={buyer.name} />
+        <Cell label="Driver's licence no." value={buyer.licenceNumber} />
+        <Cell label="Expiry date." value={contractDate(buyer.licenceExpiry)} />
+      </Row>
+      <Row columns="1fr 0.6fr">
+        <Cell label={`${who} address`} value={buyer.addressLine} />
+        <Cell
+          label="City, province, postal code"
+          value={[buyer.city, buyer.province, buyer.postalCode]
+            .filter(Boolean)
+            .join(", ")}
+        />
+      </Row>
+      <Row columns={fax === undefined ? "0.6fr 1fr" : "0.6fr 0.5fr 1fr"}>
+        <Cell label="Phone no." value={buyer.phone} />
+        {fax !== undefined && <Cell label="Fax no." value={fax} />}
+        <Cell label="E-mail address" value={buyer.email} />
+      </Row>
     </div>
   );
 }
@@ -73,7 +108,8 @@ export function ContractDocument({
   contract: ContractData;
   draft: boolean;
 }) {
-  const { dealer, purchaser, vehicle, details, totals, text } = contract;
+  const { dealer, purchaser, coPurchaser, vehicle, details, totals, text } =
+    contract;
   const unit = (value: "km" | "mi") => (
     <>
       <Tick on={value === "mi"} /> Miles &nbsp;&nbsp;
@@ -178,28 +214,48 @@ export function ContractDocument({
         </div>
 
         <div className="contract-box">
-          <Row columns="1fr 0.5fr 0.5fr">
-            <Cell label="Purchaser’s full name" value={purchaser.name} />
-            <Cell
-              label="Driver's licence no."
-              value={purchaser.licenceNumber}
-            />
-            <Cell
-              label="Expiry date."
-              value={contractDate(purchaser.licenceExpiry)}
-            />
-          </Row>
-          <Row columns="1fr 0.5fr 0.25fr 0.25fr">
-            <Cell label="Purchaser’s address" value={purchaser.addressLine} />
-            <Cell label="City" value={purchaser.city} />
-            <Cell label="Province" value={purchaser.province} />
-            <Cell label="Postal code" value={purchaser.postalCode} />
-          </Row>
-          <Row columns="0.5fr 0.5fr 1fr">
-            <Cell label="Phone no." value={purchaser.phone} />
-            <Cell label="Fax no." value={details.purchaserFax} />
-            <Cell label="E-mail address" value={purchaser.email} />
-          </Row>
+          {coPurchaser ? (
+            // two buyers side by side, so page 1 keeps its height
+            <div
+              className="contract-row"
+              style={{ gridTemplateColumns: "1fr 1fr" }}
+            >
+              <BuyerRows
+                who="Purchaser’s"
+                buyer={purchaser}
+                fax={details.purchaserFax}
+              />
+              <BuyerRows who="Co-purchaser’s" buyer={coPurchaser} />
+            </div>
+          ) : (
+            <>
+              <Row columns="1fr 0.5fr 0.5fr">
+                <Cell label="Purchaser’s full name" value={purchaser.name} />
+                <Cell
+                  label="Driver's licence no."
+                  value={purchaser.licenceNumber}
+                />
+                <Cell
+                  label="Expiry date."
+                  value={contractDate(purchaser.licenceExpiry)}
+                />
+              </Row>
+              <Row columns="1fr 0.5fr 0.25fr 0.25fr">
+                <Cell
+                  label="Purchaser’s address"
+                  value={purchaser.addressLine}
+                />
+                <Cell label="City" value={purchaser.city} />
+                <Cell label="Province" value={purchaser.province} />
+                <Cell label="Postal code" value={purchaser.postalCode} />
+              </Row>
+              <Row columns="0.5fr 0.5fr 1fr">
+                <Cell label="Phone no." value={purchaser.phone} />
+                <Cell label="Fax no." value={details.purchaserFax} />
+                <Cell label="E-mail address" value={purchaser.email} />
+              </Row>
+            </>
+          )}
           <Row columns="0.5fr 0.25fr 0.25fr 0.5fr 0.5fr">
             <Cell label="Insurance company" value={details.insuranceCompany} />
             <Cell label="Policy no." value={details.insurancePolicy} />
@@ -395,7 +451,10 @@ export function ContractDocument({
             </p>
             <div className="contract-sign">
               <span className="contract-line">Purchaser&apos;s Signature</span>
-              <span className="contract-line">Co-Signer&apos;s Name</span>
+              <span className="contract-line">
+                Co-Signer&apos;s Name
+                {coPurchaser ? `: ${coPurchaser.name}` : ""}
+              </span>
               <span className="contract-line">Co-Signer&apos;s Signature</span>
             </div>
           </div>

@@ -39,7 +39,7 @@ export default async function AdminCustomerPage({
     customer.licencePhotoPath
       ? signedDocumentUrl(supabase, customer.licencePhotoPath)
       : null,
-    adminListSales(supabase, dealer.id, id),
+    adminListSales(supabase, dealer.id, { customerId: id }),
   ]);
   const finalSales = sales.filter((sale) => sale.status === "final").length;
   const { id: customerId, licencePhotoPath, createdAt, ...values } = customer;
@@ -63,27 +63,21 @@ export default async function AdminCustomerPage({
         </p>
       )}
 
-      {query.sale === "failed" && (
-        <p role="alert" className="text-sm text-destructive">
-          The sale could not be started. Please try again.
-        </p>
-      )}
-
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium">Sales</h2>
+          <h2 className="font-medium">Deals</h2>
           <Link
-            href={`/admin/customers/${customerId}/sales/new`}
+            href={`/admin/sales/new?customer=${customerId}`}
             className={cn(buttonVariants(), "btn-primary h-11 gap-2 px-4")}
           >
             <FilePlus2 aria-hidden className="size-4" />
-            New sale
+            New deal
           </Link>
         </div>
         {sales.length === 0 ? (
-          <EmptyState icon={Receipt} title="No sales yet." />
+          <EmptyState icon={Receipt} title="No deals yet." />
         ) : (
-          <SaleList rows={sales} showCustomer={false} />
+          <SaleList rows={sales} />
         )}
       </section>
 

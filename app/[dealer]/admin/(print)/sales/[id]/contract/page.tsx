@@ -20,7 +20,8 @@ export default async function AdminContractPage({
   const sale = await adminGetSale(supabase, dealer.id, id);
   if (!sale) notFound();
 
-  const draft = sale.status === "draft";
+  // open and cancelled deals print as drafts
+  const draft = sale.status !== "final";
   let contract = draft ? null : readSnapshot(sale.snapshot);
   if (draft) {
     const loaded = await adminGetParties(
@@ -28,6 +29,7 @@ export default async function AdminContractPage({
       dealer,
       sale.customerId,
       sale.vehicleId,
+      sale.coCustomerId,
     );
     const details = saleSchema.safeParse(sale.details);
     if (loaded && details.success) {
