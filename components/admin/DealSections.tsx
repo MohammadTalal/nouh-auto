@@ -1,5 +1,8 @@
 "use client";
 
+import { Plus, X } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -214,41 +217,7 @@ export function SettlementSection({ values, set }: Fields) {
         {field("sellingPrice", "Selling price")}
         {field("extendedWarranty", "Extended warranty")}
       </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">
-          Fees and accessories (up to {values.extraLines.length} lines)
-        </legend>
-        {values.extraLines.map((line, index) => {
-          const change = (part: "label" | "amount", value: string) =>
-            set(
-              "extraLines",
-              values.extraLines.map((item, at) =>
-                at === index ? { ...item, [part]: value } : item,
-              ),
-            );
-          return (
-            <div key={index} className="grid grid-cols-[1fr_8rem] gap-2">
-              <Input
-                aria-label={`Extra line ${index + 1}`}
-                placeholder="What it is, like Admin fee or Winter tires"
-                autoComplete="off"
-                value={line.label}
-                onChange={(event) => change("label", event.target.value)}
-                className="h-11"
-              />
-              <Input
-                aria-label={`Extra line ${index + 1} amount`}
-                inputMode="decimal"
-                placeholder="0.00"
-                autoComplete="off"
-                value={line.amount}
-                onChange={(event) => change("amount", event.target.value)}
-                className="h-11"
-              />
-            </div>
-          );
-        })}
-      </fieldset>
+      <ExtraLines values={values} set={set} />
       <div className="grid gap-4 sm:grid-cols-2">
         {field("licenceFee", "Licence fee")}
         {field("gasoline", "Gasoline")}
@@ -257,6 +226,84 @@ export function SettlementSection({ values, set }: Fields) {
         {field("insurance", "Insurance")}
       </div>
     </section>
+  );
+}
+
+const used = (line: { label: string; amount: string }) =>
+  line.label.trim() !== "" || line.amount.trim() !== "";
+
+// fees and accessories, added one at a time; the contract has room for six
+function ExtraLines({ values, set }: Fields) {
+  const lines = values.extraLines;
+  // the lines in use, up to the last one that has something in it
+  const [shown, setShown] = useState(() =>
+    lines.reduce((last, line, index) => (used(line) ? index + 1 : last), 0),
+  );
+  const change = (index: number, part: "label" | "amount", value: string) =>
+    set(
+      "extraLines",
+      lines.map((item, at) =>
+        at === index ? { ...item, [part]: value } : item,
+      ),
+    );
+  // removes one line; the ones below move up
+  const remove = (index: number) => {
+    set("extraLines", [
+      ...lines.filter((_, at) => at !== index),
+      { label: "", amount: "" },
+    ]);
+    setShown((count) => count - 1);
+  };
+
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">Fees and accessories</legend>
+      {lines.slice(0, shown).map((line, index) => (
+        <div key={index} className="grid grid-cols-[1fr_8rem_2.75rem] gap-2">
+          <Input
+            aria-label={`Extra line ${index + 1}`}
+            placeholder="What it is, like Admin fee"
+            autoComplete="off"
+            value={line.label}
+            onChange={(event) => change(index, "label", event.target.value)}
+            className="h-11"
+          />
+          <Input
+            aria-label={`Extra line ${index + 1} amount`}
+            inputMode="decimal"
+            placeholder="0.00"
+            autoComplete="off"
+            value={line.amount}
+            onChange={(event) => change(index, "amount", event.target.value)}
+            className="h-11"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11"
+            aria-label={`Remove extra line ${index + 1}`}
+            onClick={() => remove(index)}
+          >
+            <X aria-hidden className="size-4" />
+          </Button>
+        </div>
+      ))}
+      {shown < lines.length ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 gap-2 self-start px-4"
+          onClick={() => setShown((count) => count + 1)}
+        >
+          <Plus aria-hidden className="size-4" />
+          Add a fee or accessory
+        </Button>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          The contract has room for {lines.length} lines.
+        </p>
+      )}
+    </fieldset>
   );
 }
 

@@ -145,6 +145,13 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
     });
   }).toPass();
   await expect(page.getByText("Unsaved changes")).toBeVisible();
+  // fee and accessory lines are added one at a time
+  await expect(page.getByLabel("Extra line 1", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Add a fee or accessory" }).click();
+  await page.getByRole("button", { name: "Add a fee or accessory" }).click();
+  await page.getByLabel("Extra line 2", { exact: true }).fill("Mats");
+  await page.getByRole("button", { name: "Remove extra line 2" }).click();
+  await expect(page.getByLabel("Extra line 2", { exact: true })).toHaveCount(0);
   await page.getByLabel("Extra line 1", { exact: true }).fill("Winter tires");
   await page.getByLabel("Extra line 1 amount").fill("1,000.00");
   await expect(total(page, /^Sub-total\s*7/)).toContainText("7,000.00");
