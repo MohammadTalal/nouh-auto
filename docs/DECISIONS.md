@@ -421,3 +421,9 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - What: on the car page the calculator opens in a popup (shadcn Dialog) instead of sitting inline. Every input has a slider and a number box, and the buyer can change the tax rate. The term is a number box (0 to 120 months) instead of a list. `/payment-calculator` keeps the calculator on the page.
 - Why: Talal asked for a popup like his old system's calculator. Its "Additional fees" field is left out (rule 11, SPEC §17), it has one tax instead of two (Ontario has only HST), and payments update live, so there is no Calculate button. Talal chose all three.
 - Dialog and Slider come from `@base-ui/react`, already installed. No new dependency.
+
+## 2026-12-21: Deal notes column
+
+- What: migration `20261221171828_deal_notes.sql` adds `sales.notes` and replaces `private.lock_final_sale()`. A final deal now also takes changes to `notes`; the earlier rule (a deleted car may clear `vehicle_id`) is kept.
+- Why: Talal wants staff notes on a deal, also after it is delivered. Every other value of a final contract stays locked.
+- The cloud database needs this migration: Talal runs `npx supabase db push --remote`.

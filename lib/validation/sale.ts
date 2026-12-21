@@ -4,6 +4,7 @@ import {
   parseMoney,
   type SaleAmounts,
 } from "@/lib/finance/sale";
+import { FREQUENCIES } from "@/lib/finance/deal";
 
 const text = (max: number) => z.string().trim().max(max, "This is too long.");
 const money = z
@@ -46,6 +47,8 @@ export const saleSchema = z.object({
     ])
     .default(""),
 
+  // unset on drafts made before the switch: then any trade-in value shows it
+  hasTradeIn: z.boolean().optional(),
   tradeYear: text(4),
   tradeMake: text(40),
   tradeModel: text(40),
@@ -69,6 +72,16 @@ export const saleSchema = z.object({
   paymentsTerm: text(30),
   lender: text(100),
   incentive: z.boolean(),
+  // the payment calculator (SPEC 29); older drafts have none of these
+  financeTermMonths: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{0,3}$/, "Enter the term in months, like 60.")
+    .default(""),
+  financeFrequency: z.enum(FREQUENCIES).default("monthly"),
+  rateType: z.enum(["fixed", "variable"]).default("fixed"),
+  financeOverride: z.boolean().default(false),
+  interestAmount: money.default(""),
 
   comments: text(600),
 
@@ -122,6 +135,7 @@ export function newSaleDetails(start: {
     odometerHigherYes: false,
     deliveryDate: "",
     deliveryTime: "",
+    hasTradeIn: false,
     tradeYear: "",
     tradeMake: "",
     tradeModel: "",
@@ -143,6 +157,11 @@ export function newSaleDetails(start: {
     paymentsTerm: "",
     lender: "",
     incentive: false,
+    financeTermMonths: "",
+    financeFrequency: "monthly",
+    rateType: "fixed",
+    financeOverride: false,
+    interestAmount: "",
     comments: start.disclosures.slice(0, 600),
     salesPersonName: start.salesPersonName,
     salesPersonReg: start.salesPersonReg,

@@ -107,6 +107,10 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
       .locator("option", { hasText: `Stock ${stockNumber}` })
       .innerText(),
   });
+  // the car's price fills the worksheet; a finance deal shows the calculator
+  await expect(page.getByLabel("Selling price")).toHaveValue("6,000.00");
+  await expect(page.getByRole("region", { name: "Financing" })).toBeVisible();
+  await expect(total(page, "Total balance due")).toContainText("6,780.00");
   await page.getByLabel("Delivery date").fill("2026-12-05");
   await page.getByLabel("Delivery time").fill("14:30");
   await page.getByRole("button", { name: "Create deal" }).click();
@@ -120,14 +124,16 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   // what the app knows is filled in
   await expect(page.getByText(`Jordan ${lastName}`).first()).toBeVisible();
   await expect(page.getByText("1HGCM82633A004352")).toBeVisible();
-  await expect(page.getByLabel("Selling price")).toHaveValue("6,000.00");
   await expect(
     page
       .getByRole("group", { name: "Distance travelled in" })
       .getByLabel("Kms"),
   ).toBeChecked();
 
-  // the test case of the money rules: 6,000.00 at 13%
+  // the worksheet tab: the test case of the money rules, 6,000.00 at 13%
+  const worksheet = () => page.getByRole("tab", { name: "Worksheet" }).click();
+  await worksheet();
+  await expect(page.getByLabel("Selling price")).toHaveValue("6,000.00");
   await expect(total(page, /^Tax on net difference/)).toContainText("780.00");
   await expect(total(page, "Total balance due")).toContainText("6,780.00");
 
@@ -152,10 +158,21 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   await expect(page.getByText("Draft saved.")).toBeVisible();
 
   await page.reload();
+  await worksheet();
   await expect(page.getByLabel("Deposit")).toHaveValue("500");
   await expect(page.getByLabel("Extra line 1", { exact: true })).toHaveValue(
     "Winter tires",
   );
+
+  // the trade-in tab: its fields show only when the deal has one
+  await page.getByRole("tab", { name: "Trade in" }).click();
+  const tradeValue = page.getByLabel("Trade-in value (allowance)");
+  await expect(tradeValue).toHaveCount(0);
+  await page.getByLabel("Deal has trade-in").check();
+  await expect(tradeValue).toBeVisible();
+  await page.getByLabel("Deal has trade-in").uncheck();
+  await expect(tradeValue).toHaveCount(0);
+  await page.reload();
 
   // listed with its status
   await page.goto("/admin/sales");
@@ -189,7 +206,7 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   ).toBeAttached();
   await page.getByRole("link", { name: "Back to the sale" }).click();
 
-  // the rest of the form, then Finalize
+  // the rest of the deal tab
   await expect(async () => {
     await page.getByLabel("Insurance company").fill("Example Insurance");
     await expect(page.getByText("Unsaved changes")).toBeVisible({
@@ -200,12 +217,32 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   await page.getByLabel("Sales person name").fill("Sam Seller");
   await page.getByLabel("Sales person reg no.").fill("1234567");
   await page.getByLabel("Manager's name").fill("Morgan Manager");
-  await page.getByLabel("Lending institution").fill("Example Bank");
+
+  // financing: the payment is worked out once the term is set
+  await worksheet();
+  await page
+    .getByLabel("Lien holder (lending institution)")
+    .fill("Example Bank");
   await page.getByLabel("Interest rate (%)").fill("7.99");
-  // the two financing lines are empty until staff types them
-  await expect(page.getByLabel("Net amount to be financed")).toHaveValue("");
   await expect(page.getByLabel("Cost of borrowing (%)")).toHaveValue("");
-  await page.getByLabel("Net amount to be financed").fill("7,410.00");
+  await expect(page.getByLabel("Amount financed")).not.toHaveAttribute(
+    "readonly",
+  );
+  await page.getByLabel("Term (months)").fill("60");
+  await expect(page.getByLabel("Amount financed")).toHaveValue("7,410.00");
+  await expect(page.getByLabel("Amount financed")).toHaveAttribute("readonly");
+  await expect(page.getByLabel("Payment (monthly)")).toHaveValue("150.21");
+  await expect(total(page, /^Monthly payment/)).toContainText("150.21");
+
+  // notes are saved on their own
+  await page.getByRole("tab", { name: "Notes" }).click();
+  await page
+    .getByRole("textbox", { name: "Notes" })
+    .fill("Customer asked for a second key.");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await expect(page.getByText("Notes saved.")).toBeVisible();
+
+  await worksheet();
   await page.getByRole("button", { name: "Finalize…" }).click();
   await expect(page.getByLabel("Mark this car as sold")).toBeChecked();
   await page.getByRole("button", { name: "Yes, finalize" }).click();
@@ -214,6 +251,10 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Save draft" })).toHaveCount(0);
   const saleUrl = page.url();
+  // notes stay with a delivered deal
+  await expect(page.getByRole("textbox", { name: "Notes" })).toHaveValue(
+    "Customer asked for a second key.",
+  );
 
   // the contract: every value, the fixed text, and nothing where a pen signs
   await page.getByRole("link", { name: "Open the contract" }).click();
@@ -232,6 +273,10 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   await expect(first).toContainText("7,410.00"); // total balance due
   await expect(first).toContainText("Sam Seller");
   await expect(first).toContainText("Morgan Manager");
+  await expect(first).toContainText("Monthly payments");
+  await expect(first).toContainText("150.21");
+  await expect(first).toContainText("60 monthly over 60 mo");
+  await expect(first).not.toContainText("second key");
   await expect(first).toContainText("THE PURCHASER HEREBY CONSENTS TO");
   await expect(first).toContainText("Purchaser's Signature");
   await expect(first).toContainText(`Co-Signer's Name: Casey ${coName}`);

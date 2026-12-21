@@ -14,9 +14,28 @@ import {
   type CreateDeal,
   type DealType,
 } from "@/lib/validation/deal";
+import { financeShown } from "@/lib/sales/deal-plan";
+import {
+  newSaleDetails,
+  saleSchema,
+  type SaleDetails,
+} from "@/lib/validation/sale";
 import { CustomerSelect, type CustomerChoice } from "./CustomerSelect";
+import {
+  BreakdownSection,
+  FinanceSection,
+  SettlementSection,
+  TradeInSection,
+  type SetDetail,
+} from "./DealSections";
 
-export type DealCar = { id: string; label: string };
+// the car's price and distance fill the worksheet when it is picked
+export type DealCar = {
+  id: string;
+  label: string;
+  priceText: string;
+  odometer: string;
+};
 export type DealPerson = { id: string; name: string };
 
 type Props = {
@@ -25,7 +44,8 @@ type Props = {
   team: DealPerson[];
   customers: CustomerChoice[];
   salesPersonId: string;
-  create: (values: CreateDeal) => Promise<ActionResult>;
+  taxRateBps: number;
+  create: (values: CreateDeal, worksheet: SaleDetails) => Promise<ActionResult>;
 };
 
 const boxClass = "flex flex-col gap-4 rounded-lg border p-4";
@@ -40,8 +60,21 @@ export function DealCreateForm({
   team,
   customers,
   salesPersonId,
+  taxRateBps,
   create,
 }: Props) {
+  const [worksheet, setWorksheet] = useState<SaleDetails>(() =>
+    newSaleDetails({
+      today,
+      odometerKm: null,
+      priceText: "",
+      disclosures: "",
+      salesPersonName: "",
+      salesPersonReg: "",
+    }),
+  );
+  const set: SetDetail = (key, value) =>
+    setWorksheet((current) => ({ ...current, [key]: value }));
   const [saleDate, setSaleDate] = useState(today);
   const [dealType, setDealType] = useState<DealType>("cash");
   const [wholesale, setWholesale] = useState(false);
@@ -69,10 +102,12 @@ export function DealCreateForm({
       salesPersonId: salesPerson,
     });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    const sheet = saleSchema.safeParse(worksheet);
+    if (!sheet.success) return setError(sheet.error.issues[0].message);
     setError("");
     startTransition(async () => {
       // on success the server opens the new deal
-      const result = await create(parsed.data);
+      const result = await create(parsed.data, sheet.data);
       if (!result.ok) setError(result.error);
     });
   };
@@ -222,7 +257,16 @@ export function DealCreateForm({
             id="deal-car"
             className={selectClass}
             value={vehicleId}
-            onChange={(event) => setVehicleId(event.target.value)}
+            onChange={(event) => {
+              const car = cars.find((item) => item.id === event.target.value);
+              setVehicleId(event.target.value);
+              // the car's price and distance, until staff change them
+              setWorksheet((current) => ({
+                ...current,
+                sellingPrice: car?.priceText ?? "",
+                odometer: car?.odometer ?? "",
+              }));
+            }}
           >
             <option value="">Pick a car in stock</option>
             {cars.map((car) => (
@@ -266,6 +310,17 @@ export function DealCreateForm({
           {people("deal-sales", "Salesperson", salesPerson, setSalesPerson)}
         </div>
       </section>
+
+      <TradeInSection values={worksheet} set={set} />
+      <SettlementSection values={worksheet} set={set} />
+      {financeShown(worksheet, dealType) && (
+        <FinanceSection values={worksheet} set={set} taxRateBps={taxRateBps} />
+      )}
+      <BreakdownSection
+        values={worksheet}
+        taxRateBps={taxRateBps}
+        finance={financeShown(worksheet, dealType)}
+      />
 
       {error && (
         <p role="alert" className="text-sm text-destructive">

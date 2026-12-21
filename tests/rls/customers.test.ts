@@ -306,6 +306,21 @@ describe("sales", () => {
         .eq("id", id)
         .select("id"),
     );
+    // notes still change on a final deal; nothing else does
+    const noted = await userA
+      .from("sales")
+      .update({ notes: "Called about the second key." })
+      .eq("id", id)
+      .select("notes")
+      .single();
+    expect(noted.data?.notes).toBe("Called about the second key.");
+    expectBlocked(
+      await userA
+        .from("sales")
+        .update({ notes: "x", deal_type: "cash" })
+        .eq("id", id)
+        .select("id"),
+    );
   });
 
   it("cannot be created as final, and a final one is locked for good", async () => {

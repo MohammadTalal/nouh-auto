@@ -2,7 +2,8 @@ import { PageTitle } from "@/components/admin/AdminParts";
 import { FileText, Receipt } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DealBox, ReopenDeal } from "@/components/admin/DealBox";
+import { DealNotes } from "@/components/admin/DealNotes";
+import { ReopenDeal } from "@/components/admin/ReopenDeal";
 import { DealStatusBadge } from "@/components/admin/DealStatusBadge";
 import { SaleForm } from "@/components/admin/SaleForm";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import { saleSchema } from "@/lib/validation/sale";
 import {
   deleteSaleAction,
   finalizeSaleAction,
-  saveDealPartsAction,
+  saveDealNotesAction,
   saveSaleAction,
   setDealStatusAction,
 } from "../actions";
@@ -97,6 +98,11 @@ export default async function AdminSalePage({
           <FileText aria-hidden className="size-4" />
           Open the contract
         </Link>
+        <DealNotes
+          saleId={sale.id}
+          initial={sale.notes}
+          save={saveDealNotesAction}
+        />
       </main>
     );
   }
@@ -149,17 +155,19 @@ export default async function AdminSalePage({
           ))}
         </dl>
         <ReopenDeal saleId={sale.id} setStatus={setDealStatusAction} />
+        <DealNotes
+          saleId={sale.id}
+          initial={sale.notes}
+          save={saveDealNotesAction}
+        />
       </main>
     );
   }
 
   return (
     <main className="flex max-w-4xl flex-col gap-4 p-4">
-      <Link
-        href={`/admin/customers/${sale.customerId}`}
-        className="text-sm underline"
-      >
-        Back to {parties.purchaser.name}
+      <Link href="/admin/sales" className="text-sm underline">
+        Back to deals
       </Link>
       <PageTitle icon={Receipt} section="deals">
         Deal: {title}
@@ -171,12 +179,16 @@ export default async function AdminSalePage({
           Preview the saved draft as a contract
         </Link>
       </p>
-      <DealBox
+      <SaleForm
         saleId={sale.id}
         customerId={sale.customerId}
-        dealType={sale.dealType}
-        wholesale={sale.wholesale}
-        coCustomerId={sale.coCustomerId ?? ""}
+        parties={parties}
+        initial={details.data}
+        deal={{
+          dealType: sale.dealType,
+          wholesale: sale.wholesale,
+          coCustomerId: sale.coCustomerId ?? "",
+        }}
         customers={
           // a second buyer deleted since stays in the list
           sale.coCustomerId &&
@@ -192,14 +204,13 @@ export default async function AdminSalePage({
               ]
             : customers
         }
-        save={saveDealPartsAction}
-        setStatus={setDealStatusAction}
-      />
-      <SaleForm
-        saleId={sale.id}
-        customerId={sale.customerId}
-        parties={parties}
-        initial={details.data}
+        notes={
+          <DealNotes
+            saleId={sale.id}
+            initial={sale.notes}
+            save={saveDealNotesAction}
+          />
+        }
         managers={team
           .filter((member) => member.fullName)
           .map((member) => ({
@@ -209,6 +220,7 @@ export default async function AdminSalePage({
         save={saveSaleAction}
         remove={deleteSaleAction}
         finalize={finalizeSaleAction}
+        setStatus={setDealStatusAction}
       />
     </main>
   );

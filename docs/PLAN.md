@@ -226,6 +226,7 @@ Goal: the dealer sets up the home page About section in Settings > Home page. Re
 Goal: a separate Create deal page and a Deals list. Read §29 first.
 
 - [x] **4E.1 Deals** Deal type, retail or wholesale, second buyer and Cancelled status; Create deal page; Deals table with search; Deal box with Cancel and Reopen; second buyer on the contract; tests.
+- [x] **4E.2 Deal worksheet** Trade-in switch, terms of settlement, payment calculator with override, deal breakdown on Create deal; tabs (Deal, Trade in, Worksheet, Notes) on the deal page; notes editable after delivery; tests.
 
 **Done when:** a deal is created with two buyers, shows in the list, can be cancelled and reopened, and prints both buyers on a two-page contract.
 

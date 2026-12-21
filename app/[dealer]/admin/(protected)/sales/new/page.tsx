@@ -45,6 +45,9 @@ export default async function AdminNewDealPage({
           .filter((car) => car.status !== "sold")
           .map((car) => ({
             id: car.id,
+            priceText:
+              car.priceCents === null ? "" : contractMoney(car.priceCents),
+            odometer: car.odometerKm === null ? "" : String(car.odometerKm),
             label: [
               vehicleTitle(car),
               `Stock ${car.stockNumber}`,
@@ -58,6 +61,7 @@ export default async function AdminNewDealPage({
         team={people}
         customers={customers}
         salesPersonId={people.some((p) => p.id === userId) ? userId : ""}
+        taxRateBps={dealer.taxRateBps}
         create={createDealAction}
       />
     </main>

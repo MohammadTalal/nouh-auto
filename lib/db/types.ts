@@ -219,14 +219,14 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "co_customer_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string,"deal_type": string,"dealer_id": string,"details": NonNullable<Json>,"finalized_at": string | null,"finalized_by": string | null,"id": string,"sale_date": string,"snapshot": Json | null,"status": Database["public"]['Enums']["sale_status"],"updated_at": string,"vehicle_id": string | null,"wholesale": boolean
+                    "co_customer_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string,"deal_type": string,"dealer_id": string,"details": NonNullable<Json>,"finalized_at": string | null,"finalized_by": string | null,"id": string,"notes": string,"sale_date": string,"snapshot": Json | null,"status": Database["public"]['Enums']["sale_status"],"updated_at": string,"vehicle_id": string | null,"wholesale": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"deal_type"?: string,"dealer_id": string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date": string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
+                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"deal_type"?: string,"dealer_id": string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"notes"?: string,"sale_date": string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
                   }
                   Update: {
-                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"deal_type"?: string,"dealer_id"?: string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"sale_date"?: string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
+                    "co_customer_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"deal_type"?: string,"dealer_id"?: string,"details"?: NonNullable<Json>,"finalized_at"?: string | null,"finalized_by"?: string | null,"id"?: string,"notes"?: string,"sale_date"?: string,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["sale_status"],"updated_at"?: string,"vehicle_id"?: string | null,"wholesale"?: boolean
                   }
                   Relationships: [
                     {

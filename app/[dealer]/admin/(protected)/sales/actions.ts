@@ -9,8 +9,8 @@ import { adminGetCustomer } from "@/lib/db/customers";
 import { adminListTeam } from "@/lib/db/invites";
 import {
   adminCreateSale,
+  adminSaveDealNotes,
   adminSetDealStatus,
-  adminUpdateDeal,
   adminDeleteDraft,
   adminFinalizeSale,
   adminGetParties,
@@ -19,27 +19,41 @@ import {
   adminSaveDraft,
 } from "@/lib/db/sales";
 import type { Json } from "@/lib/db/types";
-import { contractMoney } from "@/lib/finance/sale";
 import { buildContract } from "@/lib/sales/contract";
+import { settleDeal } from "@/lib/sales/deal-plan";
+import type { SessionClient } from "@/lib/supabase/session";
 import { sessionClient } from "@/lib/supabase/session";
 import { currentDealerSlug } from "@/lib/tenant/current";
 import {
   createDealSchema,
+  dealNotesSchema,
   dealPartsSchema,
   isId,
   type CreateDeal,
   type DealParts,
 } from "@/lib/validation/deal";
-import {
-  newSaleDetails,
-  saleSchema,
-  type SaleDetails,
-} from "@/lib/validation/sale";
+import { saleSchema, type SaleDetails } from "@/lib/validation/sale";
+
+// a second buyer must be another customer of this dealer
+async function coCustomerProblem(
+  supabase: SessionClient,
+  dealerId: string,
+  customerId: string,
+  coCustomerId: string,
+): Promise<string | null> {
+  if (!coCustomerId) return null;
+  if (coCustomerId === customerId) {
+    return "The second customer must be someone else.";
+  }
+  const found = await adminGetCustomer(supabase, dealerId, coCustomerId);
+  return found ? null : "Pick the second customer again.";
+}
 
 // Create deal (SPEC 29): checks every pick belongs to this dealer, starts an
 // open deal, then opens it
 export async function createDealAction(
   values: CreateDeal,
+  worksheet: SaleDetails,
 ): Promise<ActionResult> {
   const { dealer, userId } = await requireDealerMember(
     await currentDealerSlug(),
@@ -49,6 +63,10 @@ export async function createDealAction(
     return { ok: false, error: parsed.error.issues[0].message };
   }
   const deal = parsed.data;
+  const typed = saleSchema.safeParse(worksheet);
+  if (!typed.success) {
+    return { ok: false, error: typed.error.issues[0].message };
+  }
   const supabase = await sessionClient();
   const [customer, coCustomer, car, team] = await Promise.all([
     adminGetCustomer(supabase, dealer.id, deal.customerId),
@@ -74,20 +92,24 @@ export async function createDealAction(
     return { ok: false, error: "Pick the people from the list." };
   }
 
-  const details = {
-    ...newSaleDetails({
-      today: deal.saleDate,
-      odometerKm: car.odometerKm,
-      priceText: car.priceCents === null ? "" : contractMoney(car.priceCents),
-      disclosures: car.disclosures,
+  // the picks decide these; the rest is the worksheet as typed
+  const details = settleDeal(
+    {
+      ...typed.data,
+      saleDate: deal.saleDate,
+      deliveryDate: deal.deliveryDate,
+      deliveryTime: deal.deliveryTime,
       salesPersonName: salesPerson?.fullName ?? "",
       salesPersonReg: salesPerson?.registrationNumber ?? "",
-    }),
-    managerName: manager?.fullName ?? "",
-    managerReg: manager?.registrationNumber ?? "",
-    deliveryDate: deal.deliveryDate,
-    deliveryTime: deal.deliveryTime,
-  };
+      managerName: manager?.fullName ?? "",
+      managerReg: manager?.registrationNumber ?? "",
+      odometer:
+        typed.data.odometer ||
+        (car.odometerKm === null ? "" : String(car.odometerKm)),
+      comments: typed.data.comments || car.disclosures.slice(0, 600),
+    },
+    dealer.taxRateBps,
+  );
   const saleId = await adminCreateSale(supabase, {
     dealerId: dealer.id,
     customerId: deal.customerId,
@@ -102,35 +124,26 @@ export async function createDealAction(
   redirect(`/admin/sales/${saleId}`);
 }
 
-// type, wholesale label and second buyer of an open deal
-export async function saveDealPartsAction(
+// staff notes; they can change on any deal, delivered too
+export async function saveDealNotesAction(
   saleId: string,
-  values: DealParts,
+  notes: string,
 ): Promise<ActionResult> {
   const { dealer } = await requireDealerMember(await currentDealerSlug());
   if (!isId(saleId)) return { ok: false, error: "Deal not found." };
-  const parsed = dealPartsSchema.safeParse(values);
+  const parsed = dealNotesSchema.safeParse(notes);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0].message };
   }
-  const supabase = await sessionClient();
-  const sale = await adminGetSale(supabase, dealer.id, saleId);
-  if (!sale || sale.status !== "draft") {
-    return { ok: false, error: "Only an open deal can be changed." };
-  }
-  const co = parsed.data.coCustomerId;
-  if (co) {
-    if (co === sale.customerId) {
-      return { ok: false, error: "The second customer must be someone else." };
-    }
-    if (!(await adminGetCustomer(supabase, dealer.id, co))) {
-      return { ok: false, error: "Pick the second customer again." };
-    }
-  }
-  const saved = await adminUpdateDeal(supabase, dealer.id, saleId, parsed.data);
+  const saved = await adminSaveDealNotes(
+    await sessionClient(),
+    dealer.id,
+    saleId,
+    parsed.data,
+  );
   return saved
     ? { ok: true }
-    : { ok: false, error: "Could not save. Please try again." };
+    : { ok: false, error: "Could not save the notes. Please try again." };
 }
 
 // cancels an open deal, or opens a cancelled one again
@@ -150,22 +163,38 @@ export async function setDealStatusAction(
   return done ? { ok: true } : failed;
 }
 
-// saves a draft; a final sale cannot be changed
+// saves an open deal: its worksheet, type and second buyer
 export async function saveSaleAction(
   saleId: string,
   values: SaleDetails,
+  parts: DealParts,
 ): Promise<ActionResult> {
   const { dealer } = await requireDealerMember(await currentDealerSlug());
-  if (!isId(saleId)) return { ok: false, error: "Sale not found." };
+  if (!isId(saleId)) return { ok: false, error: "Deal not found." };
   const parsed = saleSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0].message };
   }
+  const deal = dealPartsSchema.safeParse(parts);
+  if (!deal.success) return { ok: false, error: deal.error.issues[0].message };
+  const supabase = await sessionClient();
+  const sale = await adminGetSale(supabase, dealer.id, saleId);
+  if (!sale || sale.status !== "draft") {
+    return { ok: false, error: "Only an open deal can be changed." };
+  }
+  const problem = await coCustomerProblem(
+    supabase,
+    dealer.id,
+    sale.customerId,
+    deal.data.coCustomerId,
+  );
+  if (problem) return { ok: false, error: problem };
   const saved = await adminSaveDraft(
-    await sessionClient(),
+    supabase,
     dealer.id,
     saleId,
-    parsed.data,
+    settleDeal(parsed.data, dealer.taxRateBps),
+    deal.data,
   );
   return saved
     ? { ok: true }
@@ -191,6 +220,7 @@ export async function finalizeSaleAction(
   saleId: string,
   values: SaleDetails,
   markSold: boolean,
+  parts: DealParts,
 ): Promise<ActionResult<{ carNotMarked: boolean }>> {
   const { dealer, userId } = await requireDealerMember(
     await currentDealerSlug(),
@@ -210,12 +240,28 @@ export async function finalizeSaleAction(
   if (sale.status !== "draft") {
     return { ok: false, error: "Only an open deal can be finalized." };
   }
+  const deal = dealPartsSchema.safeParse(parts);
+  if (!deal.success) return { ok: false, error: deal.error.issues[0].message };
+  const problem = await coCustomerProblem(
+    supabase,
+    dealer.id,
+    sale.customerId,
+    deal.data.coCustomerId,
+  );
+  if (problem) return { ok: false, error: problem };
+  const details = settleDeal(parsed.data, dealer.taxRateBps);
+  // the type and second buyer are saved first: the final row is locked
+  if (
+    !(await adminSaveDraft(supabase, dealer.id, saleId, details, deal.data))
+  ) {
+    return failed;
+  }
   const loaded = await adminGetParties(
     supabase,
     dealer,
     sale.customerId,
     sale.vehicleId,
-    sale.coCustomerId,
+    deal.data.coCustomerId || null,
   );
   if (!loaded) return failed;
   if (!sale.vehicleId || !loaded.parties.vehicle.vin) {
@@ -225,12 +271,12 @@ export async function finalizeSaleAction(
     };
   }
 
-  const snapshot = buildContract(loaded.parties, parsed.data, loaded.text);
+  const snapshot = buildContract(loaded.parties, details, loaded.text);
   const done = await adminFinalizeSale(supabase, {
     dealerId: dealer.id,
     saleId,
     userId,
-    details: parsed.data,
+    details,
     snapshot: snapshot as unknown as Json,
   });
   if (!done) return failed;

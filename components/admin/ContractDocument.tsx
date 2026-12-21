@@ -1,5 +1,6 @@
 import "./contract.css";
 import { contractDate } from "@/lib/dates";
+import { FREQUENCY_LABEL } from "@/lib/finance/deal";
 import { contractMoney, parseMoney } from "@/lib/finance/sale";
 import type { ContractData, ContractPurchaser } from "@/lib/sales/contract";
 import { headed } from "@/lib/sales/contract-text";
@@ -366,12 +367,16 @@ export function ContractDocument({
             <div className="contract-bar">Financing</div>
             <Row columns="1fr 1fr 1fr">
               <Cell
-                label="Monthly payments"
+                label={`${FREQUENCY_LABEL[details.financeFrequency]} payments`}
                 value={typed(details.monthlyPayments)}
               />
               <Cell
                 label="Interest rate"
-                value={details.interestRate ? `${details.interestRate} %` : ""}
+                value={
+                  details.interestRate
+                    ? `${details.interestRate} %${details.rateType === "variable" ? " variable" : ""}`
+                    : ""
+                }
               />
               <Cell
                 label="Payment start date"

@@ -2019,4 +2019,13 @@ The server checks every id belongs to the dealer before it saves. The customer p
 
 **Deals list** (`/admin/sales`): a search box (name, phone, email, VIN, stock number, car) and a table: first and last name, phone, email, car, VIN, stock #, odometer, type, deal date, RL / WHL, status, approved by, salesperson, created and modified dates. A delivered deal shows the names saved in its contract.
 
-**Deal page**: an open deal has a Deal box (type, retail or wholesale, secondary customer, Cancel deal) above the contract form. A cancelled deal shows a summary and Reopen deal.
+- Trade-in: "Deal has trade-in". When ticked: the traded car, its value (the contract's trade-in allowance), owing to, lien and payout. Unticking clears them on save. A draft saved before the switch shows the trade-in when any of its values is filled.
+- Terms of settlement: selling price (the car's price when picked), extended warranty, up to 6 fee or accessory lines, licence fee, gasoline, lien registration fee, deposit, insurance.
+- Financing (finance and lease deals, or a cash deal that has finance values): lien holder, interest rate, fixed or variable, term in months, frequency (weekly 52, bi-weekly 26, semi-monthly 24, monthly 12 a year), first payment date. Once a term is set, the app works out the amount financed (the total balance due), the payment, the number of payments (term × per year ÷ 12), the total of payments and the interest amount (`lib/finance/deal.ts`, `lib/sales/deal-plan.ts`). "Override finance calculation" lets staff type them instead. The server works them out again on save. The contract prints the payment under "{Frequency} payments", the rate with "variable" when it is, and the term as "60 monthly over 60 mo".
+- Deal breakdown: every price line worked out as staff type, then the interest and payments.
+
+All of it is stored in `details` (the contract form, §24.5); new keys have defaults so older drafts still open.
+
+**Deal page**: an open deal has tabs: Deal (date, type, retail or wholesale, customers, car and delivery, people, insurance, warranty, comments), Trade in, Worksheet (terms of settlement, financing, breakdown) and Notes. One Save draft button saves the first three. Cancel deal, Delete draft and Finalize sit in the bar at the bottom. A cancelled deal shows a summary and Reopen deal.
+
+**Notes**: the `notes` column on `sales` (up to 4,000 characters), for staff only and never printed. They can be changed on any deal, a delivered one too: the final-deal lock skips `notes` (migration `20261221171828_deal_notes.sql`).

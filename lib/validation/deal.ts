@@ -53,5 +53,10 @@ export const dealPartsSchema = z.object({
 });
 export type DealParts = z.infer<typeof dealPartsSchema>;
 
+export const MAX_DEAL_NOTES = 4000;
+export const dealNotesSchema = z
+  .string()
+  .max(MAX_DEAL_NOTES, "Notes can be up to 4,000 characters.");
+
 export const isId = (value: unknown): value is string =>
   id.safeParse(value).success;

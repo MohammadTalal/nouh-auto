@@ -58,6 +58,7 @@ export type Sale = {
   saleDate: string;
   dealType: DealType;
   wholesale: boolean;
+  notes: string;
   details: Json;
   snapshot: Json | null;
   finalizedAt: string | null;
@@ -277,7 +278,7 @@ export async function adminGetSale(
   const { data } = await supabase
     .from("sales")
     .select(
-      "id, status, customer_id, co_customer_id, vehicle_id, sale_date, deal_type, wholesale, details, snapshot, finalized_at",
+      "id, status, customer_id, co_customer_id, vehicle_id, sale_date, deal_type, wholesale, notes, details, snapshot, finalized_at",
     )
     .eq("dealer_id", dealerId)
     .eq("id", saleId)
@@ -292,22 +293,30 @@ export async function adminGetSale(
     saleDate: data.sale_date,
     dealType: toDealType(data.deal_type),
     wholesale: data.wholesale,
+    notes: data.notes,
     details: data.details,
     snapshot: data.snapshot,
     finalizedAt: data.finalized_at,
   };
 }
 
-// saves a draft; a final sale is never changed (the database refuses it too)
+// saves an open deal; a final one is never changed (the database refuses it too)
 export async function adminSaveDraft(
   supabase: SessionClient,
   dealerId: string,
   saleId: string,
   details: SaleDetails,
+  parts: DealParts,
 ): Promise<boolean> {
   const { data } = await supabase
     .from("sales")
-    .update({ sale_date: details.saleDate, details })
+    .update({
+      sale_date: details.saleDate,
+      details,
+      deal_type: parts.dealType,
+      wholesale: parts.wholesale,
+      co_customer_id: parts.coCustomerId || null,
+    })
     .eq("dealer_id", dealerId)
     .eq("id", saleId)
     .eq("status", "draft")
@@ -358,23 +367,18 @@ export async function adminDeleteDraft(
   return (data ?? []).length === 1;
 }
 
-// the type, wholesale label and second buyer of an open deal
-export async function adminUpdateDeal(
+// staff notes; the only change a delivered deal still takes
+export async function adminSaveDealNotes(
   supabase: SessionClient,
   dealerId: string,
   saleId: string,
-  parts: DealParts,
+  notes: string,
 ): Promise<boolean> {
   const { data } = await supabase
     .from("sales")
-    .update({
-      deal_type: parts.dealType,
-      wholesale: parts.wholesale,
-      co_customer_id: parts.coCustomerId || null,
-    })
+    .update({ notes })
     .eq("dealer_id", dealerId)
     .eq("id", saleId)
-    .eq("status", "draft")
     .select("id");
   return (data ?? []).length === 1;
 }

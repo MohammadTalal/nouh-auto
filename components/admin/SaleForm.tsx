@@ -1,28 +1,42 @@
 "use client";
 
 import { FileCheck2 } from "lucide-react";
-
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/lib/action-result";
 import { contractDate } from "@/lib/dates";
-import { contractMoney, ratePercent, saleTotals } from "@/lib/finance/sale";
+import { contractMoney, saleTotals } from "@/lib/finance/sale";
 import type { ContractParties } from "@/lib/sales/contract";
+import { financeShown, settleDeal } from "@/lib/sales/deal-plan";
+import { cn } from "@/lib/utils";
+import {
+  DEAL_TYPE_LABEL,
+  DEAL_TYPES,
+  type DealParts,
+  type DealType,
+} from "@/lib/validation/deal";
 import {
   saleAmounts,
   saleSchema,
   type SaleDetails,
 } from "@/lib/validation/sale";
-
-type TextKey = {
-  [K in keyof SaleDetails]: SaleDetails[K] extends string ? K : never;
-}[keyof SaleDetails];
-type FlagKey = {
-  [K in keyof SaleDetails]: SaleDetails[K] extends boolean ? K : never;
-}[keyof SaleDetails];
+import { CustomerSelect, type CustomerChoice } from "./CustomerSelect";
+import {
+  BreakdownSection,
+  Check,
+  FinanceSection,
+  SettlementSection,
+  TextField,
+  TradeInSection,
+  Unit,
+  YesNo,
+  boxClass,
+  gridClass,
+  type SetDetail,
+  type TextKey,
+} from "./DealSections";
 
 type Manager = { name: string; registrationNumber: string };
 
@@ -31,19 +45,34 @@ type Props = {
   customerId: string;
   parties: ContractParties;
   initial: SaleDetails;
+  deal: DealParts;
+  customers: CustomerChoice[];
   // the dealer's users with a name, for the manager picker
   managers: Manager[];
-  save: (saleId: string, values: SaleDetails) => Promise<ActionResult>;
+  // the Notes tab, saved on its own
+  notes: ReactNode;
+  save: (
+    saleId: string,
+    values: SaleDetails,
+    parts: DealParts,
+  ) => Promise<ActionResult>;
   remove: (saleId: string) => Promise<ActionResult>;
   finalize: (
     saleId: string,
     values: SaleDetails,
     markSold: boolean,
+    parts: DealParts,
   ) => Promise<ActionResult<{ carNotMarked: boolean }>>;
+  setStatus: (
+    saleId: string,
+    to: "draft" | "cancelled",
+  ) => Promise<ActionResult>;
 };
 
-const boxClass = "flex flex-col gap-4 rounded-lg border p-4";
-const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const TABS = ["Deal", "Trade in", "Worksheet", "Notes"] as const;
+type Tab = (typeof TABS)[number];
+const selectClass =
+  "h-11 rounded-lg border border-input bg-background px-3 text-sm";
 
 function ReadOnly({ label, value }: { label: string; value: string }) {
   return (
@@ -54,62 +83,62 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
   );
 }
 
-// The sale form: the sections of the contract's first page, in its order (SPEC 24.5)
+// An open deal in tabs (SPEC 29): the deal and the contract's first page,
+// the trade-in, the money worksheet, and notes
 export function SaleForm({
   saleId,
   customerId,
   parties,
   initial,
+  deal,
+  customers,
   managers,
+  notes,
   save,
   remove,
   finalize,
+  setStatus,
 }: Props) {
   const router = useRouter();
+  const [tab, setTab] = useState<Tab>("Deal");
   const [values, setValues] = useState(initial);
+  const [parts, setParts] = useState(deal);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(
     null,
   );
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirm, setConfirm] = useState<"delete" | "cancel" | null>(null);
   const [finalizing, setFinalizing] = useState(false);
   const [markSold, setMarkSold] = useState(true);
   const [pending, startTransition] = useTransition();
   const { dealer, purchaser, vehicle, taxRateBps } = parties;
-  const totals = saleTotals(saleAmounts(values, taxRateBps));
+  const settled = settleDeal(values, taxRateBps);
+  const totals = saleTotals(saleAmounts(settled, taxRateBps));
 
-  const set = <K extends keyof SaleDetails>(key: K, value: SaleDetails[K]) => {
+  const set: SetDetail = (key, value) => {
     setDirty(true);
     setMessage(null);
     setValues((current) => ({ ...current, [key]: value }));
   };
-
-  const text = (
+  const setPart = <K extends keyof DealParts>(key: K, value: DealParts[K]) => {
+    setDirty(true);
+    setMessage(null);
+    setParts((current) => ({ ...current, [key]: value }));
+  };
+  const field = (
     name: TextKey,
     label: string,
-    options: { type?: string; money?: boolean; wide?: boolean } = {},
+    options: { type?: string; money?: boolean } = {},
   ) => (
-    <div
-      className={
-        options.wide
-          ? "flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3"
-          : "flex flex-col gap-1.5"
-      }
-    >
-      <Label htmlFor={`sale-${name}`}>{label}</Label>
-      <Input
-        id={`sale-${name}`}
-        type={options.type ?? "text"}
-        inputMode={options.money ? "decimal" : undefined}
-        placeholder={options.money ? "0.00" : undefined}
-        autoComplete="off"
-        value={values[name]}
-        onChange={(event) => set(name, event.target.value)}
-        className="h-11"
-      />
-    </div>
+    <TextField
+      values={values}
+      set={set}
+      name={name}
+      label={label}
+      type={options.type}
+      money={options.money}
+    />
   );
-
   const area = (name: TextKey, label: string, rows = 3) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`sale-${name}`}>{label}</Label>
@@ -123,106 +152,33 @@ export function SaleForm({
     </div>
   );
 
-  const flag = (name: FlagKey, label: string) => (
-    <label className="flex min-h-11 items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        className="size-5 shrink-0"
-        checked={values[name]}
-        onChange={(event) => set(name, event.target.checked)}
-      />
-      {label}
-    </label>
-  );
-
-  const unit = (name: "odometerUnit" | "tradeUnit", legend: string) => (
-    <fieldset className="flex min-h-11 items-center gap-4 text-sm">
-      <legend className="sr-only">{legend}</legend>
-      {(["km", "mi"] as const).map((choice) => (
-        <label key={choice} className="flex min-h-11 items-center gap-2">
-          <input
-            type="radio"
-            className="size-5"
-            name={`sale-${name}`}
-            checked={values[name] === choice}
-            onChange={() => set(name, choice)}
-          />
-          {choice === "km" ? "Kms" : "Miles"}
-        </label>
-      ))}
-    </fieldset>
-  );
-
-  const yesNo = (name: FlagKey, legend: string) => (
-    <fieldset className="flex flex-col gap-1 text-sm">
-      <legend className="font-medium">{legend}</legend>
-      <div className="flex gap-6">
-        {[true, false].map((choice) => (
-          <label
-            key={String(choice)}
-            className="flex min-h-11 items-center gap-2"
-          >
-            <input
-              type="radio"
-              className="size-5"
-              name={`sale-${name}`}
-              checked={values[name] === choice}
-              onChange={() => set(name, choice)}
-            />
-            {choice ? "Yes" : "No"}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-
-  const result = (label: string, cents: number | null, strong = false) => (
-    <div
-      className={
-        strong
-          ? "flex justify-between gap-4 border-t pt-2 font-semibold"
-          : "flex justify-between gap-4 text-sm"
-      }
-    >
-      <span>{label}</span>
-      <span className="tabular-nums">
-        {cents === null ? "—" : contractMoney(cents)}
-      </span>
-    </div>
-  );
-
-  // saves the draft; true when it worked
-  const saveNow = async (): Promise<boolean> => {
+  // checks the form; the first problem is shown
+  const parse = () => {
     const parsed = saleSchema.safeParse(values);
     if (!parsed.success) {
       setMessage({ text: parsed.error.issues[0].message, bad: true });
-      return false;
+      return null;
     }
-    const outcome = await save(saleId, parsed.data);
-    if (!outcome.ok) {
-      setMessage({ text: outcome.error, bad: true });
-      return false;
-    }
-    setDirty(false);
-    return true;
+    return parsed.data;
   };
 
-  const submit = () =>
+  const submit = () => {
+    const data = parse();
+    if (!data) return;
     startTransition(async () => {
-      if (await saveNow()) {
-        setMessage({ text: "Draft saved.", bad: false });
-        router.refresh();
-      }
+      const outcome = await save(saleId, data, parts);
+      if (!outcome.ok) return setMessage({ text: outcome.error, bad: true });
+      setDirty(false);
+      setMessage({ text: "Draft saved.", bad: false });
+      router.refresh();
     });
+  };
 
   const finalizeNow = () => {
-    const parsed = saleSchema.safeParse(values);
-    if (!parsed.success) {
-      setFinalizing(false);
-      return setMessage({ text: parsed.error.issues[0].message, bad: true });
-    }
+    const data = parse();
+    if (!data) return setFinalizing(false);
     startTransition(async () => {
-      const outcome = await finalize(saleId, parsed.data, markSold);
+      const outcome = await finalize(saleId, data, markSold, parts);
       if (!outcome.ok) {
         setFinalizing(false);
         return setMessage({ text: outcome.error, bad: true });
@@ -235,401 +191,434 @@ export function SaleForm({
     });
   };
 
-  const deleteDraft = () =>
+  const confirmNow = () =>
     startTransition(async () => {
-      const outcome = await remove(saleId);
+      const outcome =
+        confirm === "delete"
+          ? await remove(saleId)
+          : await setStatus(saleId, "cancelled");
       if (!outcome.ok) return setMessage({ text: outcome.error, bad: true });
-      router.push(`/admin/customers/${customerId}`);
+      if (confirm === "delete") router.push("/admin/sales");
+      setConfirm(null);
       router.refresh();
     });
 
-  return (
-    <form
-      noValidate
+  const panel = (name: Tab, children: ReactNode) => (
+    <div
+      role="tabpanel"
+      id={`deal-panel-${name}`}
+      aria-labelledby={`deal-tab-${name}`}
+      hidden={tab !== name}
       className="flex flex-col gap-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
     >
-      <section className={boxClass}>
-        <h2 className="font-medium">Dealer</h2>
-        <div className={gridClass}>
-          <ReadOnly label="Name" value={dealer.name} />
-          <ReadOnly
-            label="Address"
-            value={[
-              dealer.addressLine,
-              dealer.city,
-              dealer.province,
-              dealer.postalCode,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-          />
-          <ReadOnly label="Phone" value={dealer.phone} />
-          <ReadOnly label="Fax" value={dealer.fax} />
-          <ReadOnly label="Tax ID / HST #" value={dealer.taxId} />
-          <ReadOnly label="Dealer #" value={dealer.registrationNumber} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          These come from Settings, Profile.
-        </p>
-        <div className={gridClass}>
-          {text("saleDate", "Date", { type: "date" })}
-        </div>
-      </section>
+      {children}
+    </div>
+  );
 
-      <section className={boxClass}>
-        <h2 className="font-medium">Purchaser</h2>
-        <div className={gridClass}>
-          <ReadOnly label="Full name" value={purchaser.name} />
-          <ReadOnly label="Address" value={purchaser.addressLine} />
-          <ReadOnly label="City" value={purchaser.city} />
-          <ReadOnly label="Province" value={purchaser.province} />
-          <ReadOnly label="Postal code" value={purchaser.postalCode} />
-          <ReadOnly label="Phone" value={purchaser.phone} />
-          <ReadOnly label="Email" value={purchaser.email} />
-          <ReadOnly
-            label="Driver's licence no."
-            value={purchaser.licenceNumber}
-          />
-          <ReadOnly
-            label="Licence expiry"
-            value={contractDate(purchaser.licenceExpiry)}
-          />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          To change these, edit the customer.
-        </p>
-        <div className={gridClass}>{text("purchaserFax", "Fax no.")}</div>
-      </section>
+  return (
+    <div className="flex flex-col gap-5">
+      <div
+        role="tablist"
+        aria-label="Deal sections"
+        className="sticky top-0 z-10 -mx-4 flex overflow-x-auto border-b bg-background px-4"
+      >
+        {TABS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            id={`deal-tab-${name}`}
+            aria-selected={tab === name}
+            aria-controls={`deal-panel-${name}`}
+            onClick={() => setTab(name)}
+            className={cn(
+              "min-h-11 shrink-0 border-b-2 px-4 text-sm",
+              tab === name
+                ? "border-foreground font-semibold"
+                : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
 
-      <section className={boxClass}>
-        <h2 className="font-medium">Insurance</h2>
-        <div className={gridClass}>
-          {text("insuranceCompany", "Insurance company")}
-          {text("insurancePolicy", "Policy no.")}
-          {text("insuranceExpiry", "Expiry", { type: "date" })}
-          {text("insuranceAgent", "Agent")}
-          {text("insuranceAgentPhone", "Agent phone no.")}
-        </div>
-      </section>
+      <form
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        {panel(
+          "Deal",
+          <>
+            <section className={boxClass} aria-label="Deal">
+              <h2 className="font-medium">Deal</h2>
+              <div className={gridClass}>
+                {field("saleDate", "Deal date", { type: "date" })}
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="deal-type">Deal type</Label>
+                  <select
+                    id="deal-type"
+                    className={selectClass}
+                    value={parts.dealType}
+                    onChange={(event) =>
+                      setPart("dealType", event.target.value as DealType)
+                    }
+                  >
+                    {DEAL_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {DEAL_TYPE_LABEL[type]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="deal-wholesale">Retail or wholesale</Label>
+                  <select
+                    id="deal-wholesale"
+                    className={selectClass}
+                    value={parts.wholesale ? "wholesale" : "retail"}
+                    onChange={(event) =>
+                      setPart("wholesale", event.target.value === "wholesale")
+                    }
+                  >
+                    <option value="retail">Retail</option>
+                    <option value="wholesale">Wholesale</option>
+                  </select>
+                </div>
+              </div>
+            </section>
 
-      <section className={boxClass}>
-        <h2 className="font-medium">Description of vehicle</h2>
-        <div className={gridClass}>
-          <ReadOnly label="Year" value={vehicle.year} />
-          <ReadOnly label="Make" value={vehicle.make} />
-          <ReadOnly label="Model" value={vehicle.model} />
-          <ReadOnly label="Trim level" value={vehicle.trim} />
-          <ReadOnly label="Colour" value={vehicle.colour} />
-          <ReadOnly label="Stock #" value={vehicle.stockNumber} />
-          <ReadOnly label="VIN #" value={vehicle.vin} />
-        </div>
-        <div className={gridClass}>
-          {text("odometer", "Distance travelled")}
-          {unit("odometerUnit", "Distance travelled in")}
-          {text("deliveryDate", "Delivery date", { type: "date" })}
-          {text("deliveryTime", "Delivery time", { type: "time" })}
-        </div>
-        <div className="flex flex-col">
-          {flag(
-            "odometerHigher",
-            "The total distance the vehicle has been driven is believed to be higher",
-          )}
-          {flag(
-            "odometerUnknown",
-            "The total distance the vehicle has been driven is unknown and may be substantially higher than the reading shown on the odometer",
-          )}
-          {flag(
-            "odometerHigherYes",
-            "Beside the delivery date: the total distance is believed to be higher (prints YES when ticked, NO when not)",
-          )}
-        </div>
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Description of traded-in</h2>
-        <div className={gridClass}>
-          {text("tradeYear", "Year")}
-          {text("tradeMake", "Make")}
-          {text("tradeModel", "Model")}
-          {text("tradeTrim", "Trim")}
-          {text("tradeColour", "Colour")}
-          {text("tradeVin", "VIN #")}
-          {text("tradeDistance", "Trade-in distance travelled")}
-          {unit("tradeUnit", "Trade-in distance in")}
-          {text("tradeOwingTo", "Owing to")}
-          {text("tradeLien", "Estimated amount of lien", { money: true })}
-        </div>
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Warranty</h2>
-        <div className={gridClass}>
-          {text("warrantyCompany", "Company")}
-          {text("warrantyPeriod", "Period")}
-        </div>
-        {area("warrantyExtended", "Extended warranty description", 2)}
-        {area("warrantyDealer", "Dealer warranty description", 2)}
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Financing</h2>
-        <div className={gridClass}>
-          {text("monthlyPayments", "Monthly payments", { money: true })}
-          {text("interestRate", "Interest rate (%)")}
-          {text("paymentStartDate", "Payment start date", { type: "date" })}
-          {text("totalPayment", "Total payment", { money: true })}
-          {text("paymentsTerm", "Payments term")}
-          {text("lender", "Lending institution")}
-        </div>
-        {yesNo(
-          "incentive",
-          "Will the dealer or salesperson receive any incentive for the financing of this vehicle?",
-        )}
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Comments</h2>
-        {area("comments", "Comments", 4)}
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Sales person and manager</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("salesPersonName", "Sales person name")}
-          {text("salesPersonReg", "Sales person reg no.")}
-        </div>
-        {managers.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="sale-managerPick">Pick the manager</Label>
-            <select
-              id="sale-managerPick"
-              className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              value=""
-              onChange={(event) => {
-                const picked = managers[Number(event.target.value)];
-                if (!picked) return;
-                setDirty(true);
-                setMessage(null);
-                setValues((current) => ({
-                  ...current,
-                  managerName: picked.name,
-                  managerReg: picked.registrationNumber,
-                }));
-              }}
-            >
-              <option value="">Choose from your team…</option>
-              {managers.map((manager, index) => (
-                <option key={`${manager.name}-${index}`} value={index}>
-                  {manager.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("managerName", "Manager's name")}
-          {text("managerReg", "Manager's reg no.")}
-        </div>
-      </section>
-
-      <section className={boxClass}>
-        <h2 className="font-medium">Purchase price calculation</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("sellingPrice", "Selling price", { money: true })}
-          {text("extendedWarranty", "Extended warranty", { money: true })}
-        </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">
-            Extra lines (up to {values.extraLines.length})
-          </legend>
-          {values.extraLines.map((line, index) => {
-            const change = (part: "label" | "amount", value: string) =>
-              set(
-                "extraLines",
-                values.extraLines.map((item, at) =>
-                  at === index ? { ...item, [part]: value } : item,
-                ),
-              );
-            return (
-              <div key={index} className="grid grid-cols-[1fr_8rem] gap-2">
-                <Input
-                  aria-label={`Extra line ${index + 1}`}
-                  placeholder="What it is"
-                  autoComplete="off"
-                  value={line.label}
-                  onChange={(event) => change("label", event.target.value)}
-                  className="h-11"
+            <section className={boxClass}>
+              <h2 className="font-medium">Customers</h2>
+              <div className={gridClass}>
+                <ReadOnly label="Primary customer" value={purchaser.name} />
+                <ReadOnly label="Phone" value={purchaser.phone} />
+                <ReadOnly label="Email" value={purchaser.email} />
+                <ReadOnly
+                  label="Address"
+                  value={[
+                    purchaser.addressLine,
+                    purchaser.city,
+                    purchaser.province,
+                    purchaser.postalCode,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
                 />
-                <Input
-                  aria-label={`Extra line ${index + 1} amount`}
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  autoComplete="off"
-                  value={line.amount}
-                  onChange={(event) => change("amount", event.target.value)}
-                  className="h-11"
+                <ReadOnly
+                  label="Driver's licence no."
+                  value={purchaser.licenceNumber}
+                />
+                <ReadOnly
+                  label="Licence expiry"
+                  value={contractDate(purchaser.licenceExpiry)}
                 />
               </div>
-            );
-          })}
-        </fieldset>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("tradeInAllowance", "Less: trade-in allowance", {
-            money: true,
-          })}
-          {text("licenceFee", "Licence fee", { money: true })}
-          {text("gasoline", "Gasoline", { money: true })}
-          {text("payoutLien", "Payout lien on trade-in", { money: true })}
-          {text("deposit", "Deposit", { money: true })}
-          {text("insurance", "Insurance", { money: true })}
-          {text("lienRegistrationFee", "Lien registration fee", {
-            money: true,
-          })}
-          {text("netAmountFinanced", "Net amount to be financed", {
-            money: true,
-          })}
-          {text("costOfBorrowing", "Cost of borrowing (%)")}
-        </div>
+              <p className="text-sm text-muted-foreground">
+                To change these, edit the customer.
+              </p>
+              <div className={gridClass}>
+                {field("purchaserFax", "Fax no.")}
+                <CustomerSelect
+                  id="deal-co-customer"
+                  label="Secondary customer (optional)"
+                  customers={customers}
+                  value={parts.coCustomerId}
+                  onChange={(id) => setPart("coCustomerId", id)}
+                  exclude={customerId}
+                  optional
+                />
+              </div>
+            </section>
 
-        <div
-          className="flex flex-col gap-2 rounded-lg bg-muted p-4"
-          aria-live="polite"
-          data-testid="sale-totals"
-        >
-          <p className="text-sm font-medium">Worked out for you</p>
-          {result("Sub-total", totals.subTotal1Cents)}
-          {result("Net difference", totals.netDifferenceCents)}
-          {result(
-            `Tax on net difference (${ratePercent(taxRateBps)}%)`,
-            totals.taxCents,
-          )}
-          {result("Sub-total after tax and fees", totals.subTotal2Cents)}
-          {result(
-            `Tax on insurance (${ratePercent(taxRateBps)}%)`,
-            totals.insuranceTaxCents,
-          )}
-          {result("Total balance due", totals.totalBalanceDueCents, true)}
-        </div>
-      </section>
+            <section className={boxClass}>
+              <h2 className="font-medium">Vehicle and delivery</h2>
+              <div className={gridClass}>
+                <ReadOnly
+                  label="Car"
+                  value={[
+                    vehicle.year,
+                    vehicle.make,
+                    vehicle.model,
+                    vehicle.trim,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                />
+                <ReadOnly label="Colour" value={vehicle.colour} />
+                <ReadOnly label="Stock #" value={vehicle.stockNumber} />
+                <ReadOnly label="VIN #" value={vehicle.vin} />
+              </div>
+              <div className={gridClass}>
+                {field("odometer", "Distance travelled")}
+                <Unit
+                  values={values}
+                  set={set}
+                  name="odometerUnit"
+                  legend="Distance travelled in"
+                />
+                {field("deliveryDate", "Delivery date", { type: "date" })}
+                {field("deliveryTime", "Delivery time", { type: "time" })}
+              </div>
+              <div className="flex flex-col">
+                <Check
+                  values={values}
+                  set={set}
+                  name="odometerHigher"
+                  label="The total distance the vehicle has been driven is believed to be higher"
+                />
+                <Check
+                  values={values}
+                  set={set}
+                  name="odometerUnknown"
+                  label="The total distance the vehicle has been driven is unknown and may be substantially higher than the reading shown on the odometer"
+                />
+                <Check
+                  values={values}
+                  set={set}
+                  name="odometerHigherYes"
+                  label="Beside the delivery date: the total distance is believed to be higher (prints YES when ticked, NO when not)"
+                />
+              </div>
+            </section>
 
-      <section className={boxClass}>
-        {yesNo("asIs", 'Vehicle sold "as is"')}
-      </section>
+            <section className={boxClass}>
+              <h2 className="font-medium">Sales person and manager</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {field("salesPersonName", "Sales person name")}
+                {field("salesPersonReg", "Sales person reg no.")}
+              </div>
+              {managers.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sale-managerPick">Pick the manager</Label>
+                  <select
+                    id="sale-managerPick"
+                    className={selectClass}
+                    value=""
+                    onChange={(event) => {
+                      const picked = managers[Number(event.target.value)];
+                      if (!picked) return;
+                      set("managerName", picked.name);
+                      set("managerReg", picked.registrationNumber);
+                    }}
+                  >
+                    <option value="">Choose from your team…</option>
+                    {managers.map((manager, index) => (
+                      <option key={`${manager.name}-${index}`} value={index}>
+                        {manager.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {field("managerName", "Manager's name")}
+                {field("managerReg", "Manager's reg no.")}
+              </div>
+            </section>
 
-      {finalizing && (
-        <section
-          role="alertdialog"
-          aria-label="Finalize the contract"
-          className="flex flex-col gap-3 rounded-lg border-2 border-foreground p-4"
-        >
-          <h2 className="font-medium">Finalize the contract?</h2>
-          <p className="text-sm">
-            A final contract cannot be changed. It keeps every value and all of
-            its wording exactly as they are now. Total balance due:{" "}
-            <strong>{contractMoney(totals.totalBalanceDueCents)}</strong>.
-          </p>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="size-5"
-              checked={markSold}
-              onChange={(event) => setMarkSold(event.target.checked)}
-            />
-            Mark this car as sold
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              className="h-11 px-6"
-              disabled={pending}
-              onClick={finalizeNow}
-            >
-              {pending ? "Working…" : "Yes, finalize"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 px-4"
-              disabled={pending}
-              onClick={() => setFinalizing(false)}
-            >
-              Not yet
-            </Button>
-          </div>
-        </section>
-      )}
+            <section className={boxClass}>
+              <h2 className="font-medium">Insurance</h2>
+              <div className={gridClass}>
+                {field("insuranceCompany", "Insurance company")}
+                {field("insurancePolicy", "Policy no.")}
+                {field("insuranceExpiry", "Expiry", { type: "date" })}
+                {field("insuranceAgent", "Agent")}
+                {field("insuranceAgentPhone", "Agent phone no.")}
+              </div>
+            </section>
 
-      <div className="sticky bottom-14 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t bg-background p-4 md:bottom-0">
-        <Button type="submit" disabled={pending} className="h-11 px-6">
-          {pending ? "Working…" : "Save draft"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 px-4"
-          disabled={pending || finalizing}
-          onClick={() => {
-            setMessage(null);
-            setFinalizing(true);
-          }}
-        >
-          <FileCheck2 aria-hidden className="size-4" />
-          Finalize…
-        </Button>
-        {!confirmDelete ? (
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 px-4"
-            disabled={pending}
-            onClick={() => setConfirmDelete(true)}
-          >
-            Delete draft
-          </Button>
-        ) : (
+            <section className={boxClass}>
+              <h2 className="font-medium">Warranty</h2>
+              <div className={gridClass}>
+                {field("warrantyCompany", "Company")}
+                {field("warrantyPeriod", "Period")}
+              </div>
+              {area("warrantyExtended", "Extended warranty description", 2)}
+              {area("warrantyDealer", "Dealer warranty description", 2)}
+            </section>
+
+            <section className={boxClass}>
+              <h2 className="font-medium">Comments</h2>
+              {area("comments", "Comments", 4)}
+              <YesNo
+                values={values}
+                set={set}
+                name="asIs"
+                legend='Vehicle sold "as is"'
+              />
+            </section>
+
+            <section className={boxClass}>
+              <h2 className="font-medium">Dealer</h2>
+              <div className={gridClass}>
+                <ReadOnly label="Name" value={dealer.name} />
+                <ReadOnly label="Phone" value={dealer.phone} />
+                <ReadOnly label="Tax ID / HST #" value={dealer.taxId} />
+                <ReadOnly label="Dealer #" value={dealer.registrationNumber} />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                These come from Settings, Profile.
+              </p>
+            </section>
+          </>,
+        )}
+
+        {panel("Trade in", <TradeInSection values={values} set={set} />)}
+
+        {panel(
+          "Worksheet",
           <>
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-11 px-4"
-              disabled={pending}
-              onClick={deleteDraft}
-            >
-              Yes, delete this draft
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 px-4"
-              disabled={pending}
-              onClick={() => setConfirmDelete(false)}
-            >
-              Cancel
-            </Button>
+            <SettlementSection values={values} set={set} />
+            {financeShown(values, parts.dealType) && (
+              <FinanceSection
+                values={values}
+                set={set}
+                taxRateBps={taxRateBps}
+              />
+            )}
+            <BreakdownSection
+              values={values}
+              taxRateBps={taxRateBps}
+              finance={financeShown(values, parts.dealType)}
+            />
+          </>,
+        )}
+
+        {tab !== "Notes" && (
+          <>
+            {finalizing && (
+              <section
+                role="alertdialog"
+                aria-label="Finalize the contract"
+                className="flex flex-col gap-3 rounded-lg border-2 border-foreground p-4"
+              >
+                <h2 className="font-medium">Finalize the contract?</h2>
+                <p className="text-sm">
+                  A final contract cannot be changed. It keeps every value and
+                  all of its wording exactly as they are now. Total balance due:{" "}
+                  <strong>{contractMoney(totals.totalBalanceDueCents)}</strong>.
+                </p>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={markSold}
+                    onChange={(event) => setMarkSold(event.target.checked)}
+                  />
+                  Mark this car as sold
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    className="h-11 px-6"
+                    disabled={pending}
+                    onClick={finalizeNow}
+                  >
+                    {pending ? "Working…" : "Yes, finalize"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 px-4"
+                    disabled={pending}
+                    onClick={() => setFinalizing(false)}
+                  >
+                    Not yet
+                  </Button>
+                </div>
+              </section>
+            )}
+
+            <div className="sticky bottom-14 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t bg-background p-4 md:bottom-0">
+              <Button type="submit" disabled={pending} className="h-11 px-6">
+                {pending ? "Working…" : "Save draft"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 px-4"
+                disabled={pending || finalizing}
+                onClick={() => {
+                  setMessage(null);
+                  setFinalizing(true);
+                }}
+              >
+                <FileCheck2 aria-hidden className="size-4" />
+                Finalize…
+              </Button>
+              {confirm === null ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-11 px-4"
+                    disabled={pending}
+                    onClick={() => setConfirm("cancel")}
+                  >
+                    Cancel deal
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-11 px-4"
+                    disabled={pending}
+                    onClick={() => setConfirm("delete")}
+                  >
+                    Delete draft
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="h-11 px-4"
+                    disabled={pending}
+                    onClick={confirmNow}
+                  >
+                    {confirm === "delete"
+                      ? "Yes, delete this draft"
+                      : "Yes, cancel the deal"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 px-4"
+                    disabled={pending}
+                    onClick={() => setConfirm(null)}
+                  >
+                    Keep it
+                  </Button>
+                </>
+              )}
+              {dirty && !message && (
+                <p className="text-sm text-amber-700 dark:text-amber-400">
+                  Unsaved changes
+                </p>
+              )}
+              {message && (
+                <p
+                  role={message.bad ? "alert" : "status"}
+                  className={
+                    message.bad
+                      ? "text-sm text-destructive"
+                      : "text-sm text-emerald-700 dark:text-emerald-400"
+                  }
+                >
+                  {message.text}
+                </p>
+              )}
+            </div>
           </>
         )}
-        {dirty && !message && (
-          <p className="text-sm text-amber-700 dark:text-amber-400">
-            Unsaved changes
-          </p>
-        )}
-        {message && (
-          <p
-            role={message.bad ? "alert" : "status"}
-            className={
-              message.bad
-                ? "text-sm text-destructive"
-                : "text-sm text-emerald-700 dark:text-emerald-400"
-            }
-          >
-            {message.text}
-          </p>
-        )}
-      </div>
-    </form>
+      </form>
+
+      {panel("Notes", notes)}
+    </div>
   );
 }
