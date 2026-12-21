@@ -12,20 +12,20 @@ import {
   type DealParts,
   type DealType,
 } from "@/lib/validation/deal";
-import { CustomerPicker, type PickedCustomer } from "./CustomerPicker";
+import { CustomerSelect, type CustomerChoice } from "./CustomerSelect";
 
 type Props = {
   saleId: string;
   customerId: string;
   dealType: DealType;
   wholesale: boolean;
-  coCustomer: PickedCustomer | null;
+  coCustomerId: string;
+  customers: CustomerChoice[];
   save: (saleId: string, values: DealParts) => Promise<ActionResult>;
   setStatus: (
     saleId: string,
     to: "draft" | "cancelled",
   ) => Promise<ActionResult>;
-  search: (text: string) => Promise<PickedCustomer[]>;
 };
 
 const selectClass =
@@ -36,7 +36,7 @@ export function DealBox(props: Props) {
   const router = useRouter();
   const [dealType, setDealType] = useState(props.dealType);
   const [wholesale, setWholesale] = useState(props.wholesale);
-  const [coCustomer, setCoCustomer] = useState(props.coCustomer);
+  const [coCustomerId, setCoCustomerId] = useState(props.coCustomerId);
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(
     null,
   );
@@ -47,7 +47,7 @@ export function DealBox(props: Props) {
     const parsed = dealPartsSchema.safeParse({
       dealType,
       wholesale,
-      coCustomerId: coCustomer?.id ?? "",
+      coCustomerId,
     });
     if (!parsed.success) {
       return setMessage({ text: parsed.error.issues[0].message, bad: true });
@@ -110,12 +110,14 @@ export function DealBox(props: Props) {
           </select>
         </div>
         <div className="sm:col-span-2">
-          <CustomerPicker
+          <CustomerSelect
+            id="deal-co-customer"
             label="Secondary customer (optional)"
-            picked={coCustomer}
-            onPick={setCoCustomer}
-            search={props.search}
+            customers={props.customers}
+            value={coCustomerId}
+            onChange={setCoCustomerId}
             exclude={props.customerId}
+            optional
           />
         </div>
       </div>

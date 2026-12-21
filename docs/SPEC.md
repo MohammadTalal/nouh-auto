@@ -1990,7 +1990,7 @@ The About section on the home page is set up in Settings > Home page, in the "Ab
 
 ## 29. Deals
 
-A deal is a row in `sales` (§24). The admin calls it a deal. Its status shows as:
+A deal is a row in `sales` (§24). The admin calls it a deal. Deals have their own menu item, apart from Customers: first the customer is added in Customers, then the deal picks them from the list. Its status shows as:
 
 | `sales.status` | Shown as  | Meaning                                                           |
 | -------------- | --------- | ----------------------------------------------------------------- |
@@ -2007,11 +2007,11 @@ New columns on `sales` (migration `20261221155527_deals.sql`):
 **Create deal** (`/admin/sales/new`, `createDealSchema` in `lib/validation/deal.ts`):
 
 - Details: deal date, deal type, status (always starts Open), retail or wholesale.
-- Customers: primary (required) and secondary customer, found by name, phone or email through a guarded server action. "Add new customer" opens the customer form and comes back with that customer picked (`?customer=`).
+- Customers: primary (required) and secondary customer, each picked from a list of the dealer's saved customers (name and phone). A customer who is not in the list is added in Customers first.
 - Inventory: one car that is not sold and has a VIN.
 - Delivery: date, time, approved by and salesperson, picked from the dealer's team. Their names and registration numbers are copied into the deal's `details` (the contract's manager and salesperson lines).
 
-The server checks every id belongs to the dealer before it saves. The customer page's "New deal" opens Create deal with that customer picked.
+The server checks every id belongs to the dealer before it saves. The customer pages do not list or start deals.
 
 **Deals list** (`/admin/sales`): a search box (name, phone, email, VIN, stock number, car) and a table: first and last name, phone, email, car, VIN, stock #, odometer, type, deal date, RL / WHL, status, approved by, salesperson, created and modified dates. A delivered deal shows the names saved in its contract.
 

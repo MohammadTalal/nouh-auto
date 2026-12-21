@@ -74,23 +74,32 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   await addCustomer(page, coName, "Casey");
   await addCustomer(page, lastName);
 
-  // Create deal opens with this customer picked
-  await page.getByRole("link", { name: "New deal" }).click();
+  // Deals has its own menu item; customers are picked from the saved ones
+  await page
+    .getByRole("navigation", { name: "Admin" })
+    .getByRole("link", { name: "Deals" })
+    .click();
+  await page.getByRole("link", { name: "Create new deal" }).click();
   await expect(
     page.getByRole("heading", { name: "Create new deal" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("main").getByText(`Jordan ${lastName}`),
-  ).toBeVisible();
+  const pick = async (label: string, name: string) => {
+    const list = page.getByLabel(label);
+    await list.selectOption({
+      label: await list.locator("option", { hasText: name }).innerText(),
+    });
+  };
+  // retried: the lists only react once the page's scripts have loaded
   await expect(async () => {
-    await page.getByLabel("Secondary customer (optional)").fill(coName);
-    await page
-      .getByRole("button", { name: new RegExp(`Casey ${coName}`) })
-      .click({ timeout: 4000 });
+    await pick("Primary customer", `Jordan ${lastName}`);
+    await pick("Secondary customer (optional)", `Casey ${coName}`);
+    // the first buyer cannot also be the second
+    await expect(
+      page
+        .getByLabel("Secondary customer (optional)")
+        .locator("option", { hasText: `Jordan ${lastName}` }),
+    ).toHaveCount(0, { timeout: 2000 });
   }).toPass();
-  await expect(
-    page.getByRole("button", { name: "Clear secondary customer (optional)" }),
-  ).toBeVisible();
   await page.getByLabel("Deal type").selectOption("finance");
   const car = page.getByLabel("Car", { exact: true });
   await car.selectOption({
@@ -103,9 +112,9 @@ test("a deal is made, finalized and printed as a two-page contract", async ({
   await page.getByRole("button", { name: "Create deal" }).click();
   await expect(page).toHaveURL(/\/admin\/sales\/[0-9a-f-]{36}$/);
   await expect(page.getByLabel("Deal type")).toHaveValue("finance");
-  await expect(
-    page.getByRole("main").getByText(`Casey ${coName}`),
-  ).toBeVisible();
+  await expect(page.getByLabel("Secondary customer (optional)")).toHaveValue(
+    /[0-9a-f-]{36}/,
+  );
   await expect(page.getByLabel("Delivery time")).toHaveValue("14:30");
 
   // what the app knows is filled in

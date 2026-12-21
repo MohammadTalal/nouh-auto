@@ -24,7 +24,7 @@ export default async function AdminDealsPage({
   return (
     <main className="flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <PageTitle icon={Receipt} section="customers" className="mr-auto">
+        <PageTitle icon={Receipt} section="deals" className="mr-auto">
           Deals
         </PageTitle>
         <Link

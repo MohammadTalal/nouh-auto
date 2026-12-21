@@ -185,3 +185,23 @@ export async function adminDeleteCustomer(
     .select("id");
   return (data ?? []).length === 1;
 }
+
+// every customer of the dealer for the deal pickers, by name
+export async function adminListCustomerChoices(
+  supabase: SessionClient,
+  dealerId: string,
+): Promise<Array<{ id: string; name: string; phone: string }>> {
+  const { data } = await supabase
+    .from("customers")
+    .select("id, first_name, last_name, phone")
+    .eq("dealer_id", dealerId)
+    .is("deleted_at", null)
+    .order("first_name")
+    .order("last_name")
+    .limit(2000);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: `${row.first_name} ${row.last_name}`,
+    phone: row.phone ?? "",
+  }));
+}

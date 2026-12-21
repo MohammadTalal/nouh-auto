@@ -8,6 +8,7 @@ import { SaleForm } from "@/components/admin/SaleForm";
 import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { contractDate } from "@/lib/dates";
+import { adminListCustomerChoices } from "@/lib/db/customers";
 import { adminListTeam } from "@/lib/db/invites";
 import { adminGetParties, adminGetSale } from "@/lib/db/sales";
 import { contractMoney, parseMoney } from "@/lib/finance/sale";
@@ -21,7 +22,6 @@ import {
   finalizeSaleAction,
   saveDealPartsAction,
   saveSaleAction,
-  searchCustomersAction,
   setDealStatusAction,
 } from "../actions";
 
@@ -51,7 +51,7 @@ export default async function AdminSalePage({
         <Link href="/admin/sales" className="text-sm underline">
           Back to deals
         </Link>
-        <PageTitle icon={Receipt} section="customers">
+        <PageTitle icon={Receipt} section="deals">
           Deal: {vehicleTitle(contract.vehicle)}
         </PageTitle>
         <p className="text-sm">
@@ -101,7 +101,7 @@ export default async function AdminSalePage({
     );
   }
 
-  const [loaded, team] = await Promise.all([
+  const [loaded, team, customers] = await Promise.all([
     adminGetParties(
       supabase,
       dealer,
@@ -110,6 +110,7 @@ export default async function AdminSalePage({
       sale.coCustomerId,
     ),
     adminListTeam(supabase, dealer.id),
+    adminListCustomerChoices(supabase, dealer.id),
   ]);
   const details = saleSchema.safeParse(sale.details);
   if (!loaded || !details.success) notFound();
@@ -122,7 +123,7 @@ export default async function AdminSalePage({
         <Link href="/admin/sales" className="text-sm underline">
           Back to deals
         </Link>
-        <PageTitle icon={Receipt} section="customers">
+        <PageTitle icon={Receipt} section="deals">
           Deal: {title}
         </PageTitle>
         <p className="text-sm">
@@ -160,7 +161,7 @@ export default async function AdminSalePage({
       >
         Back to {parties.purchaser.name}
       </Link>
-      <PageTitle icon={Receipt} section="customers">
+      <PageTitle icon={Receipt} section="deals">
         Deal: {title}
       </PageTitle>
       <p className="text-sm text-muted-foreground">
@@ -175,18 +176,24 @@ export default async function AdminSalePage({
         customerId={sale.customerId}
         dealType={sale.dealType}
         wholesale={sale.wholesale}
-        coCustomer={
-          sale.coCustomerId && parties.coPurchaser
-            ? {
-                id: sale.coCustomerId,
-                name: parties.coPurchaser.name,
-                phone: parties.coPurchaser.phone,
-              }
-            : null
+        coCustomerId={sale.coCustomerId ?? ""}
+        customers={
+          // a second buyer deleted since stays in the list
+          sale.coCustomerId &&
+          parties.coPurchaser &&
+          !customers.some((c) => c.id === sale.coCustomerId)
+            ? [
+                ...customers,
+                {
+                  id: sale.coCustomerId,
+                  name: parties.coPurchaser.name,
+                  phone: parties.coPurchaser.phone,
+                },
+              ]
+            : customers
         }
         save={saveDealPartsAction}
         setStatus={setDealStatusAction}
-        search={searchCustomersAction}
       />
       <SaleForm
         saleId={sale.id}

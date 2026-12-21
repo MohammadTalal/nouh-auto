@@ -1,13 +1,11 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/lib/action-result";
-import { cn } from "@/lib/utils";
 import {
   createDealSchema,
   DEAL_STATUS_LABEL,
@@ -16,7 +14,7 @@ import {
   type CreateDeal,
   type DealType,
 } from "@/lib/validation/deal";
-import { CustomerPicker, type PickedCustomer } from "./CustomerPicker";
+import { CustomerSelect, type CustomerChoice } from "./CustomerSelect";
 
 export type DealCar = { id: string; label: string };
 export type DealPerson = { id: string; name: string };
@@ -25,10 +23,9 @@ type Props = {
   today: string;
   cars: DealCar[];
   team: DealPerson[];
-  customer: PickedCustomer | null;
+  customers: CustomerChoice[];
   salesPersonId: string;
   create: (values: CreateDeal) => Promise<ActionResult>;
-  search: (text: string) => Promise<PickedCustomer[]>;
 };
 
 const boxClass = "flex flex-col gap-4 rounded-lg border p-4";
@@ -41,16 +38,15 @@ export function DealCreateForm({
   today,
   cars,
   team,
-  customer: firstCustomer,
+  customers,
   salesPersonId,
   create,
-  search,
 }: Props) {
   const [saleDate, setSaleDate] = useState(today);
   const [dealType, setDealType] = useState<DealType>("cash");
   const [wholesale, setWholesale] = useState(false);
-  const [customer, setCustomer] = useState(firstCustomer);
-  const [coCustomer, setCoCustomer] = useState<PickedCustomer | null>(null);
+  const [customerId, setCustomerId] = useState("");
+  const [coCustomerId, setCoCustomerId] = useState("");
   const [vehicleId, setVehicleId] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [deliveryTime, setDeliveryTime] = useState("");
@@ -64,8 +60,8 @@ export function DealCreateForm({
       saleDate,
       dealType,
       wholesale,
-      customerId: customer?.id ?? "",
-      coCustomerId: coCustomer?.id ?? "",
+      customerId,
+      coCustomerId,
       vehicleId,
       deliveryDate,
       deliveryTime,
@@ -179,37 +175,41 @@ export function DealCreateForm({
       </section>
 
       <section className={boxClass} aria-labelledby="deal-customers">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="deal-customers" className="font-medium">
-            Customers
-          </h2>
-          <Link
-            href="/admin/customers/new?for=deal"
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "h-11 gap-2 px-4",
-            )}
-          >
-            <UserPlus aria-hidden className="size-4" />
-            Add new customer
-          </Link>
-        </div>
-        <div className={gridClass}>
-          <CustomerPicker
-            label="Primary customer"
-            picked={customer}
-            onPick={setCustomer}
-            search={search}
-            exclude={coCustomer?.id}
-          />
-          <CustomerPicker
-            label="Secondary customer (optional)"
-            picked={coCustomer}
-            onPick={setCoCustomer}
-            search={search}
-            exclude={customer?.id}
-          />
-        </div>
+        <h2 id="deal-customers" className="font-medium">
+          Customers
+        </h2>
+        {customers.length === 0 ? (
+          <p className="text-sm">
+            No customers yet.{" "}
+            <Link href="/admin/customers/new" className="underline">
+              Add the customer first
+            </Link>
+            , then come back to make the deal.
+          </p>
+        ) : (
+          <div className={gridClass}>
+            <CustomerSelect
+              id="deal-customer"
+              label="Primary customer"
+              customers={customers}
+              value={customerId}
+              onChange={setCustomerId}
+              exclude={coCustomerId}
+            />
+            <CustomerSelect
+              id="deal-co-customer"
+              label="Secondary customer (optional)"
+              customers={customers}
+              value={coCustomerId}
+              onChange={setCoCustomerId}
+              exclude={customerId}
+              optional
+            />
+          </div>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Not in the list? Add the customer in Customers first.
+        </p>
       </section>
 
       <section className={boxClass} aria-labelledby="deal-inventory">

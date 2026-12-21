@@ -2,7 +2,7 @@
 // Text and icon colours meet 4.5:1 on their soft background in light and dark.
 
 export type AdminSection =
-  "inventory" | "customers" | "leads" | "analytics" | "settings";
+  "inventory" | "customers" | "deals" | "leads" | "analytics" | "settings";
 
 type Tone = {
   // icons and coloured text
@@ -58,6 +58,7 @@ export const tone = (name: ToneName): Tone => TONES[name];
 export const SECTION_TONE: Record<AdminSection, ToneName> = {
   inventory: "blue",
   customers: "teal",
+  deals: "green",
   leads: "amber",
   analytics: "purple",
   settings: "gray",

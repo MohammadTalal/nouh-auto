@@ -1,18 +1,15 @@
-import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
-import { FilePlus2, Receipt, UserRound } from "lucide-react";
+import { PageTitle } from "@/components/admin/AdminParts";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDangerZone } from "@/components/admin/CustomerDangerZone";
 import { CustomerForm } from "@/components/admin/CustomerForm";
-import { SaleList } from "@/components/admin/SaleList";
-import { buttonVariants } from "@/components/ui/button";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { todayIn } from "@/lib/dates";
 import { adminGetCustomer } from "@/lib/db/customers";
 import { adminListSales } from "@/lib/db/sales";
 import { signedDocumentUrl } from "@/lib/storage/server";
 import { sessionClient } from "@/lib/supabase/session";
-import { cn } from "@/lib/utils";
 import {
   deleteCustomerAction,
   deleteLicencePhotoAction,
@@ -62,24 +59,6 @@ export default async function AdminCustomerPage({
           again and press Save changes.
         </p>
       )}
-
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium">Deals</h2>
-          <Link
-            href={`/admin/sales/new?customer=${customerId}`}
-            className={cn(buttonVariants(), "btn-primary h-11 gap-2 px-4")}
-          >
-            <FilePlus2 aria-hidden className="size-4" />
-            New deal
-          </Link>
-        </div>
-        {sales.length === 0 ? (
-          <EmptyState icon={Receipt} title="No deals yet." />
-        ) : (
-          <SaleList rows={sales} />
-        )}
-      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Details</h2>

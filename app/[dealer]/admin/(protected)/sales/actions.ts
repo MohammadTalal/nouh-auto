@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { requireDealerMember } from "@/lib/auth/guards";
 import { setVehicleStatus } from "@/lib/db/admin-vehicles";
-import { adminGetCustomer, adminListCustomers } from "@/lib/db/customers";
+import { adminGetCustomer } from "@/lib/db/customers";
 import { adminListTeam } from "@/lib/db/invites";
 import {
   adminCreateSale,
@@ -35,22 +35,6 @@ import {
   saleSchema,
   type SaleDetails,
 } from "@/lib/validation/sale";
-
-// customers for the Create deal search; at most ten
-export async function searchCustomersAction(
-  search: string,
-): Promise<Array<{ id: string; name: string; phone: string }>> {
-  const { dealer } = await requireDealerMember(await currentDealerSlug());
-  if (typeof search !== "string" || search.trim().length < 2) return [];
-  const rows = await adminListCustomers(
-    await sessionClient(),
-    dealer.id,
-    search.slice(0, 100),
-  );
-  return rows
-    .slice(0, 10)
-    .map((row) => ({ id: row.id, name: row.name, phone: row.phone ?? "" }));
-}
 
 // Create deal (SPEC 29): checks every pick belongs to this dealer, starts an
 // open deal, then opens it

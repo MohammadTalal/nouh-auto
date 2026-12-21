@@ -1,5 +1,5 @@
 import { PageTitle, EmptyState } from "@/components/admin/AdminParts";
-import { Contact, Receipt, SearchX, UserPlus } from "lucide-react";
+import { Contact, SearchX, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,16 +33,6 @@ export default async function AdminCustomersPage({
         <PageTitle icon={Contact} section="customers" className="mr-auto">
           Customers
         </PageTitle>
-        <Link
-          href="/admin/sales"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-11 gap-2 px-4",
-          )}
-        >
-          <Receipt aria-hidden className="size-4" />
-          All deals
-        </Link>
         <Link
           href="/admin/customers/new"
           className={cn(buttonVariants(), "btn-primary h-11 gap-2 px-4")}
