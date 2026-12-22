@@ -7,6 +7,7 @@ import { VehicleActions } from "@/components/admin/VehicleActions";
 import { VehicleForm } from "@/components/admin/VehicleForm";
 import { AdminStatusBadge } from "@/components/admin/AdminParts";
 import { requireDealerMember } from "@/lib/auth/guards";
+import { todayIn } from "@/lib/dates";
 import { adminGetVehicle } from "@/lib/db/admin-vehicles";
 import { sessionClient } from "@/lib/supabase/session";
 import {
@@ -68,6 +69,7 @@ export default async function EditVehiclePage({
       </section>
 
       <VehicleForm
+        today={todayIn(dealer.timezone)}
         key={vehicle.id}
         vehicle={{ id: vehicle.id, values: vehicle.values }}
         actions={{ save: saveVehicleAction, decodeVin: decodeVinAction }}

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import { PriceBlock } from "./PriceBlock";
 import { StatusBadge } from "./StatusBadge";
+import { VehicleTags } from "./VehicleTags";
 
 const CARD_STYLES: Record<DealerPublic["theme"]["cardStyle"], string> = {
   outline: "border bg-card",
@@ -125,6 +126,7 @@ export function VehicleCard({ vehicle, dealer, headingLevel = 3 }: Props) {
         )}
       >
         {!overlay && heading}
+        <VehicleTags tags={vehicle.tags} />
         {specs.length > 0 && (
           <p className="text-sm text-muted-foreground">{specs.join(" · ")}</p>
         )}

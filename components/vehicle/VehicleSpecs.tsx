@@ -10,6 +10,7 @@ const litres = (value: number | null) =>
 // the spec table on the car page; rows with no value are left out
 export function VehicleSpecs({ vehicle }: { vehicle: VehicleDetail }) {
   const rows: Array<[string, string | null]> = [
+    ["Condition", vehicle.condition === "new" ? "New" : "Used"],
     ["Stock number", vehicle.stockNumber],
     ["Year", String(vehicle.year)],
     ["Make", vehicle.make],

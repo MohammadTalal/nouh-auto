@@ -11,12 +11,65 @@ const base = {
   year: "2018",
   make: "Honda",
   model: "Civic",
+  inStockOn: "2026-12-01",
   callForPrice: false,
   isFeatured: false,
   features: [],
 };
 
 describe("vehicleFormSchema", () => {
+  it("keeps tags tidy: trimmed, once each, at most six", () => {
+    const car = vehicleFormSchema.parse({
+      ...base,
+      tags: ["  Certified ", "certified", "Clean   title"],
+    });
+    expect(car.tags).toEqual(["Certified", "Clean title"]);
+    expect(car.condition).toBe("used");
+    expect(car.showVin).toBe(true);
+    const seven = ["A", "B", "C", "D", "E", "F", "G"];
+    expect(vehicleFormSchema.safeParse({ ...base, tags: seven }).success).toBe(
+      false,
+    );
+    expect(
+      vehicleFormSchema.safeParse({ ...base, tags: ["<script>"] }).success,
+    ).toBe(false);
+    expect(
+      vehicleFormSchema.safeParse({ ...base, tags: ["x".repeat(25)] }).success,
+    ).toBe(false);
+  });
+
+  it("keeps only yes and no disclosure answers", () => {
+    const car = vehicleFormSchema.parse({
+      ...base,
+      disclosureBrand: "rebuilt",
+      disclosureAnswers: { off_lease: "yes", taxi: "no", police: "" },
+      repairsTotalDollars: "3500",
+    });
+    expect(car.disclosureAnswers).toEqual({ off_lease: "yes", taxi: "no" });
+    expect(car.disclosureBrand).toBe("rebuilt");
+    expect(car.repairsTotalDollars).toBe(3500);
+    expect(
+      vehicleFormSchema.safeParse({
+        ...base,
+        disclosureAnswers: { not_a_question: "yes" },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("needs an in-stock date and https links", () => {
+    expect(
+      vehicleFormSchema.safeParse({ ...base, inStockOn: "" }).success,
+    ).toBe(false);
+    expect(
+      vehicleFormSchema.safeParse({ ...base, videoUrl: "http://x.test/v" })
+        .success,
+    ).toBe(false);
+    expect(
+      vehicleFormSchema.parse({ ...base, videoUrl: "https://x.test/v" })
+        .videoUrl,
+    ).toBe("https://x.test/v");
+  });
+
   it("turns form text into numbers and leaves blanks empty", () => {
     const car = vehicleFormSchema.parse({
       ...base,

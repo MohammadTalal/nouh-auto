@@ -3,13 +3,14 @@ import { CarFront } from "lucide-react";
 import Link from "next/link";
 import { VehicleForm } from "@/components/admin/VehicleForm";
 import { requireDealerMember } from "@/lib/auth/guards";
+import { todayIn } from "@/lib/dates";
 import { decodeVinAction, saveVehicleAction } from "../actions";
 
 export default async function NewVehiclePage({
   params,
 }: PageProps<"/[dealer]/admin/inventory/new">) {
   const { dealer: slug } = await params;
-  await requireDealerMember(slug);
+  const { dealer } = await requireDealerMember(slug);
 
   return (
     <main className="flex flex-col gap-4 p-4">
@@ -24,6 +25,7 @@ export default async function NewVehiclePage({
         after the first save.
       </p>
       <VehicleForm
+        today={todayIn(dealer.timezone)}
         actions={{ save: saveVehicleAction, decodeVin: decodeVinAction }}
       />
     </main>

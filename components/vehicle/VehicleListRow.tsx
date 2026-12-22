@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { labelFor } from "@/lib/validation/constants";
 import { PriceBlock } from "./PriceBlock";
 import { StatusBadge } from "./StatusBadge";
+import { VehicleTags } from "./VehicleTags";
 
 const fuelEconomy = (vehicle: VehicleCardData) =>
   vehicle.fuelCityL100km !== null || vehicle.fuelHwyL100km !== null
@@ -92,6 +93,7 @@ export function VehicleListRow({
               </Link>
             </h2>
             {!available && <StatusBadge status={vehicle.status} />}
+            <VehicleTags tags={vehicle.tags} />
             <p className="text-xs text-muted-foreground">
               {vehicle.vin && <>VIN {vehicle.vin} · </>}Stock{" "}
               {vehicle.stockNumber}

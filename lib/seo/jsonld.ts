@@ -71,6 +71,10 @@ export function carLd(dealer: DealerPublic, vehicle: VehicleDetail) {
       ? null
       : (vehicle.specialPriceCents ?? vehicle.priceCents);
 
+  const condition =
+    vehicle.condition === "new"
+      ? "https://schema.org/NewCondition"
+      : "https://schema.org/UsedCondition";
   return clean({
     "@context": "https://schema.org",
     "@type": "Car",
@@ -92,7 +96,7 @@ export function carLd(dealer: DealerPublic, vehicle: VehicleDetail) {
     fuelType: vehicle.fuelType,
     numberOfDoors: vehicle.doors,
     vehicleSeatingCapacity: vehicle.seats,
-    itemCondition: "https://schema.org/UsedCondition",
+    itemCondition: condition,
     mileageFromOdometer:
       vehicle.odometerKm === null
         ? undefined
@@ -107,7 +111,7 @@ export function carLd(dealer: DealerPublic, vehicle: VehicleDetail) {
       priceCurrency: "CAD",
       price: price === null ? undefined : (price / 100).toFixed(2),
       availability: AVAILABILITY[vehicle.status],
-      itemCondition: "https://schema.org/UsedCondition",
+      itemCondition: condition,
       seller: { "@type": "AutoDealer", name: dealer.name },
     }),
   });

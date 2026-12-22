@@ -190,5 +190,5 @@ test("a car page view is counted after three seconds and shows in the admin", as
   ).toBeVisible();
   const row = page.getByRole("row").filter({ hasText: "2019 Honda Civic LX" });
   // the 11th column
-  await expect(row.getByRole("cell").nth(10)).toHaveText(String(before + 1));
+  await expect(row.getByRole("cell").nth(11)).toHaveText(String(before + 1));
 });

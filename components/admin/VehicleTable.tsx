@@ -8,7 +8,8 @@ import type {
   AdminVehicleFilters,
   AdminVehicleListItem,
 } from "@/lib/db/admin-vehicles";
-import { localDate, localDateTime } from "@/lib/dates";
+import { VehicleTags } from "@/components/vehicle/VehicleTags";
+import { contractDate, localDateTime } from "@/lib/dates";
 import { formatKm, formatPrice } from "@/lib/inventory/format";
 import { cn } from "@/lib/utils";
 import { labelFor, VEHICLE_STATUSES } from "@/lib/validation/constants";
@@ -69,6 +70,7 @@ const COLUMNS = [
   "Featured",
   "Transmission",
   "Body type",
+  "Type",
   "Status",
   "Views (30 days)",
   "Created",
@@ -211,6 +213,7 @@ export function VehicleTable({ rows, filters, timeZone, setStatus }: Props) {
                         <span className="font-medium group-hover:underline">
                           {row.title}
                         </span>
+                        <VehicleTags tags={row.tags} className="my-0.5" />
                         <span className="text-xs text-muted-foreground">
                           {[row.vin, `Stock ${row.stockNumber}`]
                             .filter(Boolean)
@@ -230,7 +233,7 @@ export function VehicleTable({ rows, filters, timeZone, setStatus }: Props) {
                         {row.daysInStock}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {localDate(row.createdAt, timeZone)}
+                        {contractDate(row.inStockOn)}
                       </span>
                     </span>
                   </td>
@@ -250,6 +253,9 @@ export function VehicleTable({ rows, filters, timeZone, setStatus }: Props) {
                   </td>
                   <td className="p-3">
                     {row.bodyType ? labelFor(row.bodyType) : "—"}
+                  </td>
+                  <td className="p-3">
+                    {row.condition === "new" ? "New" : "Used"}
                   </td>
                   <td className="p-3">
                     <AdminStatusBadge status={row.status} />

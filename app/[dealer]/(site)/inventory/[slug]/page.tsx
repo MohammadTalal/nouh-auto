@@ -8,6 +8,9 @@ import { PaymentCalculator } from "@/components/forms/PaymentCalculator";
 import { buttonVariants } from "@/components/ui/button";
 import { PriceBlock } from "@/components/vehicle/PriceBlock";
 import { StatusBadge } from "@/components/vehicle/StatusBadge";
+import { VehicleDisclosures } from "@/components/vehicle/VehicleDisclosures";
+import { VehicleDocuments } from "@/components/vehicle/VehicleDocuments";
+import { VehicleTags } from "@/components/vehicle/VehicleTags";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { VehicleGallery } from "@/components/vehicle/VehicleGallery";
 import { VehicleSpecTiles } from "@/components/vehicle/VehicleSpecTiles";
@@ -135,11 +138,18 @@ export default async function VehiclePage({
               <h1 className="text-3xl font-bold">{title}</h1>
               {!available && <StatusBadge status={vehicle.status} />}
             </div>
+            <VehicleTags tags={vehicle.tags} />
             <p className="text-sm text-muted-foreground">
               {vehicle.vin && <>VIN {vehicle.vin} · </>}Stock{" "}
               {vehicle.stockNumber}
             </p>
             {historyLink}
+            {!sold && (
+              <VehicleDocuments
+                vehicle={vehicle}
+                linkClass={cn(plainButton, "self-start")}
+              />
+            )}
           </div>
           <section className="flex flex-col gap-3 border-t pt-6">
             <h2 className="text-xl font-semibold">About this vehicle</h2>
@@ -184,6 +194,7 @@ export default async function VehiclePage({
               {vehicle.disclosures}
             </p>
           )}
+          {!sold && <VehicleDisclosures vehicle={vehicle} />}
         </div>
 
         {/* the price box uses the site's card colour */}
@@ -271,6 +282,7 @@ export default async function VehiclePage({
                   </h1>
                   {!available && <StatusBadge status={vehicle.status} />}
                 </div>
+                <VehicleTags tags={vehicle.tags} />
 
                 <PriceBlock vehicle={vehicle} dealer={dealer} size="page" />
                 {!sold && vehicle.disclosures && (
@@ -335,6 +347,13 @@ export default async function VehiclePage({
                     )}
                   </a>
                 )}
+                {!sold && (
+                  <VehicleDocuments
+                    vehicle={vehicle}
+                    linkClass={cn(plainButton, "self-start")}
+                  />
+                )}
+                {!sold && <VehicleDisclosures vehicle={vehicle} />}
                 {sold && (
                   <p className="text-sm text-muted-foreground">
                     This car has been sold. See similar cars below.

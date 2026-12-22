@@ -6,6 +6,7 @@ import {
 } from "@/lib/inventory/filters";
 import { publicFileUrl } from "@/lib/storage/urls";
 import { publicClient } from "@/lib/supabase/public";
+import { readDisclosureDetails } from "@/lib/validation/disclosures";
 import type {
   FacetOption,
   Facets,
@@ -43,11 +44,14 @@ type CardRow = Pick<
   | "fuel_city_l100km"
   | "fuel_hwy_l100km"
   | "history_report_url"
+  | "tags"
+  | "condition"
+  | "show_vin"
 > & { vehicle_photos: PhotoRow[] };
 
 const PHOTO_COLUMNS =
   "vehicle_photos(id, path_full, path_thumb, width, height, alt, sort_order)";
-const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, history_report_url, ${PHOTO_COLUMNS}`;
+const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, history_report_url, tags, condition, show_vin, ${PHOTO_COLUMNS}`;
 
 const listTag = (dealerId: string) => `dealer:${dealerId}:vehicles`;
 
@@ -87,13 +91,16 @@ function toCard(row: CardRow): VehicleCardData {
     cover: photos[0] ?? null,
     photoCount: photos.length,
     stockNumber: row.stock_number,
-    vin: row.vin,
+    // the dealer may keep the VIN off the site
+    vin: row.show_vin ? row.vin : null,
     engine: row.engine,
     exteriorColor: row.exterior_color,
     interiorColor: row.interior_color,
     fuelCityL100km: row.fuel_city_l100km,
     fuelHwyL100km: row.fuel_hwy_l100km,
     historyReportUrl: row.history_report_url,
+    tags: row.tags,
+    condition: row.condition === "new" ? "new" : "used",
   };
 }
 
@@ -219,7 +226,6 @@ export async function getVehicleBySlug(
     ...toCard(row),
     photos: toPhotos(row.vehicle_photos, titleOf(row)),
     stockNumber: row.stock_number,
-    vin: row.vin,
     bodyType: row.body_type,
     exteriorColor: row.exterior_color,
     interiorColor: row.interior_color,
@@ -233,6 +239,10 @@ export async function getVehicleBySlug(
     features: row.features,
     disclosures: row.disclosures,
     historyReportUrl: row.history_report_url,
+    repairReportUrl: row.repair_report_url,
+    windowStickerUrl: row.window_sticker_url,
+    videoUrl: row.video_url,
+    disclosureDetails: readDisclosureDetails(row.disclosure_details),
     soldAt: row.sold_at,
   };
 }

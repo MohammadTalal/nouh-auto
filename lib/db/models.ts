@@ -5,6 +5,7 @@ import type {
   Socials,
   Theme,
 } from "@/lib/validation/dealer-settings";
+import type { DisclosureDetails } from "@/lib/validation/disclosures";
 import type { Database } from "./types";
 
 export type DealerRole = Database["public"]["Enums"]["dealer_role"];
@@ -82,6 +83,9 @@ export type VehicleCardData = {
   fuelHwyL100km: number | null;
   // the list view links its history badge here
   historyReportUrl: string | null;
+  // the dealer's tags for the car, such as "Certified"
+  tags: string[];
+  condition: "used" | "new";
 };
 
 export type VehicleDetail = VehicleCardData & {
@@ -98,6 +102,10 @@ export type VehicleDetail = VehicleCardData & {
   features: string[];
   disclosures: string | null;
   historyReportUrl: string | null;
+  repairReportUrl: string | null;
+  windowStickerUrl: string | null;
+  videoUrl: string | null;
+  disclosureDetails: DisclosureDetails;
   photos: Photo[];
   soldAt: string | null;
 };

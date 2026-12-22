@@ -645,8 +645,9 @@ test("the dealer's history badge replaces the report button on a car page", asyn
   // give one car a history report link
   await page.getByRole("link", { name: /2019 Honda Civic/ }).click();
   await expect(page).toHaveURL(new RegExp("/admin/inventory/[0-9a-f-]{36}$"));
+  await page.getByRole("tab", { name: "Attachments" }).click();
   await page
-    .getByLabel("History report link")
+    .getByLabel("Vehicle history report link")
     .fill("https://reports.example.test/abc");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();

@@ -1,10 +1,12 @@
 import { buildVehicleSlug } from "@/lib/inventory/slug";
 import { publicFileUrl } from "@/lib/storage/urls";
 import type { SessionClient } from "@/lib/supabase/session";
-import type {
-  VehicleFormInput,
-  VehicleFormValues,
+import {
+  formAnswers,
+  type VehicleFormInput,
+  type VehicleFormValues,
 } from "@/lib/validation/vehicle";
+import { readDisclosureDetails } from "@/lib/validation/disclosures";
 import type { Database } from "./types";
 
 type VehicleRow = Database["public"]["Tables"]["vehicles"]["Row"];
@@ -20,6 +22,10 @@ export type AdminVehicleListItem = {
   specialPriceCents: number | null;
   callForPrice: boolean;
   daysInStock: number;
+  // the day the car came into stock, "2026-12-01"
+  inStockOn: string;
+  condition: "used" | "new";
+  tags: string[];
   vin: string;
   exteriorColor: string;
   odometerKm: number | null;
@@ -87,6 +93,10 @@ function toColumns(values: VehicleFormValues) {
   return {
     stock_number: values.stockNumber,
     vin: values.vin ?? null,
+    condition: values.condition,
+    in_stock_on: values.inStockOn,
+    show_vin: values.showVin,
+    tags: values.tags,
     year: values.year,
     make: values.make,
     model: values.model,
@@ -116,6 +126,18 @@ function toColumns(values: VehicleFormValues) {
     features: values.features,
     disclosures: values.disclosures ?? null,
     history_report_url: values.historyReportUrl ?? null,
+    repair_report_url: values.repairReportUrl ?? null,
+    window_sticker_url: values.windowStickerUrl ?? null,
+    video_url: values.videoUrl ?? null,
+    disclosure_details: {
+      brand: values.disclosureBrand,
+      answers: values.disclosureAnswers,
+      appraisalOdometerKm: values.appraisalOdometerKm ?? null,
+      repairsTotalCents:
+        values.repairsTotalDollars === undefined
+          ? null
+          : values.repairsTotalDollars * 100,
+    },
   };
 }
 
@@ -123,9 +145,14 @@ function toColumns(values: VehicleFormValues) {
 function toFormValues(row: VehicleRow): VehicleFormInput {
   const text = (value: string | number | null) =>
     value === null ? "" : String(value);
+  const disclosure = readDisclosureDetails(row.disclosure_details);
   return {
     stockNumber: row.stock_number,
     vin: text(row.vin),
+    condition: row.condition === "new" ? "new" : "used",
+    inStockOn: row.in_stock_on,
+    showVin: row.show_vin,
+    tags: row.tags,
     year: row.year,
     make: row.make,
     model: row.model,
@@ -154,6 +181,16 @@ function toFormValues(row: VehicleRow): VehicleFormInput {
     features: row.features as VehicleFormInput["features"],
     disclosures: text(row.disclosures),
     historyReportUrl: text(row.history_report_url),
+    repairReportUrl: text(row.repair_report_url),
+    windowStickerUrl: text(row.window_sticker_url),
+    videoUrl: text(row.video_url),
+    disclosureBrand: disclosure.brand,
+    disclosureAnswers: formAnswers(disclosure.answers),
+    appraisalOdometerKm: text(disclosure.appraisalOdometerKm),
+    repairsTotalDollars:
+      disclosure.repairsTotalCents === null
+        ? ""
+        : String(disclosure.repairsTotalCents / 100),
   };
 }
 
@@ -166,7 +203,7 @@ export async function adminListVehicles(
   let query = supabase
     .from("vehicles")
     .select(
-      "id, status, year, make, model, trim, stock_number, vin, exterior_color, odometer_km, is_featured, transmission, body_type, price_cents, special_price_cents, call_for_price, created_at, updated_at, sold_at, vehicle_photos(path_thumb, sort_order)",
+      "id, status, year, make, model, trim, stock_number, vin, exterior_color, odometer_km, is_featured, transmission, body_type, price_cents, special_price_cents, call_for_price, created_at, updated_at, sold_at, in_stock_on, condition, tags, vehicle_photos(path_thumb, sort_order)",
     )
     .eq("dealer_id", dealerId);
 
@@ -224,10 +261,14 @@ export async function adminListVehicles(
       priceCents: row.price_cents,
       specialPriceCents: row.special_price_cents,
       callForPrice: row.call_for_price,
+      // counted from the in-stock date, at midnight UTC
       daysInStock: Math.max(
         0,
-        Math.floor((end - new Date(row.created_at).getTime()) / DAY_MS),
+        Math.floor((end - Date.parse(`${row.in_stock_on}T00:00:00Z`)) / DAY_MS),
       ),
+      inStockOn: row.in_stock_on,
+      condition: row.condition === "new" ? "new" : "used",
+      tags: row.tags,
       vin: row.vin ?? "",
       exteriorColor: row.exterior_color ?? "",
       odometerKm: row.odometer_km,
@@ -431,6 +472,8 @@ export async function duplicateVehicle(
         stockNumber,
       }),
       is_featured: false,
+      // the copy comes into stock today
+      in_stock_on: undefined,
       published_at: null,
       sold_at: null,
       created_by: userId,

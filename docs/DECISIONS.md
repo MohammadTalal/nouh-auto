@@ -427,3 +427,10 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - What: migration `20261221171828_deal_notes.sql` adds `sales.notes` and replaces `private.lock_final_sale()`. A final deal now also takes changes to `notes`; the earlier rule (a deleted car may clear `vehicle_id`) is kept.
 - Why: Talal wants staff notes on a deal, also after it is delivered. Every other value of a final contract stays locked.
 - The cloud database needs this migration: Talal runs `npx supabase db push --remote`.
+
+## 2026-12-22: More car details, tags and disclosures
+
+- What: migration `20261222024536_vehicle_details.sql` adds to `vehicles`: `tags` (up to six), `condition` (used or new), `in_stock_on` (the day the car came into stock; old cars get the day they were added), `show_vin`, `disclosure_details` (JSON: brand, yes/no answers, odometer at appraisal, repair total in cents) and three https links: `repair_report_url`, `window_sticker_url`, `video_url`. The car form now has General, Disclosures and Attachments tabs.
+- Why: Talal asked for the details of his old system's car form, and tags such as CERTIFIED on the inventory list. Tags show on cards, list rows and the car page. Each "Yes" disclosure answer, a brand other than N/A and the repair total show on the car page. A hidden VIN is dropped in `lib/db`, so it never reaches a page or the structured data. Days in stock now count from `in_stock_on`.
+- Left out: internal tags (the `vehicles` table is readable by the public, so they would not stay internal), file uploads for attachments (links only for now), the title template, and an odometer in miles (distance stays in km).
+- The cloud database needs this migration: Talal runs `npx supabase db push --remote`.

@@ -40,9 +40,51 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   await page.getByLabel("Make", { exact: true }).fill("Honda");
   await page.getByLabel("Model", { exact: true }).fill(model);
   await page.getByLabel("Price ($)", { exact: true }).fill("19995");
+  // a tag picked from the ideas, and one typed
+  await page.getByRole("button", { name: "+ Certified" }).click();
+  await page.getByLabel("New tag").fill("Winter tires");
+  await page.getByLabel("New tag").press("Enter");
+  await expect(
+    page.getByRole("list", { name: "Tags on this car" }).getByRole("listitem"),
+  ).toHaveText(["Certified", "Winter tires"]);
+  // one disclosure answered yes, the rest stay N/A
+  await page.getByRole("tab", { name: "Disclosures" }).click();
+  await page
+    .getByRole("group", { name: "Off lease?" })
+    .getByText("Yes", { exact: true })
+    .click();
+  await page.getByRole("button", { name: "Use template" }).click();
+  await expect(page.getByLabel(/Complete disclosure/)).toHaveValue(
+    "Off lease: yes.",
+  );
+  await page.getByRole("tab", { name: "Attachments" }).click();
+  await page.getByLabel("Video link").fill("http://example.test/video");
+  // a bad link on another tab: saving shows that tab and the problem
+  await page.getByRole("tab", { name: "General" }).click();
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(
+    page.getByText("The link must start with https://"),
+  ).toBeVisible();
+  await page.getByLabel("Video link").fill("https://example.test/video");
   await page.getByRole("button", { name: "Save as draft" }).click();
   await expect(page).toHaveURL(/\/admin\/inventory\/[0-9a-f-]{36}$/);
   expect(await publicStatus(stockNumber)).toBeNull(); // a draft is not public
+  // what was saved comes back
+  await expect(
+    page.getByRole("list", { name: "Tags on this car" }).getByRole("listitem"),
+  ).toHaveCount(2);
+  await page.getByRole("tab", { name: "Disclosures" }).click();
+  await expect(
+    page
+      .getByRole("group", { name: "Off lease?" })
+      .getByRole("radio", { name: "Yes" }),
+  ).toBeChecked();
+  await expect(
+    page
+      .getByRole("group", { name: "Taxi or limo?" })
+      .getByRole("radio", { name: "N/A" }),
+  ).toBeChecked();
+  await page.getByRole("tab", { name: "General" }).click();
 
   const photo = await sharp({
     create: { width: 2000, height: 1500, channels: 3, background: "#3366aa" },
@@ -64,6 +106,23 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   // the public site shows it on the next load, with no deploy
   await page.goto("/inventory");
   await expect(page.getByRole("link", { name: title })).toBeVisible();
+  const card = page.getByRole("article").filter({ hasText: model });
+  await expect(
+    card.getByRole("list", { name: "Tags" }).getByRole("listitem"),
+  ).toHaveText(["Certified", "Winter tires"]);
+  // the car page shows the tags, the yes answer and the video
+  await page.getByRole("link", { name: title }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "Disclosures" }),
+  ).toBeVisible();
+  await expect(page.getByText("Off lease?")).toBeVisible();
+  await expect(page.getByText("Taxi or limo?")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Watch the video" }),
+  ).toHaveAttribute("href", "https://example.test/video");
+  await expect(page.getByRole("list", { name: "Tags" }).first()).toContainText(
+    "Certified",
+  );
 
   await page.goto("/admin/inventory");
   const row = page.getByRole("row").filter({ hasText: model });
