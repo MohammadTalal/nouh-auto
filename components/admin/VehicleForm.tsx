@@ -9,6 +9,7 @@ import {
   type FieldErrors,
   type FieldPath,
 } from "react-hook-form";
+import { ColourPicker } from "@/components/admin/ColourPicker";
 import { TagEditor } from "@/components/admin/TagEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,6 @@ import { formatPrice } from "@/lib/inventory/format";
 import { cn } from "@/lib/utils";
 import {
   BODY_TYPES,
-  COLOURS,
   DRIVETRAINS,
   FUEL_TYPES,
   labelFor,
@@ -70,6 +70,8 @@ const empty = (today: string): VehicleFormInput => ({
   odometerKm: "",
   exteriorColor: "",
   interiorColor: "",
+  exteriorColorName: "",
+  interiorColorName: "",
   transmission: "",
   drivetrain: "",
   fuelType: "",
@@ -231,6 +233,11 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
     (problems) => setTab(tabWithError(problems)),
   );
 
+  const messageOf = (name: Name) => {
+    const message = errors[name as keyof typeof errors]?.message;
+    return typeof message === "string" ? message : undefined;
+  };
+
   const error = (name: Name) => {
     const message = errors[name as keyof typeof errors]?.message;
     return typeof message === "string" ? (
@@ -281,7 +288,6 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
 
   const number = { inputMode: "numeric" } as const;
   const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
-  const same = (value: string) => value;
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
@@ -416,8 +422,6 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
           <h2 className="text-lg font-semibold">Details</h2>
           <div className={grid}>
             {textField("odometerKm", "Odometer (km)", number)}
-            {selectField("exteriorColor", "Exterior colour", COLOURS, same)}
-            {selectField("interiorColor", "Interior colour", COLOURS, same)}
             {selectField("transmission", "Transmission", TRANSMISSIONS)}
             {selectField("drivetrain", "Drivetrain", DRIVETRAINS)}
             {selectField("fuelType", "Fuel type", FUEL_TYPES)}
@@ -432,6 +436,24 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
               inputMode: "decimal",
             })}
           </div>
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-lg font-semibold">Colours</h2>
+          <ColourPicker
+            legend="Exterior colour"
+            colour={register("exteriorColor")}
+            name={register("exteriorColorName")}
+            nameId="exteriorColorName"
+            error={messageOf("exteriorColor") ?? messageOf("exteriorColorName")}
+          />
+          <ColourPicker
+            legend="Interior colour"
+            colour={register("interiorColor")}
+            name={register("interiorColorName")}
+            nameId="interiorColorName"
+            error={messageOf("interiorColor") ?? messageOf("interiorColorName")}
+          />
         </section>
 
         <section className="flex flex-col gap-3">

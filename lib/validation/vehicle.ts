@@ -158,6 +158,8 @@ export const vehicleFormSchema = z
     odometerKm: optionalInt(0, 2_000_000, "Enter the odometer in km."),
     exteriorColor: optionalChoice(COLOURS),
     interiorColor: optionalChoice(COLOURS),
+    exteriorColorName: optionalText(40),
+    interiorColorName: optionalText(40),
     transmission: optionalChoice(TRANSMISSIONS),
     drivetrain: optionalChoice(DRIVETRAINS),
     fuelType: optionalChoice(FUEL_TYPES),

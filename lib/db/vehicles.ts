@@ -5,6 +5,7 @@ import {
   type PublicStatus,
 } from "@/lib/inventory/filters";
 import { publicFileUrl } from "@/lib/storage/urls";
+import { colourText } from "@/lib/inventory/colours";
 import { publicClient } from "@/lib/supabase/public";
 import { readDisclosureDetails } from "@/lib/validation/disclosures";
 import type {
@@ -47,11 +48,13 @@ type CardRow = Pick<
   | "tags"
   | "condition"
   | "show_vin"
+  | "exterior_color_name"
+  | "interior_color_name"
 > & { vehicle_photos: PhotoRow[] };
 
 const PHOTO_COLUMNS =
   "vehicle_photos(id, path_full, path_thumb, width, height, alt, sort_order)";
-const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, history_report_url, tags, condition, show_vin, ${PHOTO_COLUMNS}`;
+const CARD_COLUMNS = `id, slug, status, year, make, model, trim, odometer_km, transmission, drivetrain, fuel_type, price_cents, special_price_cents, call_for_price, stock_number, vin, engine, exterior_color, interior_color, fuel_city_l100km, fuel_hwy_l100km, history_report_url, tags, condition, show_vin, exterior_color_name, interior_color_name, ${PHOTO_COLUMNS}`;
 
 const listTag = (dealerId: string) => `dealer:${dealerId}:vehicles`;
 
@@ -94,8 +97,9 @@ function toCard(row: CardRow): VehicleCardData {
     // the dealer may keep the VIN off the site
     vin: row.show_vin ? row.vin : null,
     engine: row.engine,
-    exteriorColor: row.exterior_color,
-    interiorColor: row.interior_color,
+    // the maker's colour name when there is one; filters use the plain colour
+    exteriorColor: colourText(row.exterior_color, row.exterior_color_name),
+    interiorColor: colourText(row.interior_color, row.interior_color_name),
     fuelCityL100km: row.fuel_city_l100km,
     fuelHwyL100km: row.fuel_hwy_l100km,
     historyReportUrl: row.history_report_url,
@@ -227,8 +231,6 @@ export async function getVehicleBySlug(
     photos: toPhotos(row.vehicle_photos, titleOf(row)),
     stockNumber: row.stock_number,
     bodyType: row.body_type,
-    exteriorColor: row.exterior_color,
-    interiorColor: row.interior_color,
     engine: row.engine,
     cylinders: row.cylinders,
     doors: row.doors,

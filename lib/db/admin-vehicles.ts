@@ -1,4 +1,5 @@
 import { buildVehicleSlug } from "@/lib/inventory/slug";
+import { colourText } from "@/lib/inventory/colours";
 import { publicFileUrl } from "@/lib/storage/urls";
 import type { SessionClient } from "@/lib/supabase/session";
 import {
@@ -105,6 +106,8 @@ function toColumns(values: VehicleFormValues) {
     odometer_km: values.odometerKm ?? null,
     exterior_color: values.exteriorColor ?? null,
     interior_color: values.interiorColor ?? null,
+    exterior_color_name: values.exteriorColorName ?? null,
+    interior_color_name: values.interiorColorName ?? null,
     transmission: values.transmission ?? null,
     drivetrain: values.drivetrain ?? null,
     fuel_type: values.fuelType ?? null,
@@ -161,6 +164,8 @@ function toFormValues(row: VehicleRow): VehicleFormInput {
     odometerKm: text(row.odometer_km),
     exteriorColor: text(row.exterior_color),
     interiorColor: text(row.interior_color),
+    exteriorColorName: text(row.exterior_color_name),
+    interiorColorName: text(row.interior_color_name),
     transmission: text(row.transmission),
     drivetrain: text(row.drivetrain),
     fuelType: text(row.fuel_type),
@@ -203,7 +208,7 @@ export async function adminListVehicles(
   let query = supabase
     .from("vehicles")
     .select(
-      "id, status, year, make, model, trim, stock_number, vin, exterior_color, odometer_km, is_featured, transmission, body_type, price_cents, special_price_cents, call_for_price, created_at, updated_at, sold_at, in_stock_on, condition, tags, vehicle_photos(path_thumb, sort_order)",
+      "id, status, year, make, model, trim, stock_number, vin, exterior_color, odometer_km, is_featured, transmission, body_type, price_cents, special_price_cents, call_for_price, created_at, updated_at, sold_at, in_stock_on, condition, tags, exterior_color_name, vehicle_photos(path_thumb, sort_order)",
     )
     .eq("dealer_id", dealerId);
 
@@ -270,7 +275,8 @@ export async function adminListVehicles(
       condition: row.condition === "new" ? "new" : "used",
       tags: row.tags,
       vin: row.vin ?? "",
-      exteriorColor: row.exterior_color ?? "",
+      exteriorColor:
+        colourText(row.exterior_color, row.exterior_color_name) ?? "",
       odometerKm: row.odometer_km,
       isFeatured: row.is_featured,
       transmission: row.transmission ?? "",

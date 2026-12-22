@@ -40,6 +40,11 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
   await page.getByLabel("Make", { exact: true }).fill("Honda");
   await page.getByLabel("Model", { exact: true }).fill(model);
   await page.getByLabel("Price ($)", { exact: true }).fill("19995");
+  // a colour swatch, with the maker's name for it
+  const exterior = page.getByRole("group", { name: "Exterior colour" });
+  await exterior.getByText("Red", { exact: true }).click();
+  await expect(exterior.getByRole("radio", { name: "Red" })).toBeChecked();
+  await page.locator("#exteriorColorName").fill("Soul Red Crystal");
   // a tag picked from the ideas, and one typed
   await page.getByRole("button", { name: "+ Certified" }).click();
   await page.getByLabel("New tag").fill("Winter tires");
@@ -116,6 +121,7 @@ test("staff add a car with a photo, publish it, sell it and delete it", async ({
     page.getByRole("heading", { name: "Disclosures" }),
   ).toBeVisible();
   await expect(page.getByText("Off lease?")).toBeVisible();
+  await expect(page.getByText("Soul Red Crystal").first()).toBeAttached();
   await expect(page.getByText("Taxi or limo?")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Watch the video" }),

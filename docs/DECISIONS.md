@@ -434,3 +434,9 @@ Why: by default the library downloads this file from a public CDN. A licence pho
 - Why: Talal asked for the details of his old system's car form, and tags such as CERTIFIED on the inventory list. Tags show on cards, list rows and the car page. Each "Yes" disclosure answer, a brand other than N/A and the repair total show on the car page. A hidden VIN is dropped in `lib/db`, so it never reaches a page or the structured data. Days in stock now count from `in_stock_on`.
 - Left out: internal tags (the `vehicles` table is readable by the public, so they would not stay internal), file uploads for attachments (links only for now), the title template, and an odometer in miles (distance stays in km).
 - The cloud database needs this migration: Talal runs `npx supabase db push --remote`.
+
+## 2026-12-22: Colour swatches and exact colour names
+
+- What: migration `20261222032701_colour_names.sql` adds `exterior_color_name` and `interior_color_name` (up to 40 characters). The car form picks colours from big swatches with names, plus an optional exact name such as "Soul Red Crystal". Burgundy, Teal and Tan join the colour list. The swatch colours live in `lib/inventory/colours.ts`, so components carry no colour values.
+- Why: Talal asked for colour picking like his old system, done better. Filters still use the plain colour; the site shows the exact name when there is one.
+- The cloud database needs this migration: Talal runs `npx supabase db push --remote`.
