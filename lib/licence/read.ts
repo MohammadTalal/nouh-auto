@@ -118,17 +118,32 @@ export function stretchContrast(data: Uint8ClampedArray): void {
   }
 }
 
-// the photo, turned the right way up; null when the browser cannot open it
+// the picture to read from: a photo, or the camera's video
+type Source = ImageBitmap | HTMLVideoElement;
+
+const sizeOf = (source: Source) =>
+  source instanceof HTMLVideoElement
+    ? { width: source.videoWidth, height: source.videoHeight }
+    : { width: source.width, height: source.height };
+
+// The photo, turned the right way up; null when the browser cannot open it.
+// Some browsers refuse the orientation option, so it is tried without too.
 async function openPhoto(photo: Blob): Promise<ImageBitmap | null> {
   try {
     return await createImageBitmap(photo, { imageOrientation: "from-image" });
   } catch {
-    return null;
+    try {
+      return await createImageBitmap(photo);
+    } catch {
+      return null;
+    }
   }
 }
 
-function copyFor(bitmap: ImageBitmap, attempt: Attempt): ImageData | null {
-  const size = attemptSize(bitmap.width, bitmap.height, attempt);
+function copyFor(source: Source, attempt: Attempt): ImageData | null {
+  const { width: fullWidth, height: fullHeight } = sizeOf(source);
+  if (!fullWidth || !fullHeight) return null;
+  const size = attemptSize(fullWidth, fullHeight, attempt);
   const canvas = document.createElement("canvas");
   canvas.width = size.outWidth;
   canvas.height = size.outHeight;
@@ -140,12 +155,97 @@ function copyFor(bitmap: ImageBitmap, attempt: Attempt): ImageData | null {
   context.imageSmoothingQuality = "high";
   context.translate(size.outWidth / 2, size.outHeight / 2);
   context.rotate((attempt.angle * Math.PI) / 180);
-  const width = bitmap.width * size.scale;
-  const height = bitmap.height * size.scale;
-  context.drawImage(bitmap, -width / 2, -height / 2, width, height);
+  const width = fullWidth * size.scale;
+  const height = fullHeight * size.scale;
+  context.drawImage(source, -width / 2, -height / 2, width, height);
   const image = context.getImageData(0, 0, size.outWidth, size.outHeight);
   if (attempt.contrast) stretchContrast(image.data);
   return image;
+}
+
+// The phone's own barcode reader, where the browser has one (Chrome on
+// Android). It reads licences very well. Not in TypeScript's lists yet.
+type Detector = {
+  detect: (source: Source) => Promise<Array<{ rawValue: string }>>;
+};
+type DetectorClass = {
+  new (options: { formats: string[] }): Detector;
+  getSupportedFormats: () => Promise<string[]>;
+};
+
+let nativeDetector: Promise<Detector | null> | null = null;
+
+function phoneReader(): Promise<Detector | null> {
+  nativeDetector ??= (async () => {
+    const found = (globalThis as { BarcodeDetector?: DetectorClass })
+      .BarcodeDetector;
+    if (!found) return null;
+    try {
+      const formats = await found.getSupportedFormats();
+      return formats.includes("pdf417")
+        ? new found({ formats: ["pdf417"] })
+        : null;
+    } catch {
+      return null;
+    }
+  })();
+  return nativeDetector;
+}
+
+let zxingReady = false;
+
+async function zxing() {
+  const reader = await import("zxing-wasm/reader");
+  if (!zxingReady) {
+    reader.prepareZXingModule({
+      overrides: {
+        locateFile: (path: string, prefix: string) =>
+          path.endsWith(".wasm") ? READER_WASM_PATH : prefix + path,
+      },
+      // the same file is kept between photos
+      equalityFn: () => true,
+    });
+    zxingReady = true;
+  }
+  return reader.readBarcodes;
+}
+
+// the better of two results: the one that gave more fields
+const better = (a: LicenceResult | null, b: LicenceResult | null) =>
+  !a ? b : !b ? a : b.missing.length < a.missing.length ? b : a;
+
+// Reads one picture, the given ways. A licence with every field ends it early.
+async function readSource(
+  source: Source,
+  attempts: Attempt[],
+): Promise<LicenceResult | null> {
+  let best: LicenceResult | null = null;
+  const detector = await phoneReader();
+  if (detector) {
+    try {
+      for (const found of await detector.detect(source)) {
+        best = better(best, parseLicence(found.rawValue));
+      }
+      if (best?.missing.length === 0) return best;
+    } catch {
+      // fall back to our own reader
+    }
+  }
+  const readBarcodes = await zxing();
+  for (const attempt of attempts) {
+    const image = copyFor(source, attempt);
+    if (!image) continue;
+    const found = await readBarcodes(image, {
+      ...LICENCE_READER_OPTIONS,
+      binarizer: attempt.binarizer,
+    });
+    const text = found.find((result) => result.text)?.text;
+    if (!text) continue;
+    best = better(best, parseLicence(text));
+    if (best?.missing.length === 0) return best;
+  }
+  // a barcode that gave no licence field at all is not a licence
+  return best && best.missing.length < NEEDED.length ? best : null;
 }
 
 // Reads the licence on a photo, trying it several ways before giving up.
@@ -154,37 +254,31 @@ export async function readLicencePhoto(photo: Blob): Promise<LicenceRead> {
   const bitmap = await openPhoto(photo);
   if (!bitmap) return { kind: "cannot-open" };
   try {
-    const { prepareZXingModule, readBarcodes } =
-      await import("zxing-wasm/reader");
-    prepareZXingModule({
-      overrides: {
-        locateFile: (path: string, prefix: string) =>
-          path.endsWith(".wasm") ? READER_WASM_PATH : prefix + path,
-      },
-      // the same file is kept between photos
-      equalityFn: () => true,
-    });
-    let best: LicenceResult | null = null;
-    for (const attempt of ATTEMPTS) {
-      const image = copyFor(bitmap, attempt);
-      if (!image) continue;
-      const found = await readBarcodes(image, {
-        ...LICENCE_READER_OPTIONS,
-        binarizer: attempt.binarizer,
-      });
-      const text = found.find((result) => result.text)?.text;
-      if (!text) continue;
-      const result = parseLicence(text);
-      if (result.missing.length === 0) return { kind: "read", ...result };
-      // a barcode that is not a licence, or one that left fields out: keep looking
-      if (!best || result.missing.length < best.missing.length) best = result;
-    }
-    return best && best.missing.length < NEEDED.length
-      ? { kind: "read", ...best }
-      : { kind: "no-barcode" };
+    const result = await readSource(bitmap, ATTEMPTS);
+    return result ? { kind: "read", ...result } : { kind: "no-barcode" };
   } catch {
     return { kind: "no-barcode" };
   } finally {
     bitmap.close();
+  }
+}
+
+// One way per camera frame, taken in turn, so each frame stays quick and the
+// next frames try the other ways. The card is held close, so no small copy.
+export const SCAN_ATTEMPTS: Attempt[] = ATTEMPTS.filter(
+  (attempt) => attempt.longSide >= 1600 && Math.abs(attempt.angle) <= 10,
+);
+
+// Reads one frame of the camera's video; frame says which way to try.
+export async function readLicenceFrame(
+  video: HTMLVideoElement,
+  frame: number,
+): Promise<LicenceResult | null> {
+  try {
+    return await readSource(video, [
+      SCAN_ATTEMPTS[frame % SCAN_ATTEMPTS.length],
+    ]);
+  } catch {
+    return null;
   }
 }

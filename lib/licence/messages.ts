@@ -32,3 +32,6 @@ function list(items: string[]): string {
 export function partlyRead(missing: LicenceField[]): string {
   return `Licence read, but without the ${list(missing.map((key) => LABEL[key]))}. Please fill ${missing.length === 1 ? "it" : "them"} in and check the rest.`;
 }
+
+export const CAMERA_BLOCKED =
+  "The camera could not be opened. Allow the camera for this site in the browser settings, or choose a photo instead.";

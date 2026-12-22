@@ -113,6 +113,19 @@ describe("licence photo attempts", () => {
   });
 });
 
+describe("live camera scan", () => {
+  it("turns each frame a different way, quickly", async () => {
+    const { SCAN_ATTEMPTS } = await import("@/lib/licence/read");
+    const angles = new Set(SCAN_ATTEMPTS.map((attempt) => attempt.angle));
+    for (const angle of [0, -5, 5, -10, 10])
+      expect(angles.has(angle)).toBe(true);
+    // no small copies: the card is held close to the camera
+    expect(SCAN_ATTEMPTS.every((attempt) => attempt.longSide >= 1600)).toBe(
+      true,
+    );
+  });
+});
+
 describe("licence messages", () => {
   it("names the details the barcode left out", async () => {
     const { partlyRead } = await import("@/lib/licence/messages");

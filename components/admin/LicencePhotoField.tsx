@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { LicenceScanner } from "@/components/admin/LicenceScanner";
 import { Button } from "@/components/ui/button";
-import type { LicenceFields } from "@/lib/licence/aamva";
+import type { LicenceFields, LicenceResult } from "@/lib/licence/aamva";
 import {
+  CAMERA_BLOCKED,
   CANNOT_OPEN,
   LICENCE_READ,
   NO_BARCODE,
@@ -22,11 +24,21 @@ type Props = {
 type Status =
   { kind: "idle" | "reading" } | { kind: "read" | "failed"; message: string };
 
-// takes a photo of the back of a driver's licence and reads its barcode in the browser
+// Scans the barcode on the back of a driver's licence with the live camera,
+// or reads it from a photo. All in the browser.
 export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
-  const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [scanning, setScanning] = useState(false);
+
+  const read = (file: File, result: LicenceResult) => {
+    setStatus({
+      kind: "read",
+      message:
+        result.missing.length === 0 ? LICENCE_READ : partlyRead(result.missing),
+    });
+    onPhoto(file, result.fields);
+  };
 
   const choose = async (file: File | undefined) => {
     if (!file) return;
@@ -34,14 +46,7 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
     // the barcode is read from the original photo, tried several ways
     const result = await readLicencePhoto(file);
     if (result.kind === "read") {
-      setStatus({
-        kind: "read",
-        message:
-          result.missing.length === 0
-            ? LICENCE_READ
-            : partlyRead(result.missing),
-      });
-      onPhoto(file, result.fields);
+      read(file, result);
     } else {
       setStatus({
         kind: "failed",
@@ -49,7 +54,6 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
       });
       onPhoto(file, null);
     }
-    if (camera.current) camera.current.value = "";
     if (library.current) library.current.value = "";
   };
 
@@ -57,20 +61,9 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
     <div className="flex flex-col gap-2">
       <p className="text-sm font-medium">Driver&apos;s licence</p>
       <p className="text-sm text-muted-foreground">
-        Take a photo of the back of the card, or choose one you already have.
-        Lay the card flat in good light, with the whole barcode in view and no
-        glare. The details are filled in for you to check.
+        Scan the barcode on the back of the card with the camera, or choose a
+        photo of it. The details are filled in for you to check.
       </p>
-      <input
-        ref={camera}
-        type="file"
-        accept="image/*"
-        // on a phone this opens the back camera directly
-        capture="environment"
-        className="sr-only"
-        aria-label="Photo of the back of the driver's licence"
-        onChange={(event) => choose(event.target.files?.[0])}
-      />
       <input
         ref={library}
         type="file"
@@ -86,13 +79,20 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
           variant="outline"
           className="h-11 px-4"
           disabled={status.kind === "reading"}
-          onClick={() => camera.current?.click()}
+          onClick={() => {
+            if (!navigator.mediaDevices?.getUserMedia) {
+              setStatus({ kind: "failed", message: CAMERA_BLOCKED });
+              return;
+            }
+            setStatus({ kind: "idle" });
+            setScanning(true);
+          }}
         >
           {status.kind === "reading"
             ? "Reading the licence…"
             : hasPhoto
-              ? "Take another photo"
-              : "Take a photo of the licence"}
+              ? "Scan again"
+              : "Scan the licence"}
         </Button>
         <Button
           type="button"
@@ -104,6 +104,18 @@ export function LicencePhotoField({ onPhoto, hasPhoto }: Props) {
           Choose a photo
         </Button>
       </div>
+      {scanning && (
+        <LicenceScanner
+          onRead={(file, result) => {
+            setScanning(false);
+            read(file, result);
+          }}
+          onClose={(blocked) => {
+            setScanning(false);
+            if (blocked) setStatus({ kind: "failed", message: CAMERA_BLOCKED });
+          }}
+        />
+      )}
       {status.kind === "read" && (
         <p
           role="status"
