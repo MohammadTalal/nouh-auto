@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/full";
+import { fakeCamera } from "./fake-camera";
 
 const seedPassword = process.env.SEED_PASSWORD ?? "";
 const PHOTO_INPUT = "Saved photo of the back of the driver's licence";
@@ -94,48 +95,6 @@ async function phonePhoto(page: Page, text: string) {
   };
 }
 
-// A stand-in for the phone's back camera: a live video of the barcode on a
-// card held a little crooked, drawn on a canvas.
-async function fakeCamera(page: Page, text: string) {
-  const barcode = await barcodePicture(text, "PDF417");
-  await page.addInitScript((png: string) => {
-    const code = new Image();
-    code.src = `data:image/png;base64,${png}`;
-    const devices = navigator.mediaDevices ?? {};
-    if (!navigator.mediaDevices) {
-      Object.defineProperty(navigator, "mediaDevices", { value: devices });
-    }
-    devices.getUserMedia = async () => {
-      await code.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = 1280;
-      canvas.height = 720;
-      const context = canvas.getContext("2d");
-      const draw = () => {
-        if (!context) return;
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        context.fillStyle = "rgb(120,110,95)";
-        context.fillRect(0, 0, 1280, 720);
-        context.translate(640, 360);
-        context.rotate((5 * Math.PI) / 180);
-        context.fillStyle = "rgb(230,228,220)";
-        context.fillRect(-560, -320, 1120, 640);
-        const width = 1000;
-        context.drawImage(
-          code,
-          -width / 2,
-          -40,
-          width,
-          (code.height / code.width) * width,
-        );
-      };
-      draw();
-      window.setInterval(draw, 50);
-      return canvas.captureStream(20);
-    };
-  }, barcode.buffer.toString("base64"));
-}
-
 // retried: the photo field only works once the page's scripts have loaded
 async function choosePhoto(
   page: Page,
@@ -169,7 +128,7 @@ test("a customer is added from a licence photo, found, changed and deleted", asy
     ].join("\n") +
     "\n\r";
 
-  await fakeCamera(page, licence);
+  await fakeCamera(page, (await barcodePicture(licence, "PDF417")).buffer);
   await login(page);
   await page.goto("/admin/customers");
   await page.getByRole("link", { name: "Add a customer" }).click();

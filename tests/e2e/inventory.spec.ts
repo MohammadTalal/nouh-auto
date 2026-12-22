@@ -1,7 +1,10 @@
 // Needs local Supabase with seed data: pnpm db:reset
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { prepareZXingModule, writeBarcode } from "zxing-wasm/full";
+import { fakeCamera } from "./fake-camera";
 
 const anon = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -222,4 +225,45 @@ test("a stock number that is already used gets a clear message", async ({
   await page.getByLabel("Make", { exact: true }).fill("");
   await page.getByRole("button", { name: "Save as draft" }).click();
   await expect(page.getByText("Enter the make.")).toBeVisible();
+});
+
+test("staff scan the VIN with the camera and it is filled in", async ({
+  page,
+}) => {
+  // a door-frame style VIN barcode: Code 39 with the import "I" in front
+  prepareZXingModule({
+    overrides: {
+      wasmBinary: readFileSync(
+        "node_modules/zxing-wasm/dist/full/zxing_full.wasm",
+      ).buffer as ArrayBuffer,
+    },
+  });
+  const { image } = await writeBarcode("I1HGCM82633A004352", {
+    format: "Code39",
+    scale: 3,
+  });
+  await fakeCamera(page, Buffer.from(await (image as Blob).arrayBuffer()));
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("owner@dealer1.test");
+  await page.getByLabel("Password").fill(process.env.SEED_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
+  await page.getByRole("link", { name: "Add car" }).click();
+
+  const scanner = page.getByRole("dialog", { name: "Scan the VIN" });
+  // retried: the button only works once the page's scripts have loaded
+  await expect(async () => {
+    await page.getByRole("button", { name: "Scan VIN" }).click();
+    await expect(scanner).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  // it reads by itself, closes, and fills in the VIN without the "I"
+  await expect(scanner).toBeHidden({ timeout: 15000 });
+  await expect(page.getByLabel("VIN (17 characters)")).toHaveValue(
+    "1HGCM82633A004352",
+  );
+  // then it decodes straight away
+  await expect(page.getByText(/^VIN scanned\./)).toBeVisible({
+    timeout: 20000,
+  });
 });

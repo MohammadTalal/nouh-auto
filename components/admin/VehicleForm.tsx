@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ScanBarcode } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -11,6 +12,7 @@ import {
 } from "react-hook-form";
 import { ColourPicker } from "@/components/admin/ColourPicker";
 import { TagEditor } from "@/components/admin/TagEditor";
+import { VinScanner } from "@/components/admin/VinScanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -178,19 +180,25 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [isDirty]);
 
-  const decode = () =>
+  const [scanning, setScanning] = useState(false);
+
+  // scanned is true when the VIN came from the camera
+  const decode = (scanned = false) =>
     startDecoding(async () => {
       const result = await actions.decodeVin(String(getValues("vin") ?? ""));
       if (!result.ok || !result.data) {
         const text = result.ok ? "Could not read this VIN." : result.error;
-        return setVinNotice({ text, bad: true });
+        return setVinNotice({
+          text: scanned ? `VIN scanned. ${text}` : text,
+          bad: true,
+        });
       }
       const entries = Object.entries(result.data) as Array<[Name, unknown]>;
       entries.forEach(([name, value]) =>
         setValue(name, String(value), { shouldDirty: true }),
       );
       setVinNotice({
-        text: `Filled ${entries.length} fields from the VIN. Check them before you save.`,
+        text: `${scanned ? "VIN scanned. " : ""}Filled ${entries.length} fields from the VIN. Check them before you save.`,
         bad: false,
       });
     });
@@ -342,11 +350,52 @@ export function VehicleForm({ vehicle, today, actions }: Props) {
               variant="outline"
               className="h-11 px-4"
               disabled={decoding}
-              onClick={decode}
+              onClick={() => decode()}
             >
               {decoding ? "Decoding…" : "Decode"}
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 px-4"
+              disabled={decoding}
+              onClick={() => {
+                if (!navigator.mediaDevices?.getUserMedia) {
+                  return setVinNotice({
+                    text: "The camera cannot be opened in this browser. Type the VIN instead.",
+                    bad: true,
+                  });
+                }
+                setVinNotice(null);
+                setScanning(true);
+              }}
+            >
+              <ScanBarcode aria-hidden className="size-4" />
+              Scan VIN
+            </Button>
           </div>
+          {scanning && (
+            <VinScanner
+              onRead={(vin) => {
+                setScanning(false);
+                setValue("vin", vin, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                // the details are filled in straight away
+                decode(true);
+              }}
+              onClose={(blocked) => {
+                setScanning(false);
+                if (blocked) {
+                  setVinNotice({
+                    text: "The camera could not be opened. Allow the camera for this site in the browser settings, or type the VIN.",
+                    bad: true,
+                  });
+                }
+              }}
+            />
+          )}
           {error("vin")}
           {checkField("showVin", "Show the VIN on the website")}
           {vinNotice && (
